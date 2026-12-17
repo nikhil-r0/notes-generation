@@ -47,3 +47,5 @@ existing-notes/
 # OS / Editor noise
 .DS_Store
 Thumbs.db
+
+AUDIT_REPORT.md
