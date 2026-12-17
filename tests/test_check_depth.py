@@ -185,6 +185,7 @@ def test_marks_buckets(tmp_path: Path, marks: int, target_words: int, expected_p
     [
         ("This holds for example when scaling nodes.\n", False),
         ("Each node carries a label attribute in memory.\n", False),
+        ("\\textbf{Key point:} In this scenario, throughput drops.\n", False),
         ("\\begin{formulabox}{Core Identity}\n$a^2 + b^2 = c^2$\n\\end{formulabox}\n", False),
         ("\\subsubsection*{Worked Example}\nTrace input to output.\n", True),
     ],

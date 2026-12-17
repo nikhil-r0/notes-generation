@@ -66,7 +66,7 @@ public class WordSearcher {
 }
 \end{lstlisting}
 
-\textbf{Code Walkthrough:} In \texttt{SortStudNames}, \texttt{SortMapper} splits each CSV line on commas, emits \texttt{token[1]} as the \texttt{Text} key so Shuffle-and-Sort alphabetizes records before \texttt{SortReducer} outputs \texttt{NullWritable} keys. In \texttt{WordSearcher}, \texttt{setup()} caches the target keyword and filename from \texttt{FileSplit}, and \texttt{map()} emits only matching lines with their line number and character offset.
+\textbf{Code Walkthrough:} In \texttt{SortStudNames}, \texttt{SortMapper} receives each line's \texttt{LongWritable} byte offset as \texttt{key} and CSV text as \texttt{value}, splits on commas, and emits \texttt{token[1]} (student name) as the \texttt{Text} intermediate key so Shuffle-and-Sort alphabetizes records before \texttt{SortReducer} outputs \texttt{NullWritable} keys. In \texttt{WordSearcher}, \texttt{setup()} retrieves \texttt{keyword} from the job \texttt{Configuration} and the input \texttt{fileName} from \texttt{FileSplit}; \texttt{map()} increments a local line counter \texttt{pos} (distinct from the \texttt{LongWritable} byte-offset \texttt{key}) and emits matching lines with \texttt{fileName}, \texttt{pos}, and the character index of \texttt{keyword}.
 
 \subsubsection*{3. Worked Step-by-Step Traces (TB1 \texttt{student.csv} Input)}
 Given \texttt{student.csv}: \texttt{1001,John,45}; \texttt{1002,Jack,39}; \texttt{1003,Alex,44}; \texttt{1004,Smith,38}; \texttt{1005,Bob,33}:

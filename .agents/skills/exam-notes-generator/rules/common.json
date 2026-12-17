@@ -37,7 +37,7 @@
       "any_of_regex": [
         "\\\\begin\\{lstlisting\\}",
         "\\\\begin\\{verbatim\\}",
-        "(?m)^\\s*\\\\(?:subsubsection\\*?|textbf)\\b[^\\n]*\\b(?:Worked|Trace|Scenario)\\b"
+        "(?m)^\\s*\\\\(?:subsubsection\\*?|textbf)\\{[^}\\n]*\\b(?:Worked|Trace|Scenario)\\b"
       ],
       "message": "MISSING WORKED EXAMPLE/CODE: 8M+ answer requires a worked example, trace, scenario, or code block"
     },
