@@ -1,0 +1,70 @@
+{
+  "marks_buckets": [
+    {"min_marks": 12, "min_words": 450},
+    {"min_marks": 8, "min_words": 380},
+    {"min_marks": 5, "min_words": 220},
+    {"min_marks": 4, "min_words": 140},
+    {"min_marks": 1, "min_words": 60}
+  ],
+  "required_headings": [
+    "\\subsection"
+  ],
+  "required_envs": [
+    {
+      "env": "intuitionbox",
+      "min_marks": 1,
+      "message": "MISSING INTUITION: expected \\begin{intuitionbox}{...}"
+    }
+  ],
+  "structure_checks": [
+    {
+      "name": "steps_or_derivation",
+      "min_marks": 8,
+      "any_of_regex": [
+        "\\\\begin\\{enumerate\\}",
+        "\\\\begin\\{(?:align|equation|gather)\\*?\\}",
+        "\\\\\\["
+      ],
+      "message": "MISSING STEPS/DERIVATION: 8M+ answer requires numbered steps (enumerate) or display derivation"
+    },
+    {
+      "name": "example_or_code",
+      "min_marks": 8,
+      "any_of_regex": [
+        "\\\\begin\\{lstlisting\\}",
+        "\\\\begin\\{verbatim\\}",
+        "\\\\begin\\{algobox\\}",
+        "\\\\begin\\{formulabox\\}",
+        "(?i)\\b(?:worked|example|trace|scenario|workflow|lab)\\b"
+      ],
+      "message": "MISSING WORKED EXAMPLE/CODE: 8M+ answer requires a worked example, trace, scenario, or code block"
+    },
+    {
+      "name": "summary_table",
+      "min_marks": 8,
+      "any_of_regex": [
+        "\\\\begin\\{tabular\\*?\\}"
+      ],
+      "message": "MISSING COMPARISON/SUMMARY TABLE: 8M+ answer requires at least one tabular comparison/summary"
+    }
+  ],
+  "syntax_rules": [
+    {
+      "id": "raw_backtick",
+      "pattern": "(?<!`)`(?!`)",
+      "message": "Raw Markdown backtick (`) found -- use \\texttt{...}",
+      "scope": "outside_code"
+    },
+    {
+      "id": "raw_unicode_math",
+      "pattern": "[→←↔⇒≥≤≠×]",
+      "message": "Raw Unicode math/arrow symbol found -- use LaTeX math ($\\rightarrow$, $\\ge$, etc.)",
+      "scope": "all"
+    }
+  ],
+  "check_stray_pdf": true,
+  "verification_tags": [
+    "[VERIFY:",
+    "[UNCERTAIN:"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "syntax_rules": [
+    {
+      "id": "broken_sql_select_from",
+      "pattern": "SELECT\\s+FROM",
+      "message": "Broken SQL/HQL: missing '*' in SELECT * FROM",
+      "scope": "all"
+    },
+    {
+      "id": "mongo_ensure_index_typo",
+      "pattern": "ensure\\s+Index",
+      "message": "Typo: 'ensure Index' should be 'ensureIndex' (or createIndex)",
+      "scope": "all"
+    },
+    {
+      "id": "hdfs_missing_space",
+      "pattern": "(?:hadoop\\s+fs|hdfs\\s+dfs)\\s+-(?:get|put|rm|ls|cat|mkdir|copyToLocal|copyFromLocal)/",
+      "message": "Missing space before HDFS path",
+      "scope": "all"
+    },
+    {
+      "id": "mongo_missing_db_prefix",
+      "pattern": "^\\s*\\.(?:collection|Customers|student|students)\\.",
+      "message": "Missing 'db.' prefix in MongoDB command",
+      "scope": "all",
+      "multiline": true
+    }
+  ]
+}
