@@ -23,17 +23,10 @@ def _overlapping_scripts() -> list[str]:
             "crop_figures.py",
             marks=pytest.mark.xfail(strict=True, reason="remove after crop_figures consolidation (Step 5)"),
         ),
-        pytest.param(
-            "check_depth.py",
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="kept pending user review of 4 bda/sections pass->fail flips (hard stop rule)",
-            ),
-        ),
         *[
             name
             for name in _overlapping_scripts()
-            if name not in {"crop_figures.py", "check_depth.py"}
+            if name != "crop_figures.py"
         ],
     ],
 )
