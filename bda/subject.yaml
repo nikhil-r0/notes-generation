@@ -1,0 +1,424 @@
+subject:
+  code: BCS714D
+  title: Big Data Analytics
+  institution: VTU
+  strict_source_headers: false
+  rules_preset: ../.agents/skills/exam-notes-generator/rules/presets/bda.json
+  verify_script: scripts/verify_bda.py
+  tier1_label: "BCS714D (Dec-25/Jan-26, Jun/Jul-26, Jun/Jul-26 Makeup)"
+  tier2_label: "BAD601 & BIS701 (Syllabus-filtered)"
+  tier1_tex: '\texttt{BCS714D} (Dec-25/Jan-26, Jun/Jul-26, Jun/Jul-26 Makeup)'
+  tier2_tex: '\texttt{BAD601} \& \texttt{BIS701} (Syllabus-filtered)'
+
+textbooks:
+  tb1:
+    path: textbook/tb1.pdf
+    type: scanned
+    title: "Seema Acharya & Subhashini Chellappan, Big Data and Analytics (2nd Ed.)"
+    offsets:
+      - chapter: "Ch 1-2"
+        book_start: 1
+        book_end: 41
+        pdf_start: 20
+      - chapter: "Ch 3-4"
+        book_start: 42
+        book_end: 81
+        pdf_start: 59
+      - chapter: "Ch 5"
+        book_start: 82
+        book_end: 115
+        pdf_start: 98
+      - chapter: "Ch 6"
+        book_start: 116
+        book_end: 223
+        pdf_start: 132
+      - chapter: "Ch 8"
+        book_start: 224
+        book_end: 234
+        pdf_start: 240
+      - chapter: "Ch 9"
+        book_start: 235
+        book_end: 269
+        pdf_start: 251
+      - chapter: "Ch 10"
+        book_start: 270
+        book_end: 340
+        pdf_start: 285
+  tb2:
+    path: textbook/tb2.pdf
+    type: text
+    title: "Raj Kamal & Preeti Saxena, Big Data Analytics (McGraw Hill, 2019)"
+
+modules:
+  M1:
+    title: "Big Data & Big Data Analytics"
+    chapters: "TB1: Ch 1 (1.1), Ch 2 (2.1--2.5, 2.7, 2.9--2.11), Ch 3 (3.2, 3.5, 3.8, 3.12--3.14), Ch 4 (4.1--4.2)"
+    existing_pdf: "M1 - BDA.pdf"
+    topics:
+      - id: m1_q01
+        textbook: tb1
+        book_pages: [1, 10]
+        en_qs: [Q2]
+        figures: ["Figure 1.1", "Figure 1.2"]
+        audit_fixes: ["Cover 1.1 Structured (sources, ease), Semi-Structured (XML/JSON, characteristics), Unstructured (sources, issues)."]
+      - id: m1_q02
+        textbook: tb1
+        book_pages: [7, 10]
+        extra_book_pages: [18, 19]
+        en_qs: [Q16]
+        figures: ["Figure 1.3", "Figure 2.1"]
+        audit_fixes: ["TB1 2.1 is Characteristics of Data (Composition, Condition, Context). Pair with 1.1.3 techniques for dealing with unstructured data."]
+      - id: m1_q03
+        textbook: tb1
+        book_pages: [19, 25]
+        en_qs: [Q1]
+        figures: ["Figure 2.2", "Figure 2.3"]
+        audit_fixes: ["Include Evolution, Definition, Data vs Big Data, and 3Vs (Volume, Velocity, Variety) + additional Vs."]
+      - id: m1_q04
+        textbook: tb1
+        book_pages: [21, 26]
+        en_qs: [Q1]
+        figures: []
+        audit_fixes: ["Explicitly cover 2.4 Challenges with Big Data and 2.7 Why Big Data?."]
+      - id: m1_q05
+        textbook: tb1
+        book_pages: [26, 29]
+        en_qs: []
+        figures: ["Figure 2.5", "Figure 2.6", "Figure 2.7"]
+        audit_fixes: ["Audit fix: missing from M1 - BDA.pdf. Cover 2.9 Traditional BI vs Big Data, 2.10 Typical Data Warehouse Environment, 2.11 Typical Hadoop Environment."]
+      - id: m1_q06
+        textbook: tb1
+        book_pages: [37, 41]
+        en_qs: [Q5, Q14]
+        figures: ["Figure 3.1", "Figure 3.2"]
+        audit_fixes: ["Include 3.2 What is BDA, 3.5.1 First School of Thought (Basic, Operationalized, Advanced, Monetized), 3.5.2 Second School (Descriptive, Diagnostic, Predictive, Prescriptive), and Analytics 1.0/2.0/3.0."]
+      - id: m1_q07
+        textbook: tb1
+        pdf_pages: [59, 68]
+        en_qs: [Q9, Q11, Q12, Q13]
+        figures: ["Figure 3.9", "m1_bda_4quadrant.png"]
+        audit_fixes: ["Audit fix: include 3.8 4-Quadrant Importance of BDA + 3.12 Terminologies (In-Memory, In-Database, SMP, MPP, Shared-Nothing)."]
+      - id: m1_q08
+        textbook: tb1
+        pdf_pages: [66, 70]
+        en_qs: [Q3]
+        figures: ["Figure 3.14", "Figure 3.15"]
+        audit_fixes: ["Audit fix: include 3.12.7 CAP Theorem (C, A, P triangle & CA/CP/AP examples) AND 3.13 BASE."]
+      - id: m1_q09
+        textbook: tb1
+        book_pages: [58, 65]
+        en_qs: [Q4, Q6, Q15]
+        figures: []
+        audit_fixes: ["Cover 4.1 NoSQL (Where used, Types: Key-Value, Document, Column-Family, Graph, Why/Advantages, SQL vs NoSQL) + 4.1.10-4.1.11 NewSQL & Comparison."]
+      - id: m1_q10
+        textbook: tb1
+        pdf_pages: [69, 75]
+        en_qs: [Q7]
+        figures: ["Figure 4.11"]
+        audit_fixes: ["Cover 4.2.1-4.2.4 Hadoop Overview, Advantages/Limitations, Versions (1.0 vs 2.0) & Ecosystem."]
+      - id: m1_q11
+        textbook: tb1
+        pdf_pages: [69, 78]
+        en_qs: [Q17]
+        figures: []
+        audit_fixes: ["Cover 3.14 Top Analytical Tools, 4.2.5-4.2.8 Hadoop Distributions, Hadoop vs SQL & Cloud Hadoop."]
+
+  M2:
+    title: "Introduction to Hadoop & MapReduce Programming"
+    chapters: "TB1: Ch 5 (5.1--5.8, 5.10--5.12), Ch 8 (8.1--8.8)"
+    existing_pdf: "M2 - BDA.pdf"
+    topics:
+      - id: m2_q01
+        textbook: tb1
+        pdf_pages: [95, 99]
+        en_qs: [Q7, Q10]
+        figures: []
+        audit_fixes: ["Cover 5.1-5.4: Data Treasure Trove, Why Hadoop, Why not RDBMS, RDBMS vs Hadoop table."]
+      - id: m2_q02
+        textbook: tb1
+        pdf_pages: [100, 103]
+        en_qs: [Q6, Q16, Q17]
+        figures: ["Figure 5.2", "Figure 5.3"]
+        audit_fixes: ["Cover 5.5-5.7: Distributed computing challenges, History of Hadoop, Key aspects, Core components, Conceptual layer & High-level architecture."]
+      - id: m2_q03
+        textbook: tb1
+        pdf_pages: [103, 104]
+        en_qs: []
+        figures: ["Figure 5.4"]
+        audit_fixes: ["Audit fix: missing from M2 - BDA.pdf. Cover 5.8 ClickStream Data use case of Hadoop."]
+      - id: m2_q04
+        textbook: tb1
+        pdf_pages: [104, 107]
+        extra_pdf_pages: [117, 118]
+        en_qs: [Q1, Q5, Q11]
+        figures: ["Figure 5.5", "Figure 5.6"]
+        audit_fixes: ["Cover 5.10.1 HDFS Architecture, Daemons, Blocks, Rack Awareness & HDFS limitations/solutions."]
+      - id: m2_q05
+        textbook: tb1
+        pdf_pages: [107, 109]
+        en_qs: [Q2]
+        figures: ["Figure 5.7", "Figure 5.8", "Figure 5.9"]
+        audit_fixes: ["Verify exact 6 read steps + 7 write steps + 3-replica placement pipeline from TB1 5.10.2-5.10.4."]
+      - id: m2_q06
+        textbook: tb1
+        pdf_pages: [109, 111]
+        en_qs: [Q3]
+        figures: []
+        audit_fixes: ["Ensure exact hdfs dfs / hadoop fs spacing and cover every BCS714D PYQ command lab."]
+      - id: m2_q07
+        textbook: tb1
+        pdf_pages: [111, 120]
+        en_qs: [Q4, Q14, Q15]
+        figures: ["Figure 5.10", "Figure 5.11"]
+        audit_fixes: ["Cover 5.11 Processing Data & 5.12 YARN Architecture vs Hadoop 1.0."]
+      - id: m2_q08
+        textbook: tb1
+        pdf_pages: [237, 239]
+        en_qs: [Q8, Q12, Q15]
+        figures: ["Figure 8.1"]
+        audit_fixes: ["Cover 8.1 MapReduce Introduction, Daemons, Data Flow & Execution steps."]
+      - id: m2_q09
+        textbook: tb1
+        pdf_pages: [238, 244]
+        en_qs: [Q9, Q13, Q21]
+        figures: ["Figure 8.2", "Figure 8.3"]
+        audit_fixes: ["Cover 8.2-8.5 Mapper, Reducer, Combiner, Partitioner with concrete KV trace and Combiner vs Reducer table."]
+      - id: m2_q10
+        textbook: tb1
+        pdf_pages: [238, 244]
+        en_qs: [Q19]
+        figures: []
+        audit_fixes: ["Cover Java WordCount MapReduce program & end-to-end execution trace (TB1 5.11.3, 8.1)."]
+      - id: m2_q11
+        textbook: tb1
+        pdf_pages: [244, 247]
+        en_qs: [Q19]
+        figures: []
+        audit_fixes: ["Cover 8.6 WordSearcher & 8.7 SortStudNames (Student-Name Sort) MapReduce programs."]
+      - id: m2_q12
+        textbook: tb1
+        pdf_pages: [248, 249]
+        en_qs: [Q20]
+        figures: []
+        audit_fixes: ["Cover 8.8 Compression codecs, splittability, map/reduce output compression."]
+
+  M3:
+    title: "Introduction to MongoDB"
+    chapters: "TB1: Ch 6 (6.1--6.5)"
+    existing_pdf: "BDA - M3 - MONGODB.pdf"
+    topics:
+      - id: m3_q01
+        textbook: tb1
+        pdf_pages: [131, 136]
+        en_qs: [Q1, Q16]
+        figures: []
+        audit_fixes: ["Cover 6.1-6.2 What is MongoDB, Why MongoDB, JSON/BSON, dynamic queries, binary data."]
+      - id: m3_q02
+        textbook: tb1
+        pdf_pages: [134, 138]
+        extra_pdf_pages: [185, 186]
+        en_qs: [Q6, Q9, Q13]
+        figures: []
+        audit_fixes: ["Cover 6.3 RDBMS vs MongoDB terms, Unique key / ObjectId generation (12-byte structure) & 6.5.16."]
+      - id: m3_q03
+        textbook: tb1
+        pdf_pages: [138, 142]
+        en_qs: [Q5, Q8]
+        figures: []
+        audit_fixes: ["Cover 6.4 Data Types in MongoDB & 6.3.1-6.3.2 Create/Drop DB and Collection."]
+      - id: m3_q04
+        textbook: tb1
+        pdf_pages: [142, 149]
+        extra_pdf_pages: [166, 174]
+        en_qs: [Q2]
+        figures: []
+        audit_fixes: ["Explicitly cover save() upsert semantics, NULL value handling (6.5.5), and Arrays ($push, $pull, $in, $all in 6.5.8)."]
+      - id: m3_q05
+        textbook: tb1
+        pdf_pages: [149, 160]
+        en_qs: [Q7]
+        figures: []
+        audit_fixes: ["Cover find(), pretty(), relational/logical operators ($gt, $lt, $ne, $in, $or), regex /^B/, and Students PYQ labs."]
+      - id: m3_q06
+        textbook: tb1
+        pdf_pages: [160, 166]
+        extra_pdf_pages: [177, 182]
+        en_qs: [Q3, Q11]
+        figures: []
+        audit_fixes: ["Cover count(), sort(), limit(), skip(), Cursors (6.5.12), Indexes (6.5.13 - fix ensureIndex syntax)."]
+      - id: m3_q07
+        textbook: tb1
+        pdf_pages: [174, 177]
+        en_qs: [Q3, Q12]
+        figures: []
+        audit_fixes: ["Cover 6.5.9 Aggregate Function & 6.5.10 MapReduce Function with concrete JS map/reduce functions."]
+      - id: m3_q08
+        textbook: tb1
+        pdf_pages: [135, 136]
+        en_qs: [Q4, Q14]
+        figures: []
+        audit_fixes: ["Cover 6.2.5 Replication (Replica Sets) & 6.2.6 Horizontal Sharding."]
+      - id: m3_q09
+        textbook: tb1
+        pdf_pages: [182, 185]
+        en_qs: [Q4, Q14]
+        figures: []
+        audit_fixes: ["Cover 6.5.11 JavaScript Programming & 6.5.14-6.5.15 mongoimport / mongoexport commands."]
+
+  M4:
+    title: "Introduction to Hive & Pig"
+    chapters: "TB1: Ch 9 (9.1--9.6, 9.8), Ch 10 (10.1--10.15, 10.22)"
+    existing_pdf: "M4 - BDA.pdf"
+    topics:
+      - id: m4_q01
+        textbook: tb1
+        pdf_pages: [251, 255]
+        en_qs: [Q1, Q3]
+        figures: []
+        audit_fixes: ["Cover 9.1 What is Hive, History, Features, Integration/Workflow, and Hive Data Units."]
+      - id: m4_q02
+        textbook: tb1
+        pdf_pages: [255, 257]
+        en_qs: [Q1, Q15]
+        figures: ["Figure 9.1"]
+        audit_fixes: ["Cover 9.2 Hive Architecture + Embedded/Local/Remote Metastore."]
+      - id: m4_q03
+        textbook: tb1
+        pdf_pages: [257, 259]
+        extra_pdf_pages: [276, 277]
+        en_qs: [Q2, Q19]
+        figures: []
+        audit_fixes: ["Separate Hive Data Types (9.3) cleanly from Pig; focus 9.4 strictly on TextFile, SequenceFile, and RCFile + 9.6 RCFile Implementation."]
+      - id: m4_q04
+        textbook: tb1
+        pdf_pages: [259, 273]
+        en_qs: [Q10, Q11, Q12]
+        figures: []
+        audit_fixes: ["Cover 9.5.1-9.5.7 HQL DDL/DML, Managed vs External Tables, Static/Dynamic Partitioning, Bucketing with CLUSTERED BY."]
+      - id: m4_q05
+        textbook: tb1
+        pdf_pages: [273, 279]
+        en_qs: []
+        figures: []
+        audit_fixes: ["Missing from M4 - BDA.pdf. Cover 9.5.8 Views, 9.5.9 Sub-Queries, and 9.8 UDFs in Hive."]
+      - id: m4_q06
+        textbook: tb1
+        pdf_pages: [284, 286]
+        en_qs: [Q4, Q8, Q14]
+        figures: ["Figure 10.1"]
+        audit_fixes: ["Cover 10.1-10.3 What is Pig, Key Features, Anatomy of Pig, Pig on Hadoop."]
+      - id: m4_q07
+        textbook: tb1
+        pdf_pages: [286, 287]
+        en_qs: [Q5, Q21]
+        figures: []
+        audit_fixes: ["Cover 10.4 Pig Philosophy & 10.19-10.20 When to Use Pig."]
+      - id: m4_q08
+        textbook: tb1
+        pdf_pages: [286, 287]
+        en_qs: [Q5]
+        figures: ["Figure 10.3"]
+        audit_fixes: ["Cover 10.5 Use Case for Pig: End-to-End ETL Processing on Hadoop."]
+      - id: m4_q09
+        textbook: tb1
+        pdf_pages: [287, 290]
+        extra_pdf_pages: [298, 299]
+        en_qs: [Q9, Q16, Q20]
+        figures: []
+        audit_fixes: ["Cover 10.6 Pig Latin Overview, 10.7 & 10.13 Data Types, 10.8 Running Pig, 10.9 Execution Modes."]
+      - id: m4_q10
+        textbook: tb1
+        pdf_pages: [290, 296]
+        en_qs: [Q6, Q13]
+        figures: []
+        audit_fixes: ["Include 10.10 Pig HDFS Commands + 10.11 Relational Operators with examples."]
+      - id: m4_q11
+        textbook: tb1
+        pdf_pages: [296, 301]
+        en_qs: [Q7, Q17, Q18]
+        figures: []
+        audit_fixes: ["Cover 10.12 Eval Functions, 10.14 PiggyBank, 10.15 Custom Java UDFs."]
+      - id: m4_q12
+        textbook: tb1
+        pdf_pages: [302, 304]
+        en_qs: []
+        figures: []
+        audit_fixes: ["Cover 10.22 Apache Pig vs Apache Hive comparison matrix."]
+
+  M5:
+    title: "Spark, Text Mining, Web Content & Link Analytics"
+    chapters: "TB2: Ch 5 (5.2, 5.3), Ch 9 (9.1--9.4 ONLY)"
+    existing_pdf: "M5 - BDA.pdf"
+    topics:
+      - id: m5_q01
+        textbook: tb2
+        pdf_pages: [350, 353]
+        en_qs: [Q1, Q2, Q7, Q8]
+        figures: ["Figure 5.2"]
+        audit_fixes: ["Cover TB2 5.2.1.1: Spark features, core architecture & in-memory execution."]
+      - id: m5_q02
+        textbook: tb2
+        pdf_pages: [353, 355]
+        en_qs: [Q1, Q2, Q7, Q8]
+        figures: ["Figure 5.3"]
+        audit_fixes: ["Cover TB2 5.2.1.2: Five-Layer Spark Software Stack & unified execution libraries."]
+      - id: m5_q03
+        textbook: tb2
+        pdf_pages: [355, 372]
+        en_qs: [Q9, Q10, Q20]
+        figures: ["Figure 5.4"]
+        audit_fixes: ["Cover TB2 5.3: Spark SQL, DataFrames, Python/Pandas integration, data acquisition & RDD WordCount."]
+      - id: m5_q04
+        textbook: tb2
+        pdf_pages: [644, 648]
+        en_qs: [Q3, Q11]
+        figures: ["Figure 9.1"]
+        audit_fixes: ["Cover TB2 9.1 & 9.2.1.5: Text Mining definition, scope, applications & challenges."]
+      - id: m5_q05
+        textbook: tb2
+        pdf_pages: [648, 652]
+        en_qs: [Q3]
+        figures: ["Figure 9.2"]
+        audit_fixes: ["Cover TB2 9.2.1.3-9.2.1.4: Text Mining five phases, feature engineering & TF-IDF."]
+      - id: m5_q06
+        textbook: tb2
+        pdf_pages: [652, 654]
+        en_qs: [Q18]
+        figures: []
+        audit_fixes: ["Cover TB2 9.2.2: Multinomial Naive Bayes Classifier for Text Classification."]
+      - id: m5_q07
+        textbook: tb2
+        pdf_pages: [654, 656]
+        en_qs: [Q18]
+        figures: ["Figure 9.4", "Figure 9.5"]
+        audit_fixes: ["Cover TB2 9.2.3: Support Vector Machines (SVM) for Text Classification & Kernel Trick."]
+      - id: m5_q08
+        textbook: tb2
+        pdf_pages: [656, 660]
+        en_qs: [Q4, Q12, Q13]
+        figures: ["Figure 9.6"]
+        audit_fixes: ["Cover TB2 9.3.1-9.3.2: Web Data features, Web Mining Taxonomy & Web Content Mining."]
+      - id: m5_q09
+        textbook: tb2
+        pdf_pages: [660, 663]
+        en_qs: [Q14, Q19]
+        figures: ["Figure 9.7"]
+        audit_fixes: ["Fix M5 - BDA.pdf Web Usage Mining figure mix-up; cover TB2 9.3.3 preprocessing, pattern discovery, pattern analysis."]
+      - id: m5_q10
+        textbook: tb2
+        pdf_pages: [663, 666]
+        en_qs: [Q5]
+        figures: ["Figure 9.9"]
+        audit_fixes: ["Verify PageRank math against TB2 9.4.1 & 9.4.3 exact notation via verify_bda.py."]
+      - id: m5_q11
+        textbook: tb2
+        pdf_pages: [663, 667]
+        en_qs: [Q17]
+        figures: ["Figure 9.8"]
+        audit_fixes: ["Cover TB2 9.4.2 Web Graph Structure (Bow-Tie) AND 9.4.4 Topic-Sensitive PageRank & Link Spam."]
+      - id: m5_q12
+        textbook: tb2
+        pdf_pages: [667, 670]
+        en_qs: [Q15]
+        figures: ["Figure 9.10", "Figure 9.11"]
+        audit_fixes: ["Cover TB2 9.4.5-9.4.7 Hubs & Authorities (HITS), Web Communities, Limitations. Exclude 9.5."]
