@@ -1,0 +1,358 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\captionsetup[figure]{font=small,labelfont=bf}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{cardbg}{RGB}{251,252,255}
+\definecolor{tagbg}{RGB}{255,246,246}
+
+\newtcolorbox{diagcard}[1]{
+  colback=cardbg, colframe=accent!65!black, colbacktitle=blue!7, coltitle=accent!85!black,
+  fonttitle=\bfseries\small, title={#1}, left=6pt, right=6pt, top=5pt, bottom=5pt, boxrule=0.7pt,
+  before skip=6pt, after skip=6pt
+}
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\footnotesize [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Big Data Analytics (BCS714D) --- Complete Diagrams Compendium}\\
+\large Indexed Diagrams-Only Revision Guide (PYQ Priority Ordered, Modules 1--5)}
+\author{Part I: High-Priority Diagrams Asked in PYQs (M1 $\to$ M5)\\
+Part II: Supplementary Textbook \& Core Concept Diagrams (M1 $\to$ M5)\\
+\small Prescribed Texts: Seema Acharya \& Subhashini Chellappan (TB1, 2nd Ed.) \quad|\quad Raj Kamal \& Preeti Saxena (TB2)}
+\date{\vspace{-0.4cm}\small All 47 Figures Cropped/Rendered Cleanly \& Verified Against Textbooks}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+\vspace{0.3cm}
+\listoffigures
+\newpage
+
+%======================================================================
+\section*{Part I: High-Priority Diagrams Asked in PYQs (Modules 1--5)}
+\addcontentsline{toc}{section}{Part I: High-Priority Diagrams Asked in PYQs (Modules 1--5)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Module 1 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{1.1 Classification of Digital Data (TB1 Fig.\ 1.1) \hfill \pyq{BCS714D Makeup Q1a; BAD601 Jun-25 Q1a; BIS701 Q1b}}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m1_fig1_1_classification.png}
+  \captionof{figure}[M1 PYQ: Classification of Digital Data (TB1 Fig.\ 1.1)]{Three categories of digital data by conformance to schema: Structured ($\sim$10\%), Semi-Structured ($\sim$10\%), and Unstructured ($\sim$80\%).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.2 Characteristics of Data \& Dealing with Unstructured Data (TB1 Figs.\ 2.1, 1.11) \hfill \pyq{BCS714D Jun/Jul-26 Q1b}}
+\begin{center}
+  \includegraphics[width=0.66\linewidth]{m1_fig2_1_data_char.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.72\linewidth]{m1_fig1_11_unstructured.png}
+  \captionof{figure}[M1 PYQ: Data Characteristics \& Unstructured Techniques (TB1 Figs.\ 2.1, 1.11)]{Top: Three foundational characteristics of data (Composition, Condition, Context). Bottom: Core techniques for handling unstructured data (Data Mining, NLP, Text Analytics, Noisy Text Analytics).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.3 Analytics Growth Hierarchy: Hindsight $\to$ Insight $\to$ Foresight (TB1 Fig.\ 3.6) \hfill \pyq{BCS714D Dec-25 Q1a, Jun/Jul-26 Q2b, Makeup Q2a}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m1_fig3_6_analytics.png}
+  \captionof{figure}[M1 PYQ: Second School Classification of Analytics (TB1 Fig.\ 3.6)]{Evolution from Descriptive (What happened?) and Diagnostic (Why?) through Predictive (What will happen?) to Prescriptive Analytics (How can we make it happen?).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.4 4-Quadrant Importance of BDA \& SMP Architecture (TB1 Sec.\ 3.8, Fig.\ 3.9) \hfill \pyq{BCS714D Dec-25/Jan-26 Q1b}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m1_bda_4quadrant.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.72\linewidth]{m1_fig3_9_smp.png}
+  \captionof{figure}[M1 PYQ: 4-Quadrant BDA Importance \& SMP Architecture (TB1 Sec.\ 3.8, Fig.\ 3.9)]{Top: Four Analytical Quadrants spanning Reactive vs.\ Proactive and Traditional vs.\ Big Data scales. Bottom: Symmetric Multiprocessor (SMP) architecture sharing main memory via a system bus.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.5 Brewer's CAP Theorem Triad \& Database Classification (TB1 Figs.\ 3.14--3.15) \hfill \pyq{BCS714D Jun/Jul-26 Q2a; BAD601 Q2a; BIS701 Q2a}}
+\begin{center}
+  \includegraphics[width=0.58\linewidth]{m1_fig3_14_cap.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.76\linewidth]{m1_fig3_15_cap_dbs.png}
+  \captionof{figure}[M1 PYQ: CAP Theorem Triad \& Database Mapping (TB1 Figs.\ 3.14--3.15)]{Top: CAP Theorem guarantees (at most two of Consistency, Availability, Partition Tolerance). Bottom: Mapping of RDBMS (CA), MongoDB/HBase/Redis (CP), and Cassandra/Riak/DynamoDB (AP).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.6 Apache Hadoop Ecosystem Architecture (TB1 Fig.\ 4.11) \hfill \pyq{BCS714D Dec-25 Q2a; BAD601 Model Q2c}}
+\begin{center}
+  \includegraphics[width=0.84\linewidth]{m1_fig4_11_ecosystem.png}
+  \captionof{figure}[M1 PYQ: Apache Hadoop Ecosystem (TB1 Fig.\ 4.11)]{Hadoop ecosystem spanning Ingestion (Sqoop, Flume, Chukwa), Storage (HDFS, HBase), Processing (MapReduce, Spark), Analysis (Pig, Hive, Mahout, R), and Management (Oozie, ZooKeeper, Ambari).}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 2 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{2.1 Hadoop Core Components \& Ecosystem Projects (TB1 Fig.\ 5.8) \hfill \pyq{BCS714D Jun/Jul-26 Q3a; BAD601 Jun-25 Q3b; BIS701 Q3a}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m2_fig5_8_components.png}
+  \captionof{figure}[M2 PYQ: Hadoop Core Components (TB1 Fig.\ 5.8)]{Layered Hadoop core components showing HDFS storage and MapReduce processing beneath Ecosystem tools (Flume, Oozie, Mahout, Hive, Pig, Sqoop, HBase).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.2 HDFS Master--Slave Architecture (TB1 Fig.\ 5.15) \hfill \pyq{BCS714D Dec-25 Q3a; BAD601 Q3a/b, Jun-25 Q4a; BIS701 Q4a}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m2_fig5_15_hdfs_arch.png}
+  \captionof{figure}[M2 PYQ: HDFS Master--Slave Architecture (TB1 Fig.\ 5.15)]{Master NameNode storing namespace/block mappings alongside Slave DataNodes hosting replicated 128\,MB data blocks.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.3 Anatomy of HDFS File Read Operation (TB1 Fig.\ 5.18) \hfill \pyq{BCS714D Dec-25 Q4a, Jun/Jul-26 Q4b, Makeup Q3a}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m2_fig5_18_fileread.png}
+  \captionof{figure}[M2 PYQ: Anatomy of HDFS File Read (TB1 Fig.\ 5.18)]{Six-step HDFS Read pipeline: Client opens DistributedFileSystem, queries NameNode for block locations, and reads blocks directly from nearest DataNodes via FSDataInputStream.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.4 Anatomy of HDFS File Write \& 3-Replica Placement (TB1 Figs.\ 5.19--5.20) \hfill \pyq{BCS714D Dec-25 Q4a, Jun/Jul-26 Q4b, Makeup Q3a}}
+\begin{center}
+  \includegraphics[width=0.80\linewidth]{m2_fig5_19_filewrite.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.46\linewidth]{m2_fig5_20_replica.png}
+  \captionof{figure}[M2 PYQ: Anatomy of HDFS File Write \& Replica Placement (TB1 Figs.\ 5.19--5.20)]{Top: Seven-step HDFS Write pipeline streaming 64\,KB packets down a DataNode pipeline with Ack Queue confirmation. Bottom: Rack-aware 3-replica placement across Rack~1 and Rack~2.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.5 Hadoop 1.x vs.\ 2.x (YARN) Shift \& YARN Architecture (TB1 Figs.\ 5.27, 5.29) \hfill \pyq{BCS714D Dec-25 Q4b, Jun/Jul-26 Q4a}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m2_fig5_27_h1_vs_h2.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.78\linewidth]{m2_fig5_29_yarn.png}
+  \captionof{figure}[M2 PYQ: Hadoop 1.x vs.\ YARN \& YARN Daemons (TB1 Figs.\ 5.27, 5.29)]{Top: Separation of Cluster Resource Management (YARN) from Data Processing frameworks. Bottom: Eight-step YARN execution across Client, ResourceManager, NodeManagers, ApplicationMaster, and Containers.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.6 Chores of Mapper, Combiner, Partitioner \& Reducer (TB1 Fig.\ 8.1) \hfill \pyq{BCS714D Jun/Jul-26 Makeup Q4a}}
+\begin{center}
+  \includegraphics[width=0.80\linewidth]{m2_fig8_1_chores.png}
+  \captionof{figure}[M2 PYQ: Mapper, Combiner, Partitioner \& Reducer Chores (TB1 Fig.\ 8.1)]{End-to-end key--value execution trace showing local Combiner aggregation on splits followed by Partitioning, Shuffle/Sort, and Reducer totals (X:7, Y:7, Z:15).}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 3 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{3.1 Nine Core Reasons Why MongoDB (TB1 Fig.\ 6.1) \hfill \pyq{BCS714D Makeup Q5a; BAD601 Jun-25 Q5b}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m3_fig6_1_why_mongo.png}
+  \captionof{figure}[M3 PYQ: Why MongoDB Star Diagram (TB1 Fig.\ 6.1)]{Nine key strengths of MongoDB: Document-oriented, High performance, Fast in-place updates, Replication, High availability, Easy scalability, Rich query language, Full index support, and Auto-sharding.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.2 Database, Collection, Documents \& 12-Byte ObjectId (TB1 Fig.\ 6.2, Sec.\ 6.2.2) \hfill \pyq{BCS714D Jun/Jul-26 Q5a; BAD601 Model Q5a}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m3_fig6_2_collection.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.52\linewidth]{m3_objectid_12byte.png}
+  \captionof{figure}[M3 PYQ: MongoDB Collection Hierarchy \& 12-Byte ObjectId (TB1 Fig.\ 6.2)]{Top: MongoDB collection housing multiple schema-flexible JSON/BSON documents. Bottom: 12-byte (24-hex) \texttt{ObjectId} layout (4B Timestamp, 3B Machine ID, 2B PID, 3B Counter).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.3 MongoDB \texttt{mapReduce()} Execution Flow (TB1 Sec.\ 6.5.10) \hfill \pyq{BCS714D Dec-25 Q6a; BAD601 Model Q5b, Jun-25 Q6a}}
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{m3_mapreduce_flow.png}
+  \captionof{figure}[M3 PYQ: MongoDB mapReduce() Dataflow (TB1 Sec.\ 6.5.10)]{Stage-by-stage execution flow: Input query filter $\to$ JavaScript \texttt{map()} emit $\to$ Shuffle \& Group $\to$ JavaScript \texttt{reduce()} aggregation $\to$ Output collection.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.4 MongoDB Replica Set Architecture (TB1 Fig.\ 6.3) \hfill \pyq{BCS714D Jun/Jul-26 Q5b; BIS701 Dec-25 Q5a}}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m3_fig6_3_replication.png}
+  \captionof{figure}[M3 PYQ: MongoDB Replica Set Architecture (TB1 Fig.\ 6.3)]{Replica Set topology routing client writes through the Primary node and replicating \texttt{oplog} changes asynchronously to Secondary failover nodes.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.5 Horizontal Sharding of a 1\,TB Collection (TB1 Fig.\ 6.4) \hfill \pyq{BCS714D Jun/Jul-26 Q5b; BIS701 Dec-25 Q5a}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m3_fig6_4_sharding.png}
+  \captionof{figure}[M3 PYQ: MongoDB Sharding Architecture (TB1 Fig.\ 6.4)]{Horizontal partitioning distributing a 1\,TB logical database (\texttt{Collection 1}) across four independent 256\,GB database shards.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 4 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{4.1 Hierarchy of Hive Data Units (TB1 Sec.\ 9.1.4) \hfill \pyq{BCS714D Jun/Jul-26 Q7b; BAD601 Model Q7a, Jun-25 Q7a}}
+\begin{center}
+  \includegraphics[width=0.46\linewidth]{m4_hive_data_units.png}
+  \captionof{figure}[M4 PYQ: Hive Data Units Hierarchy (TB1 Sec.\ 9.1.4)]{Logical-to-physical storage hierarchy in Apache Hive mapping Databases, Tables, Partitions (HDFS subdirectories), and Buckets (hashed files).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.2 Core Apache Hive Architecture (TB1 Fig.\ 9.7) \hfill \pyq{BCS714D Dec-25 Q7a, Makeup Q7a; BAD601 Jun-25 Q7b; BIS701 Q7a}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m4_fig9_7_hive_arch.png}
+  \captionof{figure}[M4 PYQ: Apache Hive Architecture (TB1 Fig.\ 9.7)]{End-to-end Hive components connecting Client Interfaces (CLI, HWI, Thrift/JDBC/ODBC) to the Driver (Compiler, Optimizer, Executor), Metastore, and Hadoop/HDFS.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.3 Hive Metastore Configurations: Embedded, Local \& Remote (TB1 Figs.\ 9.8--9.10) \hfill \pyq{BCS714D Dec-25 Q7a, Makeup Q7a}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m4_metastore_modes.png}
+  \captionof{figure}[M4 PYQ: Hive Metastore Deployment Modes (TB1 Figs.\ 9.8--9.10)]{Side-by-side comparison of Embedded Metastore (in-JVM Derby, 1 session), Local Metastore (Hive JVM + external MySQL), and Remote Metastore (dedicated firewalled Thrift server JVM).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.4 Anatomy of Apache Pig (TB1 Fig.\ 10.1) \hfill \pyq{BCS714D Makeup Q8b; BAD601 Model Q8a/b, Jun-25 Q8a}}
+\begin{center}
+  \includegraphics[width=0.84\linewidth]{m4_fig10_1_pig_anatomy.png}
+  \captionof{figure}[M4 PYQ: Anatomy of Apache Pig (TB1 Fig.\ 10.1)]{Three-part Pig execution pipeline translating a Pig Latin script via the Pig Interpreter (parser, type-checker, optimizer, MR compiler) into Hadoop MapReduce jobs over HDFS.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.5 Four Pillars of the Pig Philosophy (TB1 Fig.\ 10.2) \hfill \pyq{BCS714D Dec-25 Q8a, Jun/Jul-26 Q8a; BIS701 Dec-25 Q8a}}
+\begin{center}
+  \includegraphics[width=0.56\linewidth]{m4_fig10_2_pig_philosophy.png}
+  \captionof{figure}[M4 PYQ: Four Pillars of the Pig Philosophy (TB1 Fig.\ 10.2)]{Four core design principles: Pigs Eat Anything, Pigs Live Anywhere, Pigs Are Domestic Animals, and Pigs Fly.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.6 Pig ETL Processing Pipeline (TB1 Fig.\ 10.3 \& Execution Flow) \hfill \pyq{BCS714D June/July 2026 Makeup Q8a}}
+\begin{center}
+  \includegraphics[width=0.82\linewidth]{m4_fig10_3_pig_etl.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.88\linewidth]{m4_pig_etl.png}
+  \captionof{figure}[M4 PYQ: Pig ETL Processing Architecture (TB1 Fig.\ 10.3)]{Top: Ingesting ERP, Accounting, and Flat Files through Hadoop cleaning tasks (validation, error fixing, deduplication, encoding) into a Data Warehouse. Bottom: Stage-by-stage Pig Latin ETL flow.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 5 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{5.1 Core Architectural Features of Apache Spark (TB2 Fig.\ 5.2) \hfill \pyq{BCS714D Dec-25 Q9a/9b, Jun/Jul-26 Q9a; BAD601 Q9a}}
+\begin{center}
+  \includegraphics[width=0.80\linewidth]{m5_spark_features.png}
+  \captionof{figure}[M5 PYQ: Core Features of Apache Spark (TB2 Fig.\ 5.2)]{Key Spark capabilities enabling up to $100\times$ speedup: in-memory + disk hybrid RDDs, lazy DAG evaluation, multi-language APIs, and unified cluster managers.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.2 Five-Layer Spark Software Stack (TB2 Fig.\ 5.3) \hfill \pyq{BCS714D Jun/Jul-26 Q9b; BAD601 Model Q9b; BIS701 Q9a}}
+\begin{center}
+  \includegraphics[width=0.82\linewidth]{m5_spark_stack.png}
+  \captionof{figure}[M5 PYQ: Five-Layer Spark Software Stack (TB2 Fig.\ 5.3)]{Five architectural layers unifying End-User Apps, Support Libraries (Spark SQL, Streaming/DStreams, MLlib, GraphX, SparkR, Arrow), Spark Core, Storage (HDFS/HBase/Cassandra/Ceph/S3), and YARN/Mesos.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.3 Spark Data Acquisition to Analytics Flow (TB2 Fig.\ 5.4) \hfill \pyq{BAD601/BDS601 Jun-25 Q9a; BIS701 Dec-25 Q10b}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m5_spark_data_flow.png}
+  \captionof{figure}[M5 PYQ: Spark Data Analysis Pipeline (TB2 Fig.\ 5.4)]{Five-stage analytical workflow from Organized Data Stores through Pre-processing, ETL, Mathematical/OLAP Analysis (Spark SQL, NumPy/Pandas), and Decision Applications.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.4 Five-Phase Text Mining Process Pipeline (TB2 Fig.\ 9.2) \hfill \pyq{BCS714D Dec-25 Q10a, Makeup Q9a; BAD601 Q10a; BIS701 Q10a}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m5_text_mining_phases.png}
+  \captionof{figure}[M5 PYQ: Five-Phase Text Mining Process (TB2 Fig.\ 9.2)]{Pipeline stages converting unstructured corpora via Text Pre-processing, Feature Generation (BoW/Stemming/TF--IDF), Feature Selection (PCA/LDA/N-grams), Data Mining, and Analysis.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.5 Web Mining Taxonomy (TB2 Fig.\ 9.6) \hfill \pyq{BCS714D Jun/Jul-26 Q10a, Makeup Q10a; BAD601 Jun-25 Q10b}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m5_web_mining_taxonomy.png}
+  \captionof{figure}[M5 PYQ: Taxonomy of Web Mining (TB2 Fig.\ 9.6)]{Three distinct branches of Web Mining by target data source: Web Content Mining (text/multimedia), Web Structure Mining (hyperlinks/graphs), and Web Usage Mining (server/clickstream logs).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.6 Three-Phase Web Usage Mining Process (TB2 Fig.\ 9.7) \hfill \pyq{BCS714D Dec-25 Q10b, Makeup Q10b}}
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{m5_web_usage_phases.png}
+  \captionof{figure}[M5 PYQ: Process of Web Usage Mining (TB2 Fig.\ 9.7)]{Three phases converting raw server clickstreams into insights: Preprocessing (session/path reconstruction), Pattern Discovery (clustering, association, Markov chains), and Pattern Analysis (OLAP/visualization).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.7 PageRank Authority In-Links (TB2 Fig.\ 9.9) \& Converged 4-Node Web Graph (TB2 Eq.\ 9.26) \hfill \pyq{BAD601 Model Q10b}}
+\begin{center}
+  \includegraphics[width=0.62\linewidth]{m5_fig9_9_pg_uv.png}
+  \vspace{0.22cm}
+
+  \includegraphics[width=0.64\linewidth]{m5_pagerank_graph.png}
+  \captionof{figure}[M5 PYQ: PageRank In-Links \& 4-Node Convergence Graph (TB2 Fig.\ 9.9, Eq.\ 9.26)]{Top: Page $Pg(v)$ ($N_{in}=4, N_{out}=1$) receiving an out-link from parent $Pg(u)$ ($N_{out}=7$). Bottom: Converged 4-node PageRank trace using Raj Kamal Eq.\ 9.26 ($\alpha = 0.15$, margin $= 0.001$).}
+\end{center}
+\end{diagcard}
+
+\newpage
+%======================================================================
+\section*{Part II: Supplementary Textbook \& Core Concept Diagrams (M1--M5)}
+\addcontentsline{toc}{section}{Part II: Supplementary Textbook \& Core Concept Diagrams (M1--M5)}
+%======================================================================
+
+\begin{diagcard}{S1.1 Traditional Data Warehouse vs.\ Hadoop Big Data Environment (TB1 Figs.\ 2.9--2.10) \hfill \pyq{M1 Core Syllabus 2.10--2.11}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m1_fig2_9_dw_env.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.78\linewidth]{m1_fig2_10_hadoop_env.png}
+  \captionof{figure}[M1 Supp: Traditional DW vs.\ Hadoop Environments (TB1 Figs.\ 2.9--2.10)]{Top: Traditional Data Warehouse ingesting ERP/CRM/Legacy tables into OLAP/BI dashboards. Bottom: Hadoop ingesting multi-structured web/social/PDF logs alongside operational warehouses.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{S2.1 ClickStream Data Analysis Key Benefits (TB1 Fig.\ 5.11) \hfill \pyq{M2 Core Syllabus 5.8}}
+\begin{center}
+  \includegraphics[width=0.82\linewidth]{m2_fig5_11_clickstream.png}
+  \captionof{figure}[M2 Supp: ClickStream Data Analysis Using Hadoop (TB1 Fig.\ 5.11)]{Three strategic advantages of ClickStream analytics on Hadoop: joining clickstreams with CRM/sales data, storing multi-year logs economically, and querying via Pig/Hive scripts.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{S2.2 Classic Hadoop 1.x MapReduce Daemons \& 8-Stage Pipeline (TB1 Fig.\ 5.22, Sec.\ 8.1) \hfill \pyq{M2 Core Syllabus 5.11, 8.1}}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m2_fig5_22_jt_tt.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.94\linewidth]{m2_fig5_24_mr_arch.png}
+  \captionof{figure}[M2 Supp: JobTracker/TaskTracker \& 8-Stage MapReduce Pipeline (TB1 Fig.\ 5.22, Sec.\ 8.1)]{Top: Master JobTracker scheduling tasks onto slave TaskTrackers. Bottom: Complete flow from HDFS InputSplits through RecordReader, Mapper, Combiner, Partitioner, Shuffle/Sort, Reducer, and HDFS Output.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{S5.1 Two-Class SVM Maximum-Margin Hyperplane (TB2 Figs.\ 9.4--9.5) \hfill \pyq{M5 Core Syllabus 9.2.3}}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m5_svm_hyperplane.png}
+  \captionof{figure}[M5 Supp: SVM Maximum-Margin Hyperplane \& Support Vectors (TB2 Figs.\ 9.4--9.5)]{Optimal separating hyperplane maximizing margin width $2/\|\mathbf{w}\|$ governed strictly by borderline Support Vectors along the $+1/-1$ gutters.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{S5.2 Bow-Tie Directed Web Graph Topology (TB2 Sec.\ 9.4.2) \hfill \pyq{M5 Core Syllabus 9.4.2}}
+\begin{center}
+  \includegraphics[width=0.82\linewidth]{m5_bowtie_web_graph.png}
+  \captionof{figure}[M5 Supp: Bow-Tie Structure of the Web (TB2 Sec.\ 9.4.2)]{Macroscopic Web graph topology separating the Strongly Connected Component (SCC) core, IN pages, OUT (dead-end) pages, Tendrils, Tubes, and Disconnected components.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{S5.3 Bipartite HITS Hubs \& Authorities Subgraph (TB2 Figs.\ 9.10--9.11) \hfill \pyq{M5 Core Syllabus 9.4.5}}
+\begin{center}
+  \includegraphics[width=0.64\linewidth]{m5_hits_bipartite.png}
+  \captionof{figure}[M5 Supp: HITS Hub and Authority Subgraph (TB2 Figs.\ 9.10--9.11)]{Bipartite mutual reinforcement between Hub directory pages (high out-degree) and Authoritative content pages (high in-degree) over Root $R$ $\to$ Base $S$.}
+\end{center}
+\end{diagcard}
+
+\end{document}

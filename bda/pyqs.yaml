@@ -137,8 +137,8 @@ questions:
   - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M2, q: "4b", marks: 10, target: m2_q05, text: "Discuss the anatomy of file write operations in HDFS with a diagram."}
 
   - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M3, q: "5a", marks: 10, target: m3_q02, text: "What is MongoDB. Explain creating/generating a unique key for i) Database ii) Collection iii) Document."}
-  - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M3, q: "5b", marks: 10, target: m3_q08, text: "Explain the process of replication and sharding in MongoDB."}
-  - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M3, q: "6a", marks: 10, target: m3_q09, text: "Examine mongoimport and mongoexport commands."}
+  - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M3, q: "5b", marks: 10, target: null, needs_review: true, text: "Examine mongoimport and mongoexport commands."}
+  - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M3, q: "6a", marks: 10, target: null, needs_review: true, text: "Explain the process of replication and sharding in MongoDB."}
   - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M3, q: "6b", marks: 10, target: m3_q04, text: "Compare how insert, delete and update statements are written in RDBMS and MongoDB."}
 
   - {paper: bda1.pdf, code: BCS714D, tier: 1, exam: "June/July 2026", module: M4, q: "7a", marks: 10, target: m4_q03, text: "Explain different Hive file formats."}
@@ -164,7 +164,7 @@ questions:
 
   - {paper: bda2.pdf, code: BCS714D, tier: 1, exam: "June/July 2026 Makeup", module: M3, q: "5a", marks: 10, target: m3_q01, text: "Define MongoDB. Explain the need of MongoDB."}
   - {paper: bda2.pdf, code: BCS714D, tier: 1, exam: "June/July 2026 Makeup", module: M3, q: "5b", marks: 10, target: m3_q03, text: "Write MongoDB commands with syntax: create DB, drop DB, create collection, insert doc, drop collection."}
-  - {paper: bda2.pdf, code: BCS714D, tier: 1, exam: "June/July 2026 Makeup", module: M3, q: "6a", marks: 10, target: m3_q09, text: "Examine mongoimport / mongoexport and JavaScript programming in MongoDB."}
+  - {paper: bda2.pdf, code: BCS714D, tier: 1, exam: "June/July 2026 Makeup", module: M3, q: "6a", marks: 10, target: null, needs_review: true, text: "Explain with respect to MongoDB: i) Replication ii) Sharding."}
   - {paper: bda2.pdf, code: BCS714D, tier: 1, exam: "June/July 2026 Makeup", module: M3, q: "6b", marks: 10, target: m3_q05, text: "Implement MongoDB commands on student collection: StudName='Aryan David', projection, grade=='VII', Hobbies in ['chess','skating'], grade!='VII'."}
 
   - {paper: bda2.pdf, code: BCS714D, tier: 1, exam: "June/July 2026 Makeup", module: M4, q: "7a", marks: 10, target: m4_q02, text: "Explain Hive architecture with a neat figure."}

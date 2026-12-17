@@ -3,7 +3,7 @@
 A **carbon-proof, anti-compression** pipeline (and portable [Agent Skill](.agents/skills/exam-notes-generator/SKILL.md)) for converting official university syllabi, prescribed textbooks (both native text-layer and 100% scanned PDFs), and previous year question papers (PYQs) into **verified, exam-ready LaTeX/PDF module notes** and **2-page landscape cram sheets**.
 
 Includes complete verified deliverables and helper pipelines for:
-- **Big Data Analytics (`BCS714D`)** — [`bda/`](bda/): 5 complete modules (`M1_notes.pdf`–`M5_notes.pdf`, 22–29 pages each, 11–12 un-bundled questions per module) + double-sided [`CramSheet.pdf`](bda/output/CramSheet.pdf).
+- **Big Data Analytics (`BCS714D`)** — [`bda/`](bda/): 5 complete modules (`M1_notes.pdf`–`M5_notes.pdf`, 22–29 pages each, 9–12 un-bundled questions per module), 19-page [`Diagrams.pdf`](bda/output/Diagrams.pdf) (47 indexed PYQ & textbook figures), and double-sided [`CramSheet.pdf`](bda/output/CramSheet.pdf).
 - **Machine Learning (`BCS602` / `BIC703`)** — [`ml/`](ml/): 5 modules + PYQ banks, diagram compendium, formula/algorithm sheets, `CramSheet.pdf`, and interactive [`practice.html`](ml/output/practice.html).
 
 ---

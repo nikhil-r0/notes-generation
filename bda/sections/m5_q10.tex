@@ -14,10 +14,15 @@ R(v) &= nc \left\{ (1 - \alpha) \sum_{u \in PA(v)} \frac{R(u)}{ch(u)} + \alpha E
 where $nc = 1 / \sum_{v} R_{\text{raw}}(v)$ normalizes total rank to $1$, $\alpha$ (typically $0.15$) is the random-jump weight, and $E(v) = 1/N$ for uniform teleportation over $N$ pages. Iterations stop once $\max_v |R^{(k+1)}(v) - R^{(k)}(v)| \le 0.001$.
 \end{formulabox}
 
-\subsubsection*{2. Web Graph Diagram: 4-Node Directed Graph Trace}
+\subsubsection*{2. Web Graph Diagrams: Parent-Child Link Model (TB2 Fig.\ 9.9) \& 4-Node Graph Trace}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.68\linewidth]{m5_pagerank_graph.png}
+  \includegraphics[width=0.58\linewidth]{m5_fig9_9_pg_uv.png}
+  \caption{Page $Pg(v)$ ($N_{\text{in}}=4, N_{\text{out}}=1$) receiving rank contribution from parent $Pg(u)$ ($N_{\text{out}}=7$) (TB2 Fig.\ 9.9).}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\linewidth]{m5_pagerank_graph.png}
   \caption{Converged 4-node directed web graph computed using TB2 Eq.\ 9.26 ($\alpha = 0.15$, margin $= 0.001$).}
 \end{figure}
 

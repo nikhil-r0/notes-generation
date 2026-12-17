@@ -16,34 +16,38 @@ textbooks:
     type: scanned
     title: "Seema Acharya & Subhashini Chellappan, Big Data and Analytics (2nd Ed.)"
     offsets:
-      - chapter: "Ch 1-2"
+      - chapter: "Ch 1"
         book_start: 1
-        book_end: 41
+        book_end: 15
         pdf_start: 20
+      - chapter: "Ch 2"
+        book_start: 17
+        book_end: 33
+        pdf_start: 35
       - chapter: "Ch 3-4"
-        book_start: 42
-        book_end: 81
-        pdf_start: 59
+        book_start: 35
+        book_end: 77
+        pdf_start: 52
       - chapter: "Ch 5"
-        book_start: 82
-        book_end: 115
-        pdf_start: 98
+        book_start: 79
+        book_end: 114
+        pdf_start: 95
       - chapter: "Ch 6"
-        book_start: 116
-        book_end: 223
-        pdf_start: 132
+        book_start: 115
+        book_end: 220
+        pdf_start: 131
       - chapter: "Ch 8"
-        book_start: 224
+        book_start: 221
         book_end: 234
-        pdf_start: 240
+        pdf_start: 237
       - chapter: "Ch 9"
         book_start: 235
-        book_end: 269
+        book_end: 267
         pdf_start: 251
       - chapter: "Ch 10"
-        book_start: 270
+        book_start: 269
         book_end: 340
-        pdf_start: 285
+        pdf_start: 284
   tb2:
     path: textbook/tb2.pdf
     type: text
@@ -97,13 +101,13 @@ modules:
         pdf_pages: [59, 68]
         en_qs: [Q9, Q11, Q12, Q13]
         figures: ["Figure 3.9", "m1_bda_4quadrant.png"]
-        audit_fixes: ["Audit fix: include 3.8 4-Quadrant Importance of BDA + 3.12 Terminologies (In-Memory, In-Database, SMP, MPP, Shared-Nothing)."]
+        audit_fixes: ["Audit fix: include 3.8 4-Quadrant Importance of BDA (Reactive/Proactive BI vs Analytics) + 3.12 Terminologies (In-Memory, In-Database, SMP, MPP, Shared-Nothing)."]
       - id: m1_q08
         textbook: tb1
         pdf_pages: [66, 70]
         en_qs: [Q3]
         figures: ["Figure 3.14", "Figure 3.15"]
-        audit_fixes: ["Audit fix: include 3.12.7 CAP Theorem (C, A, P triangle & CA/CP/AP examples) AND 3.13 BASE."]
+        audit_fixes: ["Audit fix: include 3.12.7 CAP Theorem (C, A, P triangle & CA/CP/AP examples) AND 3.13 BASE (Basically Available, Soft State, Eventual Consistency)."]
       - id: m1_q09
         textbook: tb1
         book_pages: [58, 65]
@@ -152,7 +156,7 @@ modules:
         extra_pdf_pages: [117, 118]
         en_qs: [Q1, Q5, Q11]
         figures: ["Figure 5.5", "Figure 5.6"]
-        audit_fixes: ["Cover 5.10.1 HDFS Architecture, Daemons, Blocks, Rack Awareness & HDFS limitations/solutions."]
+        audit_fixes: ["Cover 5.10.1 HDFS Architecture, Daemons (NameNode, DataNode, Secondary NameNode), Blocks, Rack Awareness & HDFS limitations/solutions."]
       - id: m2_q05
         textbook: tb1
         pdf_pages: [107, 109]
@@ -170,7 +174,7 @@ modules:
         pdf_pages: [111, 120]
         en_qs: [Q4, Q14, Q15]
         figures: ["Figure 5.10", "Figure 5.11"]
-        audit_fixes: ["Cover 5.11 Processing Data & 5.12 YARN Architecture vs Hadoop 1.0."]
+        audit_fixes: ["Cover 5.11 Processing Data & 5.12 YARN Architecture (ResourceManager, NodeManager, ApplicationMaster, Container) vs Hadoop 1.0."]
       - id: m2_q08
         textbook: tb1
         pdf_pages: [237, 239]
@@ -232,7 +236,7 @@ modules:
         extra_pdf_pages: [166, 174]
         en_qs: [Q2]
         figures: []
-        audit_fixes: ["Explicitly cover save() upsert semantics, NULL value handling (6.5.5), and Arrays ($push, $pull, $in, $all in 6.5.8)."]
+        audit_fixes: ["Audit fix: explicitly cover save() upsert semantics, NULL value handling (6.5.5), and Arrays ($push, $pull, $in, $all in 6.5.8)."]
       - id: m3_q05
         textbook: tb1
         pdf_pages: [149, 160]
@@ -275,20 +279,20 @@ modules:
         pdf_pages: [251, 255]
         en_qs: [Q1, Q3]
         figures: []
-        audit_fixes: ["Cover 9.1 What is Hive, History, Features, Integration/Workflow, and Hive Data Units."]
+        audit_fixes: ["Cover 9.1 What is Hive, History, Features, Integration/Workflow, and Hive Data Units (Databases, Tables, Partitions, Buckets)."]
       - id: m4_q02
         textbook: tb1
         pdf_pages: [255, 257]
         en_qs: [Q1, Q15]
         figures: ["Figure 9.1"]
-        audit_fixes: ["Cover 9.2 Hive Architecture + Embedded/Local/Remote Metastore."]
+        audit_fixes: ["Cover 9.2 Hive Architecture (Driver, Compiler, Optimizer, Executor, Metastore, Thrift/UI) + Embedded/Local/Remote Metastore."]
       - id: m4_q03
         textbook: tb1
         pdf_pages: [257, 259]
         extra_pdf_pages: [276, 277]
         en_qs: [Q2, Q19]
         figures: []
-        audit_fixes: ["Separate Hive Data Types (9.3) cleanly from Pig; focus 9.4 strictly on TextFile, SequenceFile, and RCFile + 9.6 RCFile Implementation."]
+        audit_fixes: ["Audit fix: separate Hive Data Types (9.3 Primitive + Collection) cleanly from Pig; focus 9.4 strictly on TextFile, SequenceFile, and RCFile (1-line note on ORC/Parquet) + 9.6 RCFile Implementation."]
       - id: m4_q04
         textbook: tb1
         pdf_pages: [259, 273]
@@ -300,7 +304,7 @@ modules:
         pdf_pages: [273, 279]
         en_qs: []
         figures: []
-        audit_fixes: ["Missing from M4 - BDA.pdf. Cover 9.5.8 Views, 9.5.9 Sub-Queries, and 9.8 UDFs in Hive."]
+        audit_fixes: ["Audit fix: missing from M4 - BDA.pdf. Cover 9.5.8 Views, 9.5.9 Sub-Queries, and 9.8 User-Defined Functions (UDF) in Hive."]
       - id: m4_q06
         textbook: tb1
         pdf_pages: [284, 286]
@@ -325,13 +329,13 @@ modules:
         extra_pdf_pages: [298, 299]
         en_qs: [Q9, Q16, Q20]
         figures: []
-        audit_fixes: ["Cover 10.6 Pig Latin Overview, 10.7 & 10.13 Data Types, 10.8 Running Pig, 10.9 Execution Modes."]
+        audit_fixes: ["Cover 10.6 Pig Latin Overview, 10.7 & 10.13 Data Types (Scalar + Tuple/Bag/Map), 10.8 Running Pig (Interactive/Batch), 10.9 Execution Modes (Local/MapReduce)."]
       - id: m4_q10
         textbook: tb1
         pdf_pages: [290, 296]
         en_qs: [Q6, Q13]
         figures: []
-        audit_fixes: ["Include 10.10 Pig HDFS Commands + 10.11 Relational Operators with examples."]
+        audit_fixes: ["Audit fix: include 10.10 Pig HDFS Commands (ls, mkdir, copyFromLocal, cat, rm inside Grunt) + 10.11 Relational Operators with examples."]
       - id: m4_q11
         textbook: tb1
         pdf_pages: [296, 301]
@@ -397,28 +401,28 @@ modules:
         pdf_pages: [656, 660]
         en_qs: [Q4, Q12, Q13]
         figures: ["Figure 9.6"]
-        audit_fixes: ["Cover TB2 9.3.1-9.3.2: Web Data features, Web Mining Taxonomy & Web Content Mining."]
+        audit_fixes: ["Cover TB2 9.3.1-9.3.2: Web Data features, Web Mining Taxonomy (Content, Structure, Usage), Web Content Mining."]
       - id: m5_q09
         textbook: tb2
         pdf_pages: [660, 663]
         en_qs: [Q14, Q19]
         figures: ["Figure 9.7"]
-        audit_fixes: ["Fix M5 - BDA.pdf Web Usage Mining figure mix-up; cover TB2 9.3.3 preprocessing, pattern discovery, pattern analysis."]
+        audit_fixes: ["Audit fix: fix M5 - BDA.pdf Web Usage Mining figure mix-up; cover TB2 9.3.3 preprocessing, pattern discovery, pattern analysis."]
       - id: m5_q10
         textbook: tb2
         pdf_pages: [663, 666]
         en_qs: [Q5]
         figures: ["Figure 9.9"]
-        audit_fixes: ["Verify PageRank math against TB2 9.4.1 & 9.4.3 exact notation via verify_bda.py."]
+        audit_fixes: ["Verify PageRank math against TB2 9.4.1 & 9.4.3 exact notation (nc, alpha, E(v), ch(u), convergence margin 0.001) via verify_bda.py."]
       - id: m5_q11
         textbook: tb2
         pdf_pages: [663, 667]
         en_qs: [Q17]
         figures: ["Figure 9.8"]
-        audit_fixes: ["Cover TB2 9.4.2 Web Graph Structure (Bow-Tie) AND 9.4.4 Topic-Sensitive PageRank & Link Spam."]
+        audit_fixes: ["Audit fix: cover TB2 9.4.2 Web Graph Structure (Bow-Tie) AND 9.4.4 Topic-Sensitive PageRank & Link Spam."]
       - id: m5_q12
         textbook: tb2
         pdf_pages: [667, 670]
         en_qs: [Q15]
         figures: ["Figure 9.10", "Figure 9.11"]
-        audit_fixes: ["Cover TB2 9.4.5-9.4.7 Hubs & Authorities (HITS), Web Communities, Limitations. Exclude 9.5."]
+        audit_fixes: ["Cover TB2 9.4.5 Hubs & Authorities (HITS), 9.4.6 Web Communities, 9.4.7 Limitations. Strictly EXCLUDE 9.5 Social Network Graph Analysis."]

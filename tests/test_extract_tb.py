@@ -219,3 +219,63 @@ def test_verify_offsets_checks_pdf_pages_and_emits_citation_warnings(tmp_path: P
     warns = res["citation_warnings"]
     assert len(warns) == 1
     assert warns[0]["topic"] == "m1_q01" and warns[0]["section"] == "9.9"
+
+
+def test_detect_printed_page_numbers_strips_extra_edge_punct_preserves_internal_dots():
+    lines = [
+        {"bbox": [10, 20, 80, 40], "text": "170*", "conf": 0.95},
+        {"bbox": [10, 40, 180, 60], "text": "10.2 Pig Overview", "conf": 0.95},
+        {"bbox": [10, 920, 80, 940], "text": "272。", "conf": 0.95},
+    ]
+    assert et.detect_printed_page_numbers(lines, "", page_height=1000.0) == [170, 272]
+
+
+def test_verify_offsets_unnumbered_opener_checks_next_page(tmp_path: Path):
+    _make_pdf(
+        tmp_path / "textbook" / "tb1.pdf",
+        [
+            "Frontmatter",
+            "2\nCHAPTER\nIntroduction to Big Data",
+            "18 • Big Data and Analytics\nBody text",
+        ],
+    )
+    subj = tmp_path / "subject.yaml"
+    subj.write_text(
+        "subject:\n  code: TEST\n"
+        "textbooks:\n  tb1:\n    path: textbook/tb1.pdf\n    type: text\n"
+        "    offsets:\n      - {chapter: 'Ch 2', book_start: 17, book_end: 33, pdf_start: 2}\n"
+        "modules:\n  M1:\n    title: Mod 1\n    chapters: Ch 2\n    topics:\n"
+        "      - id: m1_q02\n        textbook: tb1\n        book_pages: [17, 18]\n",
+        encoding="utf-8",
+    )
+    res = et.verify_offsets(subj)
+    assert res["boundaries"][0]["matched"] is True
+    assert res["boundaries"][0]["status"] == "MATCH+1"
+    assert res["endpoints"][0]["matched"] is True
+    assert res["endpoints"][0]["status"] == "MATCH+1"
+
+
+def test_bda_subject_offsets_strictly_monotonic_and_gap_pages_error():
+    import yaml
+
+    subj_path = REPO_ROOT / "bda" / "subject.yaml"
+    cfg = yaml.safe_load(subj_path.read_text(encoding="utf-8"))
+    for tb_id, tb_cfg in cfg.get("textbooks", {}).items():
+        offsets = tb_cfg.get("offsets", [])
+        prev_pdf_end = None
+        for entry in offsets:
+            b_start = int(entry["book_start"])
+            b_end = int(entry["book_end"])
+            p_start = int(entry["pdf_start"])
+            p_end = p_start + (b_end - b_start)
+            assert b_start <= b_end, f"{tb_id} {entry['chapter']}: inverted book range"
+            if prev_pdf_end is not None:
+                assert prev_pdf_end < p_start, (
+                    f"{tb_id} {entry['chapter']}: PDF range overlap ({prev_pdf_end} >= {p_start})"
+                )
+            prev_pdf_end = p_end
+
+    tb1_offsets = cfg["textbooks"]["tb1"]["offsets"]
+    for gap_page in (16, 34):
+        with pytest.raises(ValueError, match=f"Book page {gap_page}"):
+            et.resolve_pdf_page(tb1_offsets, gap_page)

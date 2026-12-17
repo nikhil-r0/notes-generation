@@ -189,13 +189,14 @@ def detect_printed_page_numbers(
     page_height: float | None = None,
 ) -> list[int]:
     """
-    Extract candidate printed page numbers strictly from header (top 12%) and
-    footer (bottom 12%) bands, checking only the first and last token of each edge line.
+    Extract candidate printed page numbers strictly from header (top 16%) and
+    footer (bottom 14.5%) bands, stripping leading/trailing punctuation only
+    so internal dots in section numbers (e.g. '10.2') are preserved.
     """
     edge_texts: list[str] = []
     if lines:
         if page_height and page_height > 0:
-            top_cut = 0.145 * page_height
+            top_cut = 0.16 * page_height
             bot_cut = 0.855 * page_height
             band_lines = [
                 x for x in lines if x["bbox"][3] <= top_cut or x["bbox"][1] >= bot_cut
@@ -209,7 +210,7 @@ def detect_printed_page_numbers(
         edge_texts = (non_empty[:2] + non_empty[-2:]) if len(non_empty) > 4 else non_empty
 
     candidates: list[int] = []
-    punct = "•·.-|,:;()[]"
+    punct = "•·.-|,:;()[]*。"
     for txt in edge_texts:
         tokens = txt.split()
         if not tokens:
@@ -286,7 +287,32 @@ def verify_offsets(
                 page_height=page_data.get("page_height"),
             )
             matched = b_start in detected
+            status = "MATCH" if matched else "CHECK"
             non_empty = [ln.strip() for ln in page_data.get("text", "").splitlines() if ln.strip()]
+            is_opener = (
+                any("CHAPTER" in ln.upper() for ln in non_empty[:3])
+                or (not detected and bool(non_empty) and non_empty[0].strip("•·.-*。 ").isdigit())
+            )
+            if not matched and is_opener and p_start + 1 <= len(doc):
+                next_data = extract_page(
+                    doc,
+                    tb_cfg,
+                    pdf_path,
+                    p_start + 1,
+                    scratch_dir,
+                    dpi=dpi,
+                    book_page=b_start + 1,
+                    ocr_engine=ocr_engine,
+                )
+                next_det = detect_printed_page_numbers(
+                    next_data.get("lines", []),
+                    next_data.get("text", ""),
+                    page_height=next_data.get("page_height"),
+                )
+                if (b_start + 1) in next_det:
+                    matched = True
+                    status = "MATCH+1"
+                    detected = next_det
             boundary_rows.append(
                 {
                     "textbook": tb_id,
@@ -297,6 +323,7 @@ def verify_offsets(
                     "offset": expected_offset,
                     "detected_pages": detected,
                     "matched": matched,
+                    "status": status,
                     "median_conf": page_data.get("median_conf", 0.0),
                     "header_sample": non_empty[0][:70] if non_empty else "",
                     "footer_sample": non_empty[-1][:70] if non_empty else "",
@@ -357,6 +384,30 @@ def verify_offsets(
             else:
                 matched = bp in detected
                 status = "MATCH" if matched else "CHECK"
+                is_opener = (
+                    any("CHAPTER" in ln.upper() for ln in non_empty[:3])
+                    or (not detected and bool(non_empty) and non_empty[0].strip("•·.-*。 ").isdigit())
+                )
+                if not matched and range_key.endswith(":start") and is_opener and pp + 1 <= len(doc):
+                    next_data = extract_page(
+                        doc,
+                        tb_cfg,
+                        pdf_path,
+                        pp + 1,
+                        scratch_dir,
+                        dpi=dpi,
+                        book_page=bp + 1,
+                        ocr_engine=ocr_engine,
+                    )
+                    next_det = detect_printed_page_numbers(
+                        next_data.get("lines", []),
+                        next_data.get("text", ""),
+                        page_height=next_data.get("page_height"),
+                    )
+                    if (bp + 1) in next_det:
+                        matched = True
+                        status = "MATCH+1"
+                        detected = next_det
                 hdr = non_empty[0][:60] if non_empty else ""
         else:
             has_text = bool(pdata.get("text", "").strip())
@@ -637,12 +688,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{'TB':<4} | {'Chapter':<10} | {'BookStart':>9} | {'PDFStart':>8} | {'Offset':>6} | {'Detected':<14} | {'Status':<6} | Header / Footer Sample")
         print("-" * 112)
         for r in res["boundaries"]:
-            status = "MATCH" if r["matched"] else "CHECK"
+            status = r.get("status") or ("MATCH" if r["matched"] else "CHECK")
             det = str(r["detected_pages"])
             sample = f"{r['header_sample']} // {r['footer_sample']}"[:45]
             print(
                 f"{r['textbook']:<4} | {r['chapter']:<10} | {r['book_start']:>9} | {r['pdf_start']:>8} | "
-                f"{r['offset']:>+6} | {det:<14} | {status:<6} | {sample}"
+                f"{r['offset']:>+6} | {det:<14} | {status:<7} | {sample}"
             )
         if res["endpoints"]:
             print("\n=== TOPIC RANGE ENDPOINTS ===")
