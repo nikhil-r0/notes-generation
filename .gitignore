@@ -28,6 +28,12 @@ tmp/
 *contact_sheet*.png
 *_preview.png
 
+# Compiled study PDFs & textbook-derived assets (keep local files; exclude from Git)
+*/output/*.pdf
+*/assets/*.png
+!examples/**
+!docs/previews/**
+
 # Copyrighted course inputs & local symlinks
 syllabus/
 **/syllabus/
