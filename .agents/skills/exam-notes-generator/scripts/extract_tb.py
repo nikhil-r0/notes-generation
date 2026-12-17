@@ -56,6 +56,19 @@ def resolve_pdf_page(offsets: list[dict[str, Any]], book_page: int) -> tuple[int
     )
 
 
+def resolve_book_page(offsets: list[dict[str, Any]], pdf_page: int) -> tuple[int, str] | None:
+    """Inverse-resolve a 1-based PDF page back to expected book page if covered by offsets."""
+    for entry in offsets:
+        b_start = int(entry["book_start"])
+        b_end = int(entry["book_end"])
+        p_start = int(entry["pdf_start"])
+        p_end = p_start + (b_end - b_start)
+        if p_start <= pdf_page <= p_end:
+            offset = p_start - b_start
+            return pdf_page - offset, str(entry.get("chapter", f"Ch {b_start}-{b_end}"))
+    return None
+
+
 def cache_dir_for_pdf(scratch_dir: Path, pdf_path: Path, dpi: int) -> Path:
     digest = file_sha256_prefix(pdf_path, length=8)
     return scratch_dir / "ocr_cache" / f"{pdf_path.stem}_{digest}_{dpi}dpi"
@@ -75,7 +88,9 @@ def ocr_pdf_page(
     cdir.mkdir(parents=True, exist_ok=True)
     cpath = cdir / f"p_{pdf_page:03d}.json"
     if cpath.exists():
-        return json.loads(cpath.read_text(encoding="utf-8"))
+        cached = json.loads(cpath.read_text(encoding="utf-8"))
+        if "page_height" in cached:
+            return cached
 
     t0 = time.time()
     pix = doc[pdf_page - 1].get_pixmap(dpi=dpi)
@@ -104,6 +119,7 @@ def ocr_pdf_page(
         "pdf_page": pdf_page,
         "book_page": book_page,
         "dpi": dpi,
+        "page_height": pix.height,
         "median_conf": median_conf,
         "low_confidence": low_conf,
         "text": "\n".join(x["text"] for x in lines_meta),
@@ -130,15 +146,31 @@ def extract_page(
     ocr_engine: Any = None,
 ) -> dict[str, Any]:
     if tb_cfg.get("type", "scanned") == "text":
-        txt = doc[pdf_page - 1].get_text()
+        page = doc[pdf_page - 1]
+        txt = page.get_text()
+        blocks = []
+        for bx0, by0, bx1, by1, btxt, *_ in page.get_text("blocks"):
+            s = btxt.strip()
+            if s:
+                for subline in s.splitlines():
+                    subline = subline.strip()
+                    if subline:
+                        blocks.append(
+                            {
+                                "bbox": [round(bx0, 1), round(by0, 1), round(bx1, 1), round(by1, 1)],
+                                "text": subline,
+                                "conf": 1.0,
+                            }
+                        )
         return {
             "pdf_page": pdf_page,
             "book_page": book_page,
             "dpi": 0,
+            "page_height": float(page.rect.height),
             "median_conf": 1.0,
             "low_confidence": False,
             "text": txt,
-            "lines": [],
+            "lines": blocks,
         }
     return ocr_pdf_page(
         doc,
@@ -151,26 +183,58 @@ def extract_page(
     )
 
 
-def detect_printed_page_numbers(lines: list[dict[str, Any]], raw_text: str) -> list[int]:
+def detect_printed_page_numbers(
+    lines: list[dict[str, Any]],
+    raw_text: str,
+    page_height: float | None = None,
+) -> list[int]:
     """
-    Heuristically extract candidate printed page numbers from header/footer lines
-    (top 3 and bottom 3 OCR/text lines).
+    Extract candidate printed page numbers strictly from header (top 12%) and
+    footer (bottom 12%) bands, checking only the first and last token of each edge line.
     """
-    candidates: list[int] = []
+    edge_texts: list[str] = []
     if lines:
-        sorted_lines = sorted(lines, key=lambda x: x["bbox"][1])
-        edge_texts = [x["text"].strip() for x in (sorted_lines[:4] + sorted_lines[-4:])]
+        if page_height and page_height > 0:
+            top_cut = 0.145 * page_height
+            bot_cut = 0.855 * page_height
+            band_lines = [
+                x for x in lines if x["bbox"][3] <= top_cut or x["bbox"][1] >= bot_cut
+            ]
+        else:
+            sorted_lines = sorted(lines, key=lambda x: x["bbox"][1])
+            band_lines = sorted_lines[:2] + sorted_lines[-2:] if len(sorted_lines) > 4 else sorted_lines
+        edge_texts = [x["text"].strip() for x in band_lines if x["text"].strip()]
     else:
         non_empty = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
-        edge_texts = non_empty[:4] + non_empty[-4:]
+        edge_texts = (non_empty[:2] + non_empty[-2:]) if len(non_empty) > 4 else non_empty
 
+    candidates: list[int] = []
+    punct = "•·.-|,:;()[]"
     for txt in edge_texts:
-        # Match standalone page numbers or running headers like "28 • Big Data", "42·", "116."
-        for m in re.finditer(r"(?:^|\b(?:page|pg\.?)\s*|\s)(\d{1,4})(?=\s*(?:[•·.\-|]|$))", txt, re.IGNORECASE):
-            val = int(m.group(1))
-            if 1 <= val <= 2000 and val not in candidates:
-                candidates.append(val)
+        tokens = txt.split()
+        if not tokens:
+            continue
+        for tok in (tokens[0], tokens[-1]):
+            cleaned = tok.strip(punct)
+            if cleaned.isdigit():
+                val = int(cleaned)
+                if 1 <= val <= 2000 and val not in candidates:
+                    candidates.append(val)
     return candidates
+
+
+def extract_cited_sections(tex_text: str, tb_id: str) -> list[str]:
+    """Extract cited textbook section numbers (e.g. 'TB1 Sec.\\ 2.1--2.3') for tb_id."""
+    pat = re.compile(
+        rf"\b{re.escape(tb_id)}\s+Sec\.?(?:\\|~|\s)+(\d+\.\d+(?:\.\d+)*)(?:\s*--\s*(\d+\.\d+(?:\.\d+)*))?",
+        re.IGNORECASE,
+    )
+    secs: list[str] = []
+    for m in pat.finditer(tex_text):
+        for grp in (m.group(1), m.group(2)):
+            if grp and grp not in secs:
+                secs.append(grp)
+    return secs
 
 
 def verify_offsets(
@@ -178,21 +242,27 @@ def verify_offsets(
     textbook_id: str | None = None,
     dpi: int = 120,
     ocr_engine: Any = None,
-) -> list[dict[str, Any]]:
+) -> dict[str, list[dict[str, Any]]]:
     cfg = yaml.safe_load(subject_path.read_text(encoding="utf-8"))
     base_dir = subject_path.parent
     scratch_dir = base_dir / "scratch"
     textbooks = cfg.get("textbooks", {})
+    modules = cfg.get("modules", {})
 
-    results: list[dict[str, Any]] = []
+    boundary_rows: list[dict[str, Any]] = []
+    endpoint_rows: list[dict[str, Any]] = []
+    citation_warnings: list[dict[str, Any]] = []
+
+    docs: dict[str, pymupdf.Document] = {}
     for tb_id, tb_cfg in textbooks.items():
         if textbook_id and tb_id != textbook_id:
             continue
+        pdf_path = base_dir / tb_cfg["path"]
+        doc = pymupdf.open(str(pdf_path))
+        docs[tb_id] = doc
         offsets = tb_cfg.get("offsets", [])
         if not offsets:
             continue
-        pdf_path = base_dir / tb_cfg["path"]
-        doc = pymupdf.open(str(pdf_path))
         for entry in offsets:
             chap = str(entry.get("chapter", ""))
             b_start = int(entry["book_start"])
@@ -210,10 +280,14 @@ def verify_offsets(
                 book_page=b_start,
                 ocr_engine=ocr_engine,
             )
-            detected = detect_printed_page_numbers(page_data.get("lines", []), page_data.get("text", ""))
+            detected = detect_printed_page_numbers(
+                page_data.get("lines", []),
+                page_data.get("text", ""),
+                page_height=page_data.get("page_height"),
+            )
             matched = b_start in detected
             non_empty = [ln.strip() for ln in page_data.get("text", "").splitlines() if ln.strip()]
-            results.append(
+            boundary_rows.append(
                 {
                     "textbook": tb_id,
                     "chapter": chap,
@@ -228,7 +302,177 @@ def verify_offsets(
                     "footer_sample": non_empty[-1][:70] if non_empty else "",
                 }
             )
-    return results
+
+    def _append_endpoint(
+        mod_id: str,
+        tid: str,
+        tb_id: str,
+        range_key: str,
+        bp: int | None,
+        pp: int,
+        doc: pymupdf.Document,
+        tb_cfg: dict[str, Any],
+        pdf_path: Path,
+        has_offsets: bool,
+    ) -> None:
+        if not (1 <= pp <= len(doc)):
+            endpoint_rows.append(
+                {
+                    "module": mod_id,
+                    "topic": tid,
+                    "textbook": tb_id,
+                    "range_key": range_key,
+                    "book_page": bp,
+                    "pdf_page": pp,
+                    "offset": (pp - bp) if bp is not None else None,
+                    "detected_pages": [],
+                    "matched": False,
+                    "status": "CHECK",
+                    "header_sample": "OUT_OF_RANGE",
+                    "footer_sample": "",
+                }
+            )
+            return
+        pdata = extract_page(
+            doc,
+            tb_cfg,
+            pdf_path,
+            pp,
+            scratch_dir,
+            dpi=dpi,
+            book_page=bp,
+            ocr_engine=ocr_engine,
+        )
+        detected = detect_printed_page_numbers(
+            pdata.get("lines", []),
+            pdata.get("text", ""),
+            page_height=pdata.get("page_height"),
+        )
+        non_empty = [ln.strip() for ln in pdata.get("text", "").splitlines() if ln.strip()]
+        if has_offsets:
+            if bp is None:
+                matched = False
+                status = "CHECK"
+                hdr = f"OUTSIDE_OFFSETS // {non_empty[0][:40] if non_empty else ''}"
+            else:
+                matched = bp in detected
+                status = "MATCH" if matched else "CHECK"
+                hdr = non_empty[0][:60] if non_empty else ""
+        else:
+            has_text = bool(pdata.get("text", "").strip())
+            matched = has_text
+            status = "TEXT_OK" if has_text else "CHECK"
+            hdr = non_empty[0][:60] if non_empty else ""
+        endpoint_rows.append(
+            {
+                "module": mod_id,
+                "topic": tid,
+                "textbook": tb_id,
+                "range_key": range_key,
+                "book_page": bp,
+                "pdf_page": pp,
+                "offset": (pp - bp) if bp is not None else None,
+                "detected_pages": detected,
+                "matched": matched,
+                "status": status,
+                "header_sample": hdr,
+                "footer_sample": non_empty[-1][:60] if non_empty else "",
+            }
+        )
+
+    # Endpoint check + cited-section check across ALL modules
+    for mod_id, mod_cfg in modules.items():
+        for tspec in mod_cfg.get("topics", []):
+            tb_id = tspec.get("textbook")
+            if textbook_id and tb_id != textbook_id:
+                continue
+            if tb_id not in docs:
+                continue
+            tb_cfg = textbooks.get(tb_id, {})
+            offsets = tb_cfg.get("offsets", [])
+            doc = docs[tb_id]
+            pdf_path = base_dir / tb_cfg["path"]
+
+            for key in ("book_pages", "extra_book_pages"):
+                if key not in tspec or not offsets:
+                    continue
+                b0, b1 = int(tspec[key][0]), int(tspec[key][1])
+                endpoints = [(b0, "start")] if b0 == b1 else [(b0, "start"), (b1, "end")]
+                for bp, edge in endpoints:
+                    pp, _ = resolve_pdf_page(offsets, bp)
+                    _append_endpoint(
+                        mod_id, tspec["id"], tb_id, f"{key}:{edge}", bp, pp, doc, tb_cfg, pdf_path, True
+                    )
+
+            for key in ("pdf_pages", "extra_pdf_pages"):
+                if key not in tspec:
+                    continue
+                p0, p1 = int(tspec[key][0]), int(tspec[key][1])
+                endpoints = [(p0, "start")] if p0 == p1 else [(p0, "start"), (p1, "end")]
+                for pp, edge in endpoints:
+                    bp: int | None = None
+                    if offsets:
+                        inv = resolve_book_page(offsets, pp)
+                        if inv is not None:
+                            bp = inv[0]
+                    _append_endpoint(
+                        mod_id,
+                        tspec["id"],
+                        tb_id,
+                        f"{key}:{edge}",
+                        bp,
+                        pp,
+                        doc,
+                        tb_cfg,
+                        pdf_path,
+                        bool(offsets),
+                    )
+
+            # Cited-section verification warning when sections/<tid>.tex exists
+            tex_path = base_dir / "sections" / f"{tspec['id']}.tex"
+            if tex_path.exists():
+                cited = extract_cited_sections(tex_path.read_text(encoding="utf-8"), tb_id)
+                if cited:
+                    topic_pages: list[int] = []
+                    has_book_range = ("book_pages" in tspec) or ("extra_book_pages" in tspec)
+                    for key in ("book_pages", "extra_book_pages"):
+                        if key in tspec and offsets:
+                            for bp in range(int(tspec[key][0]), int(tspec[key][1]) + 1):
+                                pp, _ = resolve_pdf_page(offsets, bp)
+                                topic_pages.append(pp)
+                    for key in ("pdf_pages", "extra_pdf_pages"):
+                        if key in tspec:
+                            topic_pages.extend(range(int(tspec[key][0]), int(tspec[key][1]) + 1))
+
+                    cdir = cache_dir_for_pdf(scratch_dir, pdf_path, dpi)
+                    can_extract = (
+                        has_book_range
+                        or tb_cfg.get("type", "scanned") == "text"
+                        or all((cdir / f"p_{pp:03d}.json").exists() for pp in topic_pages if 1 <= pp <= len(doc))
+                    )
+                    if can_extract and topic_pages:
+                        tb_text = "\n".join(
+                            extract_page(doc, tb_cfg, pdf_path, pp, scratch_dir, dpi=dpi, ocr_engine=ocr_engine)["text"]
+                            for pp in topic_pages
+                            if 1 <= pp <= len(doc)
+                        )
+                        for sec in cited:
+                            if not re.search(rf"(?<!\d){re.escape(sec)}(?!\.\d|\d)", tb_text):
+                                citation_warnings.append(
+                                    {
+                                        "module": mod_id,
+                                        "topic": tspec["id"],
+                                        "textbook": tb_id,
+                                        "section": sec,
+                                        "message": f"{tspec['id']}: cited {tb_id.upper()} Sec. {sec} not found in extracted text",
+                                    }
+                                )
+
+    return {
+        "boundaries": boundary_rows,
+        "endpoints": endpoint_rows,
+        "citation_warnings": citation_warnings,
+    }
 
 
 def parse_existing_notes(pdf_path: Path) -> dict[str, str]:
@@ -251,11 +495,12 @@ def build_module_topics(
     module: str,
     dpi: int = 120,
     ocr_engine: Any = None,
+    pyq_map_override: Path | None = None,
 ) -> Path:
     cfg = yaml.safe_load(subject_path.read_text(encoding="utf-8"))
     base_dir = subject_path.parent
     scratch_dir = base_dir / "scratch"
-    pyq_map_path = base_dir / "pyq_map.json"
+    pyq_map_path = pyq_map_override or (base_dir / "pyq_map.json")
     if not pyq_map_path.exists():
         raise FileNotFoundError(f"{pyq_map_path} not found; run build_index.py first")
 
@@ -383,22 +628,42 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--verify-offsets", action="store_true", help="OCR boundary pages and report detected page numbers")
     p.add_argument("--textbook", type=str, default=None, help="Optional textbook ID filter for --verify-offsets")
     p.add_argument("--dpi", type=int, default=120, help="OCR DPI (default: 120)")
+    p.add_argument("--pyq-map", type=Path, default=None, help="Optional pyq_map.json override")
     args = p.parse_args(argv)
 
     if args.verify_offsets:
-        rows = verify_offsets(args.subject, textbook_id=args.textbook, dpi=args.dpi)
-        print(f"{'TB':<4} | {'Chapter':<10} | {'BookStart':>9} | {'PDFStart':>8} | {'Offset':>6} | {'Detected':<16} | {'Status':<8} | Header / Footer Sample")
-        print("-" * 110)
-        for r in rows:
+        res = verify_offsets(args.subject, textbook_id=args.textbook, dpi=args.dpi)
+        print("=== CHAPTER BOUNDARIES ===")
+        print(f"{'TB':<4} | {'Chapter':<10} | {'BookStart':>9} | {'PDFStart':>8} | {'Offset':>6} | {'Detected':<14} | {'Status':<6} | Header / Footer Sample")
+        print("-" * 112)
+        for r in res["boundaries"]:
             status = "MATCH" if r["matched"] else "CHECK"
             det = str(r["detected_pages"])
             sample = f"{r['header_sample']} // {r['footer_sample']}"[:45]
             print(
                 f"{r['textbook']:<4} | {r['chapter']:<10} | {r['book_start']:>9} | {r['pdf_start']:>8} | "
-                f"{r['offset']:>+6} | {det:<16} | {status:<8} | {sample}"
+                f"{r['offset']:>+6} | {det:<14} | {status:<6} | {sample}"
             )
+        if res["endpoints"]:
+            print("\n=== TOPIC RANGE ENDPOINTS ===")
+            print(f"{'Mod':<3} | {'Topic':<8} | {'Endpoint':<22} | {'BookP':>5} | {'PDFP':>5} | {'Offset':>6} | {'Detected':<12} | {'Status':<7} | Header / Footer Sample")
+            print("-" * 122)
+            for r in res["endpoints"]:
+                status = r.get("status") or ("MATCH" if r["matched"] else "CHECK")
+                det = str(r["detected_pages"])
+                bp_s = str(r["book_page"]) if r["book_page"] is not None else "-"
+                off_s = f"{r['offset']:+d}" if r["offset"] is not None else "-"
+                sample = f"{r['header_sample']} // {r['footer_sample']}"[:38]
+                print(
+                    f"{r.get('module', ''):<3} | {r['topic']:<8} | {r['range_key']:<22} | {bp_s:>5} | {r['pdf_page']:>5} | "
+                    f"{off_s:>6} | {det:<12} | {status:<7} | {sample}"
+                )
+        if res.get("citation_warnings"):
+            print("\n=== CITATION WARNINGS ===")
+            for w in res["citation_warnings"]:
+                print(f"  WARN: {w['message']}")
     if args.module:
-        build_module_topics(args.subject, args.module, dpi=args.dpi)
+        build_module_topics(args.subject, args.module, dpi=args.dpi, pyq_map_override=args.pyq_map)
     if args.dump:
         dump_context(args.subject.parent / "scratch", args.dump)
     return 0

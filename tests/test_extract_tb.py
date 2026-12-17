@@ -79,12 +79,13 @@ def test_hash_and_dpi_keyed_ocr_cache_and_low_conf_flag(tmp_path: Path):
 
 
 def test_verify_offsets_does_not_mutate_yaml_and_detects_pages(tmp_path: Path):
-    pdf = _make_pdf(
+    _make_pdf(
         tmp_path / "textbook" / "book.pdf",
         [
             "Frontmatter",
             "1 • Chapter 1\nIntro content",
             "42 • Chapter 3\nAnalytics content",
+            "45 • Chapter 3 End\nConclusion",
         ],
     )
     subj_yaml = tmp_path / "subject.yaml"
@@ -98,23 +99,41 @@ def test_verify_offsets_does_not_mutate_yaml_and_detects_pages(tmp_path: Path):
         "    offsets:\n"
         "      - {chapter: 'Ch 1', book_start: 1, book_end: 41, pdf_start: 2}\n"
         "      - {chapter: 'Ch 3', book_start: 42, book_end: 80, pdf_start: 3}\n"
+        "modules:\n"
+        "  M1:\n"
+        "    title: Mod 1\n"
+        "    chapters: Ch 3\n"
+        "    topics:\n"
+        "      - id: m1_q01\n"
+        "        textbook: tb1\n"
+        "        book_pages: [42, 43]\n"
     )
     subj_yaml.write_text(yaml_content, encoding="utf-8")
 
-    rows = et.verify_offsets(subj_yaml)
+    res = et.verify_offsets(subj_yaml)
+    rows = res["boundaries"]
     assert len(rows) == 2
     assert rows[0]["matched"] is True and 1 in rows[0]["detected_pages"]
     assert rows[1]["matched"] is True and 42 in rows[1]["detected_pages"]
+
+    endpoints = res["endpoints"]
+    assert len(endpoints) == 2
+    assert endpoints[0]["matched"] is True
+    # Book 43 resolved to PDF 4 (which says 45), so endpoint check catches mismatch
+    assert endpoints[1]["matched"] is False
+    assert endpoints[1]["detected_pages"] == [45]
     # Never auto-mutates subject.yaml
     assert subj_yaml.read_text(encoding="utf-8") == yaml_content
 
 
-def test_detect_printed_page_numbers_ocr_punct():
+def test_detect_printed_page_numbers_header_footer_band_ignores_midpage():
     lines = [
-        {"bbox": [10, 10, 40, 25], "text": "42·", "conf": 0.95},
-        {"bbox": [10, 40, 120, 55], "text": "116. Big Data", "conf": 0.95},
+        {"bbox": [10, 20, 60, 40], "text": "42·", "conf": 0.95},
+        {"bbox": [10, 300, 250, 320], "text": "2. Cloud computing", "conf": 0.95},
+        {"bbox": [10, 400, 250, 420], "text": "3. Overview and item 4", "conf": 0.95},
+        {"bbox": [10, 920, 120, 940], "text": "116. Big Data", "conf": 0.95},
     ]
-    assert et.detect_printed_page_numbers(lines, "") == [42, 116]
+    assert et.detect_printed_page_numbers(lines, "", page_height=1000.0) == [42, 116]
 
 
 def test_build_module_topics_flags_low_confidence(tmp_path: Path):
@@ -153,3 +172,50 @@ def test_build_module_topics_flags_low_confidence(tmp_path: Path):
     topics = json.loads(out_json.read_text(encoding="utf-8"))
     assert topics[0]["coverage_status"] == "low_ocr_confidence"
     assert topics[0]["low_conf_pages"] == [2]
+
+
+def test_verify_offsets_checks_pdf_pages_and_emits_citation_warnings(tmp_path: Path):
+    _make_pdf(
+        tmp_path / "textbook" / "tb1.pdf",
+        [
+            "Frontmatter",
+            "1 • Chapter 1\n1.1 Digital Data",
+            "2 • Chapter 1 End\n1.2 Next",
+        ],
+    )
+    _make_pdf(
+        tmp_path / "textbook" / "tb2.pdf",
+        [
+            "Chapter 5 Spark Intro",
+            "Spark Stack Details",
+        ],
+    )
+    sec_dir = tmp_path / "sections"
+    sec_dir.mkdir(parents=True)
+    (sec_dir / "m1_q01.tex").write_text(
+        r"See TB1 Sec.\ 1.1 and TB1 Sec.\ 9.9 for details.",
+        encoding="utf-8",
+    )
+    subj = tmp_path / "subject.yaml"
+    subj.write_text(
+        "subject:\n  code: TEST\n"
+        "textbooks:\n"
+        "  tb1:\n    path: textbook/tb1.pdf\n    type: text\n"
+        "    offsets:\n      - {chapter: 'Ch 1', book_start: 1, book_end: 5, pdf_start: 2}\n"
+        "  tb2:\n    path: textbook/tb2.pdf\n    type: text\n"
+        "modules:\n"
+        "  M1:\n    title: Mod 1\n    chapters: Ch 1\n    topics:\n"
+        "      - id: m1_q01\n        textbook: tb1\n        pdf_pages: [2, 3]\n"
+        "  M5:\n    title: Mod 5\n    chapters: Ch 5\n    topics:\n"
+        "      - id: m5_q01\n        textbook: tb2\n        pdf_pages: [1, 2]\n",
+        encoding="utf-8",
+    )
+    res = et.verify_offsets(subj)
+    assert len(res["endpoints"]) == 4
+    m1_eps = [e for e in res["endpoints"] if e["module"] == "M1"]
+    m5_eps = [e for e in res["endpoints"] if e["module"] == "M5"]
+    assert all(e["matched"] is True and e["status"] == "MATCH" for e in m1_eps)
+    assert all(e["matched"] is True and e["status"] == "TEXT_OK" for e in m5_eps)
+    warns = res["citation_warnings"]
+    assert len(warns) == 1
+    assert warns[0]["topic"] == "m1_q01" and warns[0]["section"] == "9.9"
