@@ -1,0 +1,63 @@
+\subsection{Q02. Hive Architecture \& Metastore Configurations (Embedded, Local, Remote) \hfill \pyq{10M | BCS714D Dec-25 Q7a, Makeup Q7a; BAD601 Jun-25 Q7b; BIS701 Dec-25 Q7a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Restaurant Front Counter, Kitchen Dispatcher, and Recipe Catalog}
+Think of Apache Hive as a large restaurant sitting on top of a bulk warehouse (Hadoop). Guests can place orders from multiple counters---the walk-up counter (\textbf{CLI}), an online web portal (\textbf{Web Interface}), or phone apps (\textbf{Thrift / JDBC / ODBC}). Every order goes to one head dispatcher (\textbf{Driver}) who checks the recipe catalog (\textbf{Metastore}) to learn where ingredients live in HDFS, optimizes the cooking steps, and dispatches chefs (\textbf{JobTracker / TaskTracker}). How you host that recipe catalog decides your Metastore mode: a notepad in the cashier's pocket (\textbf{Embedded}), a shared kitchen ledger (\textbf{Local}), or a locked vault behind a separate clerk (\textbf{Remote}).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Scope (TB1 Sec.\ 9.2)}
+The \textbf{Hive Architecture} bridges declarative SQL interfaces with distributed Hadoop storage (\textbf{HDFS}) and batch execution (\textbf{MapReduce}). Because HDFS stores raw files without built-in relational schemas, Hive maintains a separate \textbf{Metastore} containing schema metadata (Database IDs, Table IDs, Index IDs, creation timestamps, column types, and \texttt{InputFormat}/\texttt{OutputFormat} definitions). Every \texttt{CREATE}, \texttt{ALTER}, or \texttt{DROP} statement updates the Metastore automatically before execution begins.
+
+\subsubsection*{2. Architecture Diagrams: Hive Stack \& Metastore Modes}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m4_fig9_7_hive_arch.png}
+  \caption{Core Apache Hive Architecture connecting client interfaces, Driver, Metastore, and Hadoop (TB1 Fig.\ 9.7).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\linewidth]{m4_metastore_modes.png}
+  \caption{Three Hive Metastore deployment modes: Embedded (Derby), Local (MySQL), and Remote (firewalled JVM) (TB1 Figs.\ 9.8--9.10).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Components of Hive Architecture (TB1 Sec.\ 9.2)}
+\begin{enumerate}
+  \item \textbf{Hive Command-Line Interface (Hive CLI):} The primary interactive shell used by analysts and developers to run HQL queries and inspect tables directly on the cluster.
+  \item \textbf{Hive Web Interface (HWI):} A browser-based graphical user interface allowing users to browse schemas and submit Hive queries without shell access.
+  \item \textbf{Hive Server (Thrift):} An optional Thrift RPC server enabling remote clients across different languages (Python, C++, PHP, Java) to submit Hive jobs over the network.
+  \item \textbf{JDBC / ODBC Drivers:} Standard database connectivity drivers enabling Java applications and Business Intelligence tools to submit HQL statements programmatically.
+  \item \textbf{Driver (Query Compiler, Optimizer \& Executor):} Receives incoming HQL strings from CLI, Web UI, or Thrift/JDBC, manages query sessions, validates syntax/semantics against the Metastore, generates an optimized Directed Acyclic Graph (DAG) execution plan, and submits tasks to Hadoop (\textbf{JobTracker} / \textbf{TaskTracker} or YARN) over \textbf{HDFS}.
+  \item \textbf{Metastore (Service + Database):} Composed of the \textbf{Metastore Service} (interface to Hive) and the backing \textbf{Database} storing table definitions, partition locations, and HDFS file-format mappings in one of three configurations:
+  \begin{itemize}
+    \item \textit{Embedded Metastore (Sec.\ 9.2, Fig.\ 9.8):} Both the Metastore service and an embedded \textbf{Apache Derby} database run inside the same Hive Service JVM. Only \textbf{one} connection/process is allowed at a time---making it the default only for unit tests.
+    \item \textit{Local Metastore (Sec.\ 9.2, Fig.\ 9.9):} The Metastore service still runs inside each Hive Service JVM, while metadata is stored in an external RDBMS (such as \textbf{MySQL}) running as a separate process or host, enabling multiple concurrent users.
+    \item \textit{Remote Metastore (Sec.\ 9.2, Fig.\ 9.10):} The Metastore service runs inside its own dedicated \textbf{Metastore Server JVM} (often on a separate machine) talking to MySQL. This firewalls the database and isolates DB credentials completely from Hive end users.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Query Lifecycle Trace (Step-by-Step HQL Execution)}
+Consider a client running \texttt{SELECT dept, COUNT(*) FROM emp GROUP BY dept;} via CLI or JDBC:
+\begin{enumerate}
+  \item \textbf{Step 1 --- Submit:} Client sends the HQL query to the \textbf{Driver} (directly via CLI or over \textbf{Thrift/JDBC}).
+  \item \textbf{Step 2 --- Metadata Lookup:} The Driver's Compiler queries the \textbf{Metastore} to verify table \texttt{emp}, column \texttt{dept}, HDFS path, and SerDe/\texttt{InputFormat}.
+  \item \textbf{Step 3 --- Optimize:} The Optimizer builds a logical plan, applies optimizations (such as predicate pushdown and column pruning), and produces MapReduce stages.
+  \item \textbf{Step 4 --- Execute \& Return:} The Execution Engine submits MapReduce tasks to \textbf{JobTracker/TaskTracker} over \textbf{HDFS}, collects reduced counts, and streams results back to the client.
+\end{enumerate}
+
+\subsubsection*{5. Comparison Table: Three Metastore Configurations \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{3.6cm}p{3.7cm}p{3.8cm}@{}}
+\toprule
+\textbf{Attribute} & \textbf{Embedded Metastore} & \textbf{Local Metastore} & \textbf{Remote Metastore} \\
+\midrule
+Backing Database & Embedded Apache Derby & External RDBMS (MySQL) & External RDBMS (MySQL) \\
+Metastore JVM & Same Hive Service JVM & Same Hive Service JVM & Separate Metastore Server JVM \\
+Concurrent Users & Single connection only & Multiple Hive JVMs & Multiple Hive JVMs \\
+Credential Security & Exposed locally & Stored inside client config & Firewalled \& isolated from users \\
+Recommended Use & Unit tests / single-user dev & Shared team development & Production multi-tenant clusters \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For this ultra-high-frequency 10M question, neatly draw \textbf{Fig.\ 9.7 (Hive Architecture)} and \textbf{Figs.\ 9.8--9.10 (Embedded, Local, Remote Metastore)}, explain all 6 architecture components (especially Driver and Metastore's metadata catalog), and include the 3-way Metastore comparison table.

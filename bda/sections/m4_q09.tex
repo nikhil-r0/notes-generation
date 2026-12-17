@@ -1,0 +1,77 @@
+\subsection{Q09. Pig Latin Overview, Data Types (Scalar + Tuple/Bag/Map) \& Execution Modes \hfill \pyq{10M | BAD601/BDS601 Jun/Jul-25 Q8b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Relations Flowing Through Local Test Benches vs.\ Hadoop Clusters}
+Unlike SQL databases that force you to pre-declare strict tables before loading a single row, \textbf{Pig Latin} treats data like a stream of loosely typed Python objects (\textbf{Tuples} as fixed rows, \textbf{Bags} as flexible tables of rows, and \textbf{Maps} as key--value dictionaries). If you omit a field's type, Pig defaults it safely to raw \texttt{bytearray}. Even better, you can prototype a \texttt{.pig} script interactively in the \textbf{Grunt} shell on your laptop (\textbf{Local Mode}, \texttt{-x local}) and deploy the exact same script unchanged across petabytes in HDFS (\textbf{MapReduce Mode}).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Pig Latin Language Rules (TB1 Sec.\ 10.6)}
+\textbf{Pig Latin} is a procedural data-flow language made up of ordered statements ending with a semicolon (\texttt{;}). Every statement applies an operator to an input \textbf{relation} and yields a new output relation---ordered canonically as: (1)~\texttt{LOAD} from file system, (2)~transformation operators, and (3)~\texttt{DUMP} (console) or \texttt{STORE} (disk).
+\begin{enumerate}
+  \item \textbf{Identifiers \& Keywords (Sec.\ 10.6.2--10.6.3):} Keywords (\texttt{LOAD}, \texttt{FILTER}, \texttt{DUMP}) are reserved. Identifiers must start with a letter followed by letters, digits, or underscores (e.g., \texttt{A1\_2014} is valid; \texttt{5} or \texttt{Sales\%} are invalid).
+  \item \textbf{Comments \& Case Sensitivity (Sec.\ 10.6.4--10.6.5):} Single-line comments start with \texttt{-{}-}, and multi-line comments wrap in \texttt{/* ... */}. \textbf{Keywords} are case-insensitive, whereas \textbf{relation names}, \textbf{file paths}, and \textbf{function names} (\texttt{PigStorage}, \texttt{COUNT}) are strictly \textbf{case-sensitive}.
+  \item \textbf{Built-in Operators (Sec.\ 10.6.6):} Arithmetic (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\%}), Comparison (\texttt{==}, \texttt{!=}, $<$, $>$), Null checks (\texttt{IS NULL}, \texttt{IS NOT NULL}), and Boolean (\texttt{AND}, \texttt{OR}, \texttt{NOT}).
+\end{enumerate}
+
+\subsubsection*{2. Pig Scalar \& Complex Data Types (TB1 Sec.\ 10.7 \& 10.13)}
+In Pig Latin, unspecified types default to \texttt{bytearray}, and \texttt{NULL} denotes an unknown or missing value. Unlike Hive's SQL types (\texttt{STRING}, \texttt{STRUCT}, \texttt{ARRAY}), Pig defines 8 scalar types and 3 complex types:
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Category / Type} & \textbf{Description} & \textbf{Pig Latin Syntax / Example} \\
+\midrule
+\textbf{Scalar Types} & \texttt{int}, \texttt{long}, \texttt{float}, \texttt{double}, \texttt{chararray} (strings), \texttt{bytearray} (raw bytes), \texttt{datetime}, \texttt{boolean} & \texttt{AS (rollno:int, name:chararray, gpa:float)} \\
+\textbf{Tuple} & Ordered fixed set of fields (positional \texttt{\$0, \$1} or named access) & \texttt{(John, 12)} or \texttt{t1.t1a, t2.\$0} \\
+\textbf{Bag} & Unordered collection of tuples (can contain duplicates) & \texttt{\{(2,3), (7,5)\}} \\
+\textbf{Map} & Key--value dictionary (\texttt{chararray} keys mapped to values) & \texttt{[city\#Bangalore]} $\rightarrow$ \texttt{m\#'city'} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{3. Detailed Breakdown: Running Pig \& Execution Modes (TB1 Sec.\ 10.8--10.9)}
+\begin{enumerate}
+  \item \textbf{Interactive Mode (Grunt Shell, Sec.\ 10.8.1):} Typing \texttt{pig} starts the interactive \texttt{grunt} prompt, allowing ad-hoc statement testing and step-by-step execution via \texttt{DUMP}.
+  \item \textbf{Batch Mode (.pig Scripts, Sec.\ 10.8.2):} Saving Pig Latin statements in a \texttt{.pig} script file (e.g., \texttt{student.pig}) and running \texttt{pig student.pig} executes the entire pipeline non-interactively.
+  \item \textbf{Local Execution Mode (\texttt{-x local}, Sec.\ 10.9.1):} Runs inside a single JVM on one machine using local file paths (\texttt{pig -x local filename}). No Hadoop cluster is needed---ideal for development and small sample tests.
+  \item \textbf{MapReduce Execution Mode (Default, Sec.\ 10.9.2):} Invoked via \texttt{pig filename} (or \texttt{pig -x mapreduce filename}), reads/writes HDFS files and compiles Pig Latin jobs onto the distributed Hadoop cluster.
+\end{enumerate}
+
+\subsubsection*{4. Worked Examples: Tuple Positional Notation \& Map Lookups (TB1 Sec.\ 10.13)}
+\begin{lstlisting}
+-- A. Complex Tuple Loading & Positional Access (TB1 Sec. 10.13.1)
+-- Sample tab-separated row: (John,12)    (Jack,13)
+A = LOAD '/root/pigdemos/studentdata.tsv'
+    AS (t1:tuple(t1a:chararray, t1b:int), t2:tuple(t2a:chararray, t2b:int));
+B = FOREACH A GENERATE t1.t1a, t1.t1b, t2.$0, t2.$1;   -- Positional fields start at $0
+DUMP B;                                                -- Output: (John,12,Jack,13)
+
+-- B. Complex Map Loading & Key Lookup (TB1 Sec. 10.13.2)
+-- Sample row: John    [city#Bangalore]
+M = LOAD '/root/pigdemos/studentcity.tsv' USING PigStorage()
+    AS (studname:chararray, m:map[chararray]);
+C = FOREACH M GENERATE studname, m#'city' AS CityName:chararray;
+DUMP C;                                                -- Output: (John,Bangalore)
+
+-- C. Running Pig Modes from Linux CLI (TB1 Sec. 10.8-10.9)
+pig                         # Interactive Grunt shell (default MapReduce HDFS mode)
+pig -x local student.pig    # Batch mode on local Linux file system (testing)
+pig student.pig             # Batch mode on distributed Hadoop HDFS cluster
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Local Mode vs.\ MapReduce Mode \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Local Mode} & \textbf{MapReduce Mode (Default)} \\
+\midrule
+File System Used & Local Linux file system & Distributed HDFS \\
+Execution Environment & Single local machine (one JVM) & Multi-node Hadoop cluster \\
+Command Invocation & \texttt{pig -x local script.pig} & \texttt{pig script.pig} or \texttt{pig -x mapreduce script.pig} \\
+Hadoop Required? & No & Yes (NameNode/DataNode/YARN) \\
+Best Use Case & Unit debugging \& small test files & Production Big Data batch pipelines \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Remember Pig's signature data types (\texttt{chararray}, \texttt{bytearray}, \texttt{Tuple ()}, \texttt{Bag \{\}}, \texttt{Map [key\#val]}), positional \texttt{\$0} indexing, Pig's \textbf{case-sensitivity} rules (keywords insensitive; relations \& UDFs sensitive), and the exact \texttt{pig -x local} vs.\ default MapReduce mode comparison table.

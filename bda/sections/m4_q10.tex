@@ -1,0 +1,74 @@
+\subsection{Q10. Pig HDFS Commands \& Relational Operators (FILTER, FOREACH, GROUP, JOIN, ORDER) \hfill \pyq{10M | BCS714D Dec-25 Q8b, Jun/Jul-26 Q8b; BIS701 Dec-25 Q8b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Terminal File Shortcuts Plus SQL-Free Table Transformations}
+Inside Pig's interactive \textbf{Grunt} shell, you never have to exit back to Linux just to check HDFS folders or upload a CSV: typing \texttt{fs -mkdir}, \texttt{fs -ls}, or \texttt{fs -copyFromLocal} runs Hadoop file commands inline. Once your data is in HDFS, Pig's \textbf{Relational Operators} act like specialized factory stations along a data conveyor belt: \textbf{FILTER} removes unwanted rows, \textbf{FOREACH} reshapes columns, \textbf{GROUP} collects matching rows into bags, \textbf{DISTINCT} drops exact duplicate rows, \textbf{JOIN} merges matching relations, \textbf{SPLIT} forks rows into branches, and \textbf{ORDER BY} sorts the final stream.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Grunt HDFS Commands (TB1 Sec.\ 10.10)}
+Pig supports invoking Hadoop distributed file-system utilities directly from the \texttt{grunt} prompt by prefixing standard \texttt{hdfs dfs} subcommands with \texttt{fs} (and local Linux shell utilities with \texttt{sh}). Key Grunt HDFS commands include:
+\begin{enumerate}
+  \item \textbf{\texttt{fs -mkdir /piglatindemos}:} Creates a new HDFS directory for Pig inputs or outputs.
+  \item \textbf{\texttt{fs -ls /pigdemo}:} Lists files, sizes, permissions, and timestamps inside an HDFS path.
+  \item \textbf{\texttt{fs -copyFromLocal student.tsv /pigdemo/}:} Uploads a local Linux file into HDFS (\texttt{fs -copyToLocal} downloads back).
+  \item \textbf{\texttt{fs -cat /pigdemo/myreport/part-m-00000}:} Streams output file contents directly to the Grunt console.
+  \item \textbf{\texttt{fs -rm -r /pigdemo/old\_output}:} Deletes temporary HDFS files or output directories before re-running scripts.
+\end{enumerate}
+
+\subsubsection*{2. Detailed Breakdown: All 10 Pig Relational Operators (TB1 Sec.\ 10.11)}
+Every relational operator transforms an input relation into a new output relation:
+\begin{enumerate}
+  \item \textbf{\texttt{FILTER} (Sec.\ 10.11.1):} Selects tuples satisfying a Boolean predicate (analogous to SQL \texttt{WHERE}), e.g., keeping only students with \texttt{gpa} $> 4.0$.
+  \item \textbf{\texttt{FOREACH ... GENERATE} (Sec.\ 10.11.2):} Column-wise projection and transformation operator that extracts selected fields or applies functions (such as \texttt{UPPER(name)}) to every tuple.
+  \item \textbf{\texttt{GROUP} (Sec.\ 10.11.3):} Collects tuples sharing the same grouping key into a nested \textbf{Bag} (e.g., grouping students by \texttt{gpa} produces \texttt{(4.5, \{(1006,Alex,4.5),(1003,Smith,4.5)\})}).
+  \item \textbf{\texttt{DISTINCT} (Sec.\ 10.11.4):} Eliminates duplicate records across the \textit{entire tuple} (unlike SQL \texttt{DISTINCT} on single columns) and triggers a MapReduce sort/reduce pass.
+  \item \textbf{\texttt{LIMIT} (Sec.\ 10.11.5) \& \texttt{ORDER BY} (Sec.\ 10.11.6):} \texttt{LIMIT A 3} truncates output to the first 3 tuples; \texttt{ORDER A BY name [ASC|DESC]} sorts tuples by key fields.
+  \item \textbf{\texttt{JOIN} (Sec.\ 10.11.7) \& \texttt{UNION} (Sec.\ 10.11.8):} \texttt{JOIN} performs an inner equi-join across common keys from two relations (\texttt{JOIN A BY rollno, B BY rollno}); \texttt{UNION A, B} merges rows from multiple relations into partitioned output files (\texttt{part-m-00000}, \texttt{part-m-00001}).
+  \item \textbf{\texttt{SPLIT} (Sec.\ 10.11.9) \& \texttt{SAMPLE} (Sec.\ 10.11.10):} \texttt{SPLIT} partitions one relation into two or more output relations using mutually exclusive conditions; \texttt{SAMPLE A 0.01} draws a random fractional subset (1\%) for quick inspection.
+\end{enumerate}
+
+\subsubsection*{3. Worked Pig Latin Lab: End-to-End Student Dataset (TB1 Sec.\ 10.10--10.11)}
+\begin{lstlisting}
+-- A. HDFS commands inside Grunt shell
+fs -mkdir /piglatindemos;
+fs -copyFromLocal /root/student.tsv /pigdemo/student.tsv;
+fs -ls /pigdemo;
+
+-- B. Load relation Student(rollno, name, gpa) and Department(rollno, deptno, deptname)
+A = LOAD '/pigdemo/student.tsv'    AS (rollno:int, name:chararray, gpa:float);
+D = LOAD '/pigdemo/department.tsv' AS (rollno:int, deptno:int, deptname:chararray);
+
+-- C. Filter, Project, Group, Deduplicate, Limit, and Sort
+top_studs  = FILTER A BY gpa > 4.0;                  -- (1003,Smith,4.5), (1004,Scott,4.2)
+upper_name = FOREACH top_studs GENERATE UPPER(name); -- (SMITH), (SCOTT)
+by_gpa     = GROUP A BY gpa;                         -- (4.5,{(1006,Alex,4.5),(1003,Smith,4.5)})
+uniq_studs = DISTINCT A;                             -- Drops duplicate whole tuples
+first3     = LIMIT A 3;                              -- First 3 tuples only
+sorted     = ORDER A BY name ASC;                    -- Ascending alphabetical sort by name
+
+-- D. Join, Union, Split, and Sample
+joined     = JOIN A BY rollno, D BY rollno;          -- Inner join on rollno
+merged     = UNION A, D;                             -- Combine A and D into part-m-* files
+SPLIT A INTO X IF gpa == 4.0, Y IF gpa < 4.0;        -- Partition rows into X and Y
+tiny_samp  = SAMPLE A 0.01;                          -- Random 1% sample
+DUMP joined;
+\end{lstlisting}
+
+\subsubsection*{4. Reference Table: Pig Relational Operators vs.\ SQL Counterparts \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Pig Operator} & \textbf{Purpose \& Output Shape} & \textbf{SQL Equivalent} \\
+\midrule
+\texttt{FILTER} & Keeps tuples matching Boolean predicate & \texttt{WHERE} clause \\
+\texttt{FOREACH} & Column transformation / expression evaluation & \texttt{SELECT col1, FUNC(col2)} \\
+\texttt{GROUP} & Packs matching tuples into a nested Bag & \texttt{GROUP BY} (deferring aggregation) \\
+\texttt{DISTINCT} & Removes duplicate entire tuples & \texttt{SELECT DISTINCT *} \\
+\texttt{JOIN} & Inner equi-join across relations on key & \texttt{INNER JOIN ... ON a.k = b.k} \\
+\texttt{UNION} & Concatenates two relations into part files & \texttt{UNION ALL} \\
+\texttt{SPLIT} / \texttt{SAMPLE} & Multi-branch row routing / random fraction & Multiple \texttt{INSERT WHERE} / \texttt{TABLESAMPLE} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} To satisfy the \texttt{5M + 5M} rubric, list at least 4--5 Grunt \texttt{fs -*} HDFS commands (\texttt{-mkdir}, \texttt{-ls}, \texttt{-copyFromLocal}, \texttt{-cat}, \texttt{-rm}), then write clean syntax + sample input/output for at least 6--7 relational operators (\texttt{FILTER}, \texttt{FOREACH}, \texttt{GROUP}, \texttt{DISTINCT}, \texttt{ORDER BY}, \texttt{JOIN}, \texttt{SPLIT}).

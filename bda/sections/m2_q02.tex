@@ -1,0 +1,63 @@
+\subsection{Q02. History of Hadoop, Overview, Components \& Why Popular \hfill \pyq{10M | BCS714D Jun/Jul-26 Q3a; BAD601 Jun-25 Q3b; BIS701 Q3a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Why Three Copies and a Toy Elephant Solved Big Data}
+Imagine a project manager, Alex, who shares every client update with at least three team members so that even if one person calls in sick, the project never stalls (TB1 Sec.\ 5.5.1). In a cluster of 1,000 commodity hard drives, several drives fail every week---so Hadoop solves hardware failure using a \textbf{Replication Factor} (default $RF = 3$) and solves massive computation using parallel \textbf{MapReduce}. Named after Doug Cutting's son's stuffed yellow elephant, Hadoop pairs a storage layer (HDFS) with a processing layer (MapReduce/YARN) and an ecosystem of specialized tools.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+\textbf{Apache Hadoop} is an open-source framework designed to store and process massive volumes of structured, semi-structured, and unstructured data across clusters of inexpensive commodity hardware (TB1 Sec.\ 5.7). Created by \textbf{Doug Cutting} and \textbf{Mike Cafarella} while building the Apache Nutch search engine and inspired by Google's GFS (2003) and MapReduce (2004) papers, Hadoop addresses two fundamental distributed-computing challenges (TB1 Sec.\ 5.5): (1) \textbf{Hardware Failure} via multi-node block replication, and (2) \textbf{Processing Gigantic Data Stores} by running parallel MapReduce tasks locally on each node.
+
+\subsubsection*{2. Hadoop Core \& Ecosystem Components Diagram}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{m2_fig5_8_components.png}
+  \caption{Hadoop Core Components (HDFS and MapReduce) and supporting Ecosystem projects (TB1 Fig.\ 5.8).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: History, Key Aspects, Components \& Architecture}
+\begin{enumerate}
+  \item \textbf{History of Hadoop (TB1 Sec.\ 5.6, Fig.\ 5.6):}
+  \begin{itemize}
+    \item \textit{2002--2003:} Doug Cutting and Mike Cafarella began working on \textbf{Apache Nutch}; Google published the \textbf{GFS} (2003) and \textbf{MapReduce} (2004) papers.
+    \item \textit{2004--2006:} Cutting added distributed filesystem and MapReduce to Nutch (2004--2005); Yahoo hired Cutting in 2006 and spun Hadoop out as an independent open-source project named after his child's yellow toy elephant (short, easy to spell, meaningless, and unused).
+    \item \textit{2008--2009:} Hadoop became a top-level Apache project and Cloudera was founded (2008--2009).
+  \end{itemize}
+  \item \textbf{Key Aspects Making Hadoop Popular (TB1 Sec.\ 5.7.1, Fig.\ 5.7):}
+  \begin{itemize}
+    \item \textit{Open Source Software:} Free to download, use, and customize without proprietary licensing lock-in.
+    \item \textit{Complete Framework:} Provides integrated tools, libraries, and execution runtime for distributed apps.
+    \item \textit{Massive Storage \& Faster Parallel Processing:} Stores petabytes on low-cost commodity clusters and computes across nodes simultaneously.
+  \end{itemize}
+  \item \textbf{Core Components \& Ecosystem Projects (TB1 Sec.\ 5.7.2):}
+  \begin{itemize}
+    \item \textit{Core Storage --- HDFS:} Fault-tolerant distributed storage layer that splits files into blocks and replicates them across nodes.
+    \item \textit{Core Processing --- MapReduce:} Computational framework that splits jobs into parallel Map and Reduce tasks across cluster nodes.
+    \item \textit{Ecosystem Support Tools:} \textbf{Hive} (SQL-like data warehouse), \textbf{Pig} (high-level dataflow scripting), \textbf{Sqoop} (RDBMS-to-Hadoop bulk import/export), \textbf{HBase} (columnar real-time NoSQL store), \textbf{Flume} (streaming log collector), \textbf{Oozie} (workflow scheduler), and \textbf{Mahout} (scalable ML library).
+  \end{itemize}
+  \item \textbf{Conceptual Layer \& High-Level Master--Slave Architecture (TB1 Sec.\ 5.7.3--5.7.4):} Conceptually divided into a \textbf{Data Storage Layer} (HDFS) and a \textbf{Data Processing Layer} (MapReduce). Physically, Hadoop operates a \textbf{Master--Slave Architecture}: the \textbf{Master Node} runs \textit{Master HDFS} (NameNode: partitions storage and tracks block locations) and \textit{Master MapReduce} (JobTracker/ResourceManager: schedules computation tasks), while \textbf{Slave Nodes} (DataNodes/TaskTrackers) co-locate local HDFS storage with local MapReduce computation.
+\end{enumerate}
+
+\subsubsection*{4. Worked Example: Replication Factor \& Cluster Failure Recovery}
+Consider a 1,000-node commodity cluster storing a 384\,MB dataset split into three 128\,MB blocks ($B_1, B_2, B_3$) with Replication Factor $RF = 3$:
+\begin{itemize}
+  \item \textit{Block Distribution:} $B_1$ is placed on Nodes $\{N_1, N_4, N_9\}$, $B_2$ on $\{N_2, N_5, N_8\}$, and $B_3$ on $\{N_3, N_6, N_{10}\}$.
+  \item \textit{Fault Recovery:} If Node $N_1$ suffers a disk crash, Master HDFS detects missing heartbeats, serves $B_1$ seamlessly from $N_4$, and instructs $N_4$ to re-replicate $B_1$ to a healthy node ($N_{12}$) to restore $RF = 3$.
+\end{itemize}
+
+\subsubsection*{5. Core vs.\ Ecosystem Summary Table \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{3.2cm}p{7.6cm}@{}}
+\toprule
+\textbf{Layer / Component} & \textbf{Category} & \textbf{Primary Role in Hadoop Cluster} \\
+\midrule
+HDFS & Core Storage & Distributed block storage across DataNodes with fault-tolerant replication \\
+MapReduce & Core Processing & Parallel distributed batch computation moving code to data \\
+YARN (Hadoop 2.x) & Core Resource Mgr & Separates cluster resource scheduling from MapReduce execution \\
+Hive \& Pig & Ecosystem Analysis & High-level SQL-like querying (HiveQL) and ETL dataflow scripting (Pig Latin) \\
+Sqoop \& Flume & Ecosystem Ingestion & Bulk RDBMS import/export (Sqoop) and streaming log aggregation (Flume) \\
+HBase, Oozie, Mahout & Ecosystem Store/ML & Random NoSQL reads (HBase), DAG workflows (Oozie), ML algorithms (Mahout) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway (\texttt{BIS701} Scheme: 2M Def + 6M Expl + 2M Arch):} Cover the 2002--2009 timeline and ``yellow elephant'' origin, explain the 5 Key Aspects, draw the Core + Ecosystem diagram (Fig.\ 5.8), and clearly separate \textbf{Master Node} (NameNode/JobTracker) from \textbf{Slave Nodes} (DataNode/TaskTracker).

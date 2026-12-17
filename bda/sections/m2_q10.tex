@@ -1,0 +1,86 @@
+\subsection{Q10. MapReduce WordCount Program \& End-to-End Execution Trace \hfill \pyq{10M | BAD601 Model Q4b, Jun/Jul-25 Q4b; BIS701 Dec-25 Q3b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Counting Words Across a Library by Handing Every Shelf to a Clerk}
+Imagine counting how many times every English word appears across 10,000 books. Assigning one person to read every shelf takes weeks. Instead, \textbf{MapReduce WordCount} gives each \textbf{Mapper} clerk one shelf (HDFS input split): for every word encountered, the clerk drops a sticky note \texttt{(word, 1)} into a sorted bucket. Hadoop's \textbf{Shuffle and Sort} engine gathers all sticky notes bearing the exact same word into one pile, and each \textbf{Reducer} simply sums the stack of \texttt{1}s to emit final word totals.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Component Roles (TB1 Sec.\ 5.11.3, 8.1)}
+\textbf{WordCount} is the canonical MapReduce programming benchmark demonstrating distributed parallel aggregation across HDFS datasets. Every complete Java MapReduce program defines three explicit units:
+\begin{enumerate}
+  \item \textbf{Mapper Class (\texttt{TokenizerMapper}):} Extends \texttt{Mapper<LongWritable, Text, Text, IntWritable>}, accepts one byte-offset key and one text line at a time, splits the line using \texttt{StringTokenizer}, and emits intermediate key--value pairs \texttt{(word, 1)}.
+  \item \textbf{Reducer Class (\texttt{IntSumReducer}):} Extends \texttt{Reducer<Text, IntWritable, Text, IntWritable>}, receives each distinct key alongside an \texttt{Iterable<IntWritable>} list of counts, sums them in a loop, and emits \texttt{(word, totalCount)}. Because addition is associative and commutative, \texttt{IntSumReducer} also doubles safely as the \textbf{Combiner}.
+  \item \textbf{Driver (\texttt{main} method):} Configures the \texttt{Job} object, binds the Mapper/Combiner/Reducer classes, sets output types, and registers HDFS input and output directories.
+\end{enumerate}
+
+\subsubsection*{2. Verified Java Program: WordCount (TB1 Sec.\ 5.11.3 / BIS701 Scheme)}
+\begin{lstlisting}
+import java.io.IOException;
+import java.util.StringTokenizer;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.*;
+import org.apache.hadoop.mapreduce.*;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class WordCount {
+  public static class TokenizerMapper extends Mapper<LongWritable, Text, Text, IntWritable> {
+    private final static IntWritable one = new IntWritable(1);
+    private Text word = new Text();
+    public void map(LongWritable key, Text value, Context context)
+        throws IOException, InterruptedException {
+      StringTokenizer itr = new StringTokenizer(value.toString());
+      while (itr.hasMoreTokens()) {
+        word.set(itr.nextToken());
+        context.write(word, one);
+      }
+    }
+  }
+
+  public static class IntSumReducer extends Reducer<Text, IntWritable, Text, IntWritable> {
+    public void reduce(Text key, Iterable<IntWritable> values, Context context)
+        throws IOException, InterruptedException {
+      int sum = 0;
+      for (IntWritable val : values) sum += val.get();
+      context.write(key, new IntWritable(sum));
+    }
+  }
+
+  public static void main(String[] args) throws Exception {
+    Job job = Job.getInstance(new Configuration(), "wordcount");
+    job.setJarByClass(WordCount.class);
+    job.setMapperClass(TokenizerMapper.class);
+    job.setCombinerClass(IntSumReducer.class);
+    job.setReducerClass(IntSumReducer.class);
+    job.setOutputKeyClass(Text.class);
+    job.setOutputValueClass(IntWritable.class);
+    FileInputFormat.addInputPath(job, new Path(args[0]));
+    FileOutputFormat.setOutputPath(job, new Path(args[1]));
+    System.exit(job.waitForCompletion(true) ? 0 : 1);
+  }
+}
+\end{lstlisting}
+
+\subsubsection*{3. Worked Step-by-Step Numerical Trace (Verified Input Data)}
+Trace two HDFS input splits containing Line~1: \texttt{"Hadoop is big data"} and Line~2: \texttt{"Big data is Hadoop"}:
+\begin{enumerate}
+  \item \textbf{Input Splits:} Split~1 receives \texttt{(0, "Hadoop is big data")}; Split~2 receives \texttt{(19, "Big data is Hadoop")}.
+  \item \textbf{Map Phase Output:} Split~1 emits \texttt{(Hadoop,1), (is,1), (big,1), (data,1)}; Split~2 emits \texttt{(Big,1), (data,1), (is,1), (Hadoop,1)}.
+  \item \textbf{Shuffle \& Sort Phase (Alphabetical / Case-Sensitive):} Merges and groups values by key: \texttt{(Big, [1])}, \texttt{(Hadoop, [1, 1])}, \texttt{(big, [1])}, \texttt{(data, [1, 1])}, \texttt{(is, [1, 1])}.
+  \item \textbf{Reduce Output (\texttt{part-r-00000}):} Emits \texttt{Big: 1}, \texttt{Hadoop: 2}, \texttt{big: 1}, \texttt{data: 2}, \texttt{is: 2}.
+\end{enumerate}
+
+\subsubsection*{4. Summary Table: Hadoop Writable Types vs.\ Java Primitives \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{3.4cm}p{7.2cm}@{}}
+\toprule
+\textbf{Hadoop Writable Type} & \textbf{Java Equivalent} & \textbf{Role in WordCount} \\
+\midrule
+\texttt{LongWritable} & \texttt{long} & Line byte-offset input key \texttt{K1} to Mapper \\
+\texttt{Text} & \texttt{String} & Input line \texttt{V1} and emitted word key \texttt{K2/K3} \\
+\texttt{IntWritable} & \texttt{int} & Constant count \texttt{1} and summed total \texttt{V3} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway (\texttt{BIS701} Scheme: 2M Def + 8M Program/Trace):} Write all three classes (\texttt{TokenizerMapper}, \texttt{IntSumReducer}, \texttt{main}), remember \texttt{job.setCombinerClass(IntSumReducer.class)}, and trace Input $\rightarrow$ Map $\rightarrow$ Shuffle \& Sort $\rightarrow$ Reduce explicitly using \texttt{"Hadoop is big data"} and \texttt{"Big data is Hadoop"}.

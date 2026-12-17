@@ -1,0 +1,71 @@
+\subsection{Q09. NoSQL (Features, Advantages, 4 Types) \& NewSQL \hfill \pyq{10M | BCS714D Dec-25/Jan-26 Q2b, Makeup Q2b; BAD601 Jun-25 Q2a; BIS701 Q2b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Choosing the Right Container Beyond Rigid Spreadsheets}
+Traditional SQL databases force every piece of data into rigid tables, like storing every object in identical egg cartons. \textbf{NoSQL (Not Only SQL)} gives you four purpose-built containers (\textbf{K-D-C-G}): a dictionary (\textbf{Key-Value}), a flexible JSON folder (\textbf{Document}), wide sparse spreadsheets (\textbf{Column-Family}), and a whiteboard of circles and arrows (\textbf{Graph}). \textbf{NewSQL} then bridges the gap: keeping the familiar SQL interface and strict ACID bank-ledger safety while inheriting NoSQL's horizontal scale-out (\textbf{S-A-H-S-N}).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+\textbf{NoSQL (Not Only SQL)} refers to a family of open-source, non-relational, distributed, schema-less databases built for large-scale storage and horizontal scaling across commodity clusters (TB1 Sec.\ 4.1). Rather than enforcing ACID transactions across rigid tables, NoSQL adheres to Brewer's CAP Theorem and accommodates structured, semi-structured, and unstructured data. Conversely, \textbf{NewSQL} (TB1 Sec.\ 4.1.10) is a modern relational database architecture that delivers the horizontal scale-out performance of NoSQL for high-volume OLTP workloads while preserving full \textbf{ACID} guarantees and a standard \textbf{SQL} interface.
+
+\subsubsection*{2. Detailed Breakdown: NoSQL Types, Advantages, Trade-offs \& NewSQL}
+\begin{enumerate}
+  \item \textbf{Four Types of NoSQL Databases (TB1 Sec.\ 4.1.3, Table 4.1):}
+  \begin{enumerate}
+    \item \textbf{Key-Value Store:} Stores data as simple associative pairs $(\text{key} \to \text{value})$, ideal for shopping carts, session caches, and user profiles. \textit{Examples:} \textbf{Redis, Riak, Membase, Amazon DynamoDB}.
+    \item \textbf{Document Store:} Stores self-describing semi-structured documents (JSON, BSON, XML) inside collections where documents need not share the same fields. Used for real-time analytics, logging, and CMS. \textit{Examples:} \textbf{MongoDB, CouchDB, Couchbase, RavenDB}.
+    \item \textbf{Column-Oriented / Column-Family Store:} Organizes data into rows and dynamic column families (sparse wide tables), optimized for massive web actions and sensor feeds. \textit{Examples:} \textbf{Apache Cassandra, HBase, HyperTable, Google BigTable}.
+    \item \textbf{Graph / Network Database:} Stores entities as \textit{nodes} and relationships as directed \textit{edges/labels}, excelling at social network modeling and recommendation engines. \textit{Examples:} \textbf{Neo4j, HyperGraphDB, InfiniteGraph, AllegroGraph}.
+  \end{enumerate}
+
+  \item \textbf{Why NoSQL \& Key Advantages (TB1 Sec.\ 4.1.4--4.1.5, Fig.\ 4.4):}
+  \begin{itemize}
+    \item \textit{Elastic Scale-Out:} Supports cluster scale ($100+$ nodes), performance scale ($100{,}000+$ reads/writes per sec), and data scale ($1\text{B}+$ documents).
+    \item \textit{Dynamic Schema:} Allows inserting records with evolving fields without downtime or rigid DDL migrations.
+    \item \textit{Auto-Sharding \& Replication:} Sharding automatically distributes partitions across servers to balance load, while replication stores copies across nodes/data centers for high availability and fault tolerance.
+    \item \textit{Low Cost \& Relaxed Consistency:} Runs on commodity hardware and trades strict consistency for AP/eventual consistency when appropriate.
+  \end{itemize}
+
+  \item \textbf{What We Miss with NoSQL (TB1 Sec.\ 4.1.6, Fig.\ 4.5):} NoSQL natively lacks multi-table \textbf{Joins} (mitigated by embedded documents), \textbf{Group By}, full \textbf{ACID} transactions, standard \textbf{SQL} syntax (using vendor APIs like MongoDB QL or Cassandra CQL instead), and seamless integration with legacy SQL BI tools.
+
+  \item \textbf{NewSQL Characteristics (TB1 Sec.\ 4.1.10, Fig.\ 4.7):} Combines (1) \textbf{SQL interface}, (2) full \textbf{ACID support}, (3) \textbf{Higher per-node performance} than legacy RDBMS, (4) \textbf{Scale-out, shared-nothing architecture}, and (5) \textbf{Non-locking concurrency control} so real-time reads never block writes.
+\end{enumerate}
+
+\subsubsection*{3. Worked Concrete Examples Across All Four NoSQL Models}
+\begin{lstlisting}
+1. Key-Value (Redis):     SET user:101 "Rahul"   ;   GET user:101  -> "Rahul"
+2. Document (MongoDB):    { "_id": 101, "BookName": "Big Data and Analytics", "Author": "Seema Acharya" }
+3. Column-Family (HBase): RowKey=1001 -> { Personal:Name="John", Personal:Age="28", Role:Dept="IT" }
+4. Graph (Neo4j, TB1):    (Node 1001 {Name:"John", Age:28}) -[:knows_since_2002]-> (Node 1002 {Name:"Joe", Age:32})
+\end{lstlisting}
+
+\subsubsection*{4. Popular NoSQL Vendors (TB1 Table 4.2) \& SQL vs.\ NoSQL vs.\ NewSQL (TB1 Table 4.4)}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{3.6cm}p{7.1cm}@{}}
+\toprule
+\textbf{Company} & \textbf{NoSQL Product} & \textbf{Most Widely Used By} \\
+\midrule
+Amazon & DynamoDB & LinkedIn, Mozilla \\
+Facebook & Cassandra & Netflix, Twitter, eBay \\
+Google & BigTable & Adobe Photoshop \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{3.4cm}p{3.7cm}p{3.6cm}@{}}
+\toprule
+\textbf{Property} & \textbf{SQL (RDBMS)} & \textbf{NoSQL} & \textbf{NewSQL} \\
+\midrule
+Adherence to ACID & Yes & No (CAP / BASE) & Yes \\
+OLTP / OLAP & Yes & No (primarily operational/scale) & Yes \\
+Schema Rigidity & Yes (pre-defined) & No (dynamic schema-less) & Maybe (relational model) \\
+Data Format Flexibility & No & Yes (structured/semi/unstructured) & Maybe \\
+Scalability & Scale-up (Vertical) & Scale-out (Horizontal) & Scale-out (Shared-Nothing) \\
+Query Language & SQL & UnQL / Vendor APIs (CQL, MQL) & SQL \\
+Examples & Oracle, MySQL, PostgreSQL & MongoDB, Cassandra, Redis, Neo4j & VoltDB, CockroachDB, Spanner \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway (\texttt{BIS701} Scheme: 4M Features/Advantages + 6M Types):} Use \textbf{K-D-C-G} for the 4 NoSQL types with concrete JSON/graph examples, list the 5 NoSQL advantages + 5 ``What we miss'' items, and close with the SQL vs.\ NoSQL vs.\ NewSQL table.

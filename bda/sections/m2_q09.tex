@@ -1,0 +1,67 @@
+\subsection{Q09. Roles of Mapper, Reducer, Combiner \& Partitioner \hfill \pyq{10M | BCS714D Jun/Jul-26 Makeup Q4a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Counting Votes at Precincts Before the National Tally}
+Imagine counting ballots from 1,000 voting booths across a country. \textbf{Mappers} are clerks at each booth who convert raw paper slips into labeled pairs like \texttt{(CandidateX, 1)}. Instead of mailing a million individual slips to headquarters, a \textbf{Combiner} (``mini-reducer'') sums the counts locally at each booth into \texttt{(CandidateZ, 9)}. Next, the \textbf{Partitioner} acts like the postal sorter routing every \texttt{A--M} envelope to Counter 1 and every \texttt{N--Z} envelope to Counter 2. Finally, each \textbf{Reducer} adds up all envelopes for its assigned candidates to publish the final count.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+In Hadoop MapReduce (TB1 Sec.\ 8.1--8.5), parallel execution is split into \textbf{Map Tasks} and \textbf{Reduce Tasks} connected by an automated Shuffle-and-Sort barrier. A \textbf{Mapper} transforms input splits into intermediate key--value pairs; an optional \textbf{Combiner} performs local pre-aggregation on each Mapper node to slash network traffic; a \textbf{Partitioner} routes intermediate keys deterministically across Reducers; and a \textbf{Reducer} merges all values sharing the same key into final HDFS output files (\texttt{part-r-00000}, etc.).
+
+\subsubsection*{2. Architecture Diagram: Chores of Mapper, Combiner, Partitioner \& Reducer}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\linewidth]{m2_fig8_1_chores.png}
+  \caption{End-to-end chores of Mapper, Combiner, Partitioner, and Reducer on key--value counts (TB1 Fig.\ 8.1).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: The Four MapReduce Components}
+\begin{enumerate}
+  \item \textbf{Mapper (TB1 Sec.\ 8.2):} Executes on the DataNode holding the input split (\textbf{data locality}) to avoid network transfer.
+  \begin{itemize}
+    \item \textit{RecordReader:} Converts a byte-oriented view of an \texttt{InputSplit} into a record-oriented \texttt{(key, value)} view (typically byte offset as key, line text as value).
+    \item \textit{Map Function:} Processes each record and emits zero or more intermediate \texttt{(key, value)} pairs (e.g., \texttt{(word, 1)}).
+  \end{itemize}
+  \item \textbf{Combiner / Local Reducer (TB1 Sec.\ 8.4):} An optional optimization running on the Mapper node after \texttt{map()}. It applies user-defined aggregation (often reusing the Reducer class via \texttt{job.setCombinerClass(WordCounterRed.class)}) strictly to that single Mapper's intermediate output, reducing disk spill and Shuffle bandwidth.
+  \item \textbf{Partitioner (TB1 Sec.\ 8.5):} Runs after Map/Combiner to divide intermediate keys into $R$ shards equal to the number of Reducers (\texttt{job.setNumReduceTasks(R)}). The default is \texttt{HashPartitioner} (\texttt{key.hashCode() \% R}), ensuring all pairs with the same key always land on the same Reducer. Custom partitioners (e.g., 27 alphabetical shards \texttt{A}--\texttt{Z} + default \texttt{0} in TB1 Sec.\ 8.5) override \texttt{getPartition(key, value, numPartitions)}.
+  \item \textbf{Reducer (TB1 Sec.\ 8.3):} Consists of three primary sub-phases:
+  \begin{itemize}
+    \item \textit{Shuffle and Sort:} Downloads partitioned shards from Mapper local disks via HTTP and merge-sorts them by key so identical keys are grouped together as \texttt{(key, [v1, v2, ...])}.
+    \item \textit{Reduce:} Iterates over one key group at a time, aggregating/filtering values into zero or more final pairs.
+    \item \textit{OutputFormat:} Writes final key--value records (tab-separated by default) to HDFS via \texttt{RecordWriter}.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Step-by-Step Trace (TB1 Fig.\ 8.1) \& Combiner/Partitioner Code}
+Tracing the four input splits in TB1 Fig.\ 8.1 through every phase:
+\begin{enumerate}
+  \item \textbf{Map Output:} Split 1 $\rightarrow$ \texttt{(X,1), (Y,1)}; Split 2 $\rightarrow$ \texttt{(Z,4), (Z,5)}; Split 3 $\rightarrow$ \texttt{(X,6), (Z,3)}; Split 4 $\rightarrow$ \texttt{(Y,6), (Z,3)}.
+  \item \textbf{Combiner Output (Local Aggregation):} Split 2 combines \texttt{(Z,4)} and \texttt{(Z,5)} locally into \texttt{(Z,9)}; the other splits emit \texttt{(X,1),(Y,1)}, \texttt{(X,6),(Z,3)}, and \texttt{(Y,6),(Z,3)}.
+  \item \textbf{Partitioner + Shuffle \& Sort:} Keys route to 3 Reducers: Reducer 1 receives \texttt{X:[1, 6]}; Reducer 2 receives \texttt{Y:[1, 6]}; Reducer 3 receives \texttt{Z:[9, 3, 3]}.
+  \item \textbf{Final Reduce Output:} \texttt{X: 7}, \texttt{Y: 7}, \texttt{Z: 15} (written to \texttt{part-r-00000..00002}).
+\end{enumerate}
+\begin{lstlisting}
+// Custom Partitioner snippet (TB1 Sec. 8.5) + Driver registration
+public int getPartition(Text key, IntWritable value, int numPartitions) {
+    char ch = key.toString().toUpperCase().charAt(0);
+    return (ch >= 'A' && ch <= 'Z') ? (ch - 'A' + 1) : 0;
+}
+job.setCombinerClass(WordCounterRed.class);
+job.setPartitionerClass(WordCountPartitioner.class);
+job.setNumReduceTasks(27);
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Combiner vs.\ Reducer \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Combiner (Local Reducer)} & \textbf{Reducer (Global Aggregator)} \\
+\midrule
+Execution Phase & Map-side (optional optimization) & Reduce-side (mandatory unless map-only) \\
+Input Scope & Output of a single Mapper task only & Merged shards from all Mappers for a key \\
+Output Destination & Intermediate partition on local disk & Final output files in HDFS (\texttt{part-r-*}) \\
+Safety Constraint & Valid only for associative/commutative ops (sum, max; not mean) & Works for any aggregation or transformation \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Draw Fig.\ 8.1 with the exact \texttt{X:7, Y:7, Z:15} numbers, explain RecordReader/Shuffle-Sort/OutputFormat, note \texttt{HashPartitioner} as default, and close with the Combiner vs.\ Reducer table.

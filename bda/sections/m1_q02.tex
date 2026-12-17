@@ -1,0 +1,66 @@
+\subsection{Q02. Characteristics of Data \& Techniques for Dealing with Unstructured Data \hfill \pyq{10M | BCS714D Jun/Jul-26 Q1b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Inspecting a Package Before Mining Gold Inside}
+Before analyzing any raw dataset, an engineer asks three basic questions---the \textbf{3 C's of Data Characteristics} (TB1 Sec.\ 2.1): \textit{What is it made of?} (\textbf{Composition}), \textit{Is it clean or dirty?} (\textbf{Condition}), and \textit{Where/why was it created?} (\textbf{Context}). Once you realize that nearly 80\% of enterprise data arrives as messy, unstructured text, chats, or logs, standard SQL queries fail---so you need specialized techniques like Data Mining, NLP, Text Analytics, and Noisy Text Analytics to extract structured insight.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+Data consists of raw facts, numbers, measurements, or descriptions captured from internal enterprise systems and external digital channels. Before selecting storage or analytics pipelines, TB1 Sec.\ 2.1 characterizes data along three dimensions---\textbf{Composition}, \textbf{Condition}, and \textbf{Context}---which govern whether a dataset is immediately usable or requires cleansing and enrichment. Because roughly 80\% of modern organizational data is \textbf{unstructured} (lacking a rigid tabular schema), TB1 Sec.\ 1.1.3.2 defines a suite of statistical, linguistic, and tagging techniques to unearth latent patterns and convert raw text or media into actionable knowledge.
+
+\subsubsection*{2. Textbook Diagrams}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\linewidth]{m1_fig2_1_data_char.png}
+  \caption{Three primary characteristics of data: Composition, Condition, and Context (TB1 Fig.\ 2.1).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{m1_fig1_11_unstructured.png}
+  \caption{Core techniques for dealing with unstructured data (TB1 Fig.\ 1.11).}
+\end{figure}
+
+\subsubsection*{3. Part A --- Characteristics of Data (TB1 Sec.\ 2.1: The 3 C's)}
+\begin{enumerate}
+  \item \textbf{Composition:} Deals with the \textit{structure and makeup} of the data---its originating sources, level of granularity, data types (structured, semi-structured, or unstructured), and nature (static batches vs.\ real-time streaming feeds). For example, an ATM ledger is structured and static, whereas Twitter sentiment feeds are unstructured and streaming.
+  \item \textbf{Condition:} Deals with the \textit{state and readiness} of the data for analysis, asking: ``Can we use this data as-is, or does it require cleansing, deduplication, and enrichment first?'' Missing values, inconsistent date formats, or corrupted log lines directly reflect poor data condition.
+  \item \textbf{Context:} Captures the \textit{provenance and operational background} around the data: ``Where was it generated?'', ``Why was it collected?'', ``How sensitive is it (PII/compliance)?'', and ``What real-world events surround it?'' Together with Accuracy, Validity, Reliability, Timeliness, Relevance, and Completeness, these three C's determine analytical trustworthiness.
+\end{enumerate}
+
+\subsubsection*{4. Part B --- Techniques for Dealing with Unstructured Data (TB1 Sec.\ 1.1.3.2)}
+\begin{enumerate}
+  \item \textbf{Data Mining (KDD Analysis Step):} Combines artificial intelligence, machine learning, statistics, and database systems to discover consistent patterns and variable relationships in large datasets. Key algorithms include:
+  \begin{itemize}
+    \item \textit{Association Rule Mining (Market Basket / Affinity Analysis):} Finds ``what goes with what''---for example, customers who buy bread frequently purchase eggs or cheese.
+    \item \textit{Regression Analysis:} Predicts a continuous \textit{dependent variable} (e.g., real-estate cost) from \textit{independent variables} (location, built-up area, amenities).
+    \item \textit{Collaborative Filtering:} Predicts a user's preferences based on the historical behavior of similar user profiles (e.g., predicting whether \texttt{User4} prefers video or text learning from \texttt{User1}--\texttt{User3}).
+  \end{itemize}
+  \item \textbf{Text Analytics (Text Mining):} Extracts high-quality, meaningful patterns and trends from amorphous text using statistical pattern learning. Typical tasks include text categorization, text clustering, sentiment analysis, and concept/entity extraction.
+  \item \textbf{Natural Language Processing (NLP):} Rooted in Human--Computer Interaction, NLP enables computers to parse, interpret, and understand human natural language input (spoken or written) syntactically and semantically.
+  \item \textbf{Noisy Text Analytics:} Extracts structured or semi-structured facts from informal, noisy text channels (chats, blogs, SMS, wikis, message boards) containing spelling errors, abbreviations, acronyms, missing punctuation/case, and filler words (``uh'', ``um'').
+  \item \textbf{Supporting Techniques (TB1 Sec.\ 1.1.3.2, items 5--7):} (a) \textbf{Manual Tagging with Metadata} to attach human-supplied semantic labels; (b) \textbf{Part-of-Speech (POS / POST) Tagging} to label each word grammatically (noun, verb, adjective); and (c) \textbf{IBM UIMA (Unstructured Information Management Architecture)}, an open-source framework for real-time unstructured content analytics.
+\end{enumerate}
+
+\subsubsection*{5. Worked Example: Collaborative Filtering \& Noisy Text Extraction}
+Consider TB1 Table 1.5 (learners' preferred media) alongside a noisy customer chat message:
+\begin{itemize}
+  \item \textit{Collaborative Filtering Trace:} \texttt{User1}, \texttt{User2}, and \texttt{User3} all share \texttt{Audio = Yes} and \texttt{Video = Yes} (with \texttt{Text = No} for 2 of 3). Given \texttt{User4} has \texttt{Audio = Yes}, collaborative filtering predicts \texttt{Video = Yes} and \texttt{Text = No}.
+  \item \textit{Noisy Text Pipeline:} Input tweet \texttt{"gr8 phone!! batt lasts 2 days lol"} $\xrightarrow{\text{normalize}}$ \texttt{"great phone battery lasts 2 days"} $\xrightarrow{\text{POS + Sentiment}}$ \texttt{\{Entity: "battery", POS: Noun, Sentiment: Positive\}}.
+\end{itemize}
+
+\subsubsection*{6. Summary Table \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{5.5cm}p{5.3cm}@{}}
+\toprule
+\textbf{Technique} & \textbf{Primary Function} & \textbf{Typical Example / Output} \\
+\midrule
+Data Mining & Discover patterns via ML/statistics & Bread $\Rightarrow$ Eggs (Association Rule) \\
+Text Analytics / Mining & Statistical extraction from clean text & Product review sentiment classification \\
+NLP & Human--computer natural language understanding & Voice assistant intent parsing \\
+Noisy Text Analytics & Clean slang/abbreviations in chats \& SMS & Extracting feedback from tweets \\
+POS Tagging \& Metadata & Grammatical \& semantic annotation & Tagging nouns/verbs; IBM UIMA pipelines \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Always separate \textbf{Data Characteristics (Composition, Condition, Context)} from the unstructured data techniques (mnemonic \textbf{D-T-N-N}: Data Mining, Text Analytics, NLP, Noisy Text Analytics, plus Manual Tagging, POS Tagging, and UIMA).

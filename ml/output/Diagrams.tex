@@ -1,0 +1,337 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\captionsetup[figure]{font=small,labelfont=bf}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{cardbg}{RGB}{251,252,255}
+\definecolor{tagbg}{RGB}{255,246,246}
+
+\newtcolorbox{diagcard}[1]{
+  colback=cardbg, colframe=accent!65!black, colbacktitle=blue!7, coltitle=accent!85!black,
+  fonttitle=\bfseries\small, title={#1}, left=6pt, right=6pt, top=5pt, bottom=5pt, boxrule=0.7pt,
+  before skip=6pt, after skip=6pt
+}
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\footnotesize [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Complete Diagrams Compendium}\\
+\large Indexed Diagrams-Only Revision Guide (PYQ Priority Ordered, Modules 1--5)}
+\author{Part I: High-Priority Diagrams Asked in PYQs (M1 $\to$ M5)\\
+Part II: Supplementary Textbook Diagrams (M1 $\to$ M5)\\
+\small Prescribed Text: S.\ Sridhar \& M.\ Vijayalakshmi, \textit{Machine Learning}, Oxford University Press (2021)}
+\date{\vspace{-0.4cm}\small All Figures Cropped/Rendered Cleanly \& Verified Against Textbook}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+\vspace{0.3cm}
+\listoffigures
+\newpage
+
+%======================================================================
+\section*{Part I: High-Priority Diagrams Asked in PYQs (Modules 1--5)}
+\addcontentsline{toc}{section}{Part I: High-Priority Diagrams Asked in PYQs (Modules 1--5)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Module 1 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{1.1 Types of Machine Learning (TB Fig.\ 1.5) \hfill \pyq{BIC703 Dec25/Jan26 Q.1a, Jun26 Q.1a}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m1_ml_types.png}
+  \captionof{figure}[M1 PYQ: Types of Machine Learning (TB Fig.\ 1.5)]{Taxonomy of Machine Learning: Supervised (Classification, Regression), Unsupervised (Clustering, Association Mining, Dimension Reduction), Semi-Supervised, and Reinforcement Learning.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.2 Knowledge Pyramid \& AI / ML / DL Hierarchy (TB Figs.\ 1.1 \& 1.3) \hfill \pyq{BCS602 Make-Up Q.1a}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m1_pyramid_aiml.png}
+  \captionof{figure}[M1 PYQ: Knowledge Pyramid \& AI/ML/DL Containment (TB Figs.\ 1.1, 1.3)]{Left: Five-level Knowledge Pyramid (Data $\to$ Information $\to$ Knowledge $\to$ Intelligence $\to$ Wisdom). Right: Containment hierarchy ($\text{AI} \supset \text{ML} \supset \text{Deep Learning}$).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.3 Relationship of Machine Learning with Other Fields (TB Fig.\ 1.4) \hfill \pyq{BCS602 Model Q.1a}}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m1_ml_relations_clean.png}
+  \captionof{figure}[M1 PYQ: ML Relationship with Other Fields (TB Fig.\ 1.4)]{Bidirectional links connecting Machine Learning with Data Mining, Data Science, Data Analytics, Pattern Recognition, and Big Data (6 Vs).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.4 6-Phase CRISP-DM Machine Learning Process (TB Fig.\ 1.11) \hfill \pyq{BCS602 Jun25 Q.2a}}
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{m1_ml_process.png}
+  \captionof{figure}[M1 PYQ: CRISP-DM 6-Phase ML Process (TB Fig.\ 1.11)]{Six sequential phases: (1) Understand Business, (2) Understand Data, (3) Data Preprocessing, (4) Modeling, (5) Model Evaluation, and (6) Deployment.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.5 Univariate Visualization Plots (TB Figs.\ 2.3--2.6) \hfill \pyq{BCS602 Jun25 Q.1b}}
+\begin{center}
+  \includegraphics[width=0.88\linewidth]{m1_univariate_charts.png}
+  \captionof{figure}[M1 PYQ: Univariate Bar, Pie, Histogram \& Dot Plots (TB Figs.\ 2.3--2.6)]{Core univariate charts: Bar Chart (categorical counts), Pie Chart (share \%), Histogram (continuous frequency bins), and Dot Plot (uncluttered spread).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{1.6 Skewness Curves \& 5-Point Summary Box Plot (TB Ex.\ 2.5) \hfill \pyq{BCS602 Jun25 Q.2c}}
+\begin{center}
+  \includegraphics[width=0.88\linewidth]{m1_skew_box.png}
+  \captionof{figure}[M1 PYQ: Skewness Direction \& 5-Point Box Plot (TB Ex.\ 2.5)]{Left: Positive vs.\ Negative Skewness. Right: Verified 5-point box plot $\langle 2, 3, 8, 11, 13 \rangle$ for $\{13,11,2,3,4,8,9\}$.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 2 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{2.1 Candidate Elimination Version Space Lattice (TB Fig.\ 3.2) \hfill \pyq{BIC703 Dec25/Jan26 Q.4b}}
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{m2_version_space_clean.png}
+  \captionof{figure}[M2 PYQ: Candidate Elimination Version Space Lattice (TB Fig.\ 3.2)]{Complete Version Space lattice bounded between Specific $S_4$ and General $G_4$ with intermediate consistent hypotheses ($h_1, h_2, h_3$) for TB Ex.\ 3.4.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.2 Multivariate Visualization: Heatmap \& Pairplot (TB Figs.\ 2.13--2.14) \hfill \pyq{M2 Multivariate PYQ}}
+\begin{center}
+  \includegraphics[width=0.68\linewidth]{m2_heatmap.png}
+  \vspace{0.25cm}
+
+  \includegraphics[width=0.68\linewidth]{m2_pairplot.png}
+  \captionof{figure}[M2 PYQ: Multivariate Heatmap \& Pairplot (TB Figs.\ 2.13--2.14)]{Top: Health status vs.\ Weight density Heatmap. Bottom: Multi-attribute Pairplot scatter matrix across random multivariate pairs.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{2.3 $k$-Fold Cross-Validation Protocol (TB Fig.\ 3.4) \hfill \pyq{BCS602 Make-Up Q.4b}}
+\begin{center}
+  \includegraphics[width=0.74\linewidth]{m2_kfold_clean.png}
+  \captionof{figure}[M2 PYQ: $k$-Fold Cross-Validation (TB Fig.\ 3.4)]{Dataset split into $k$ equal folds; each iteration evaluates on 1 held-out test fold and trains on the remaining $k-1$ folds.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 3 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{3.1 Visual Representation of $k$-Nearest Neighbor ($k=3$, TB Fig.\ 4.1) \hfill \pyq{BIC703 Jun26 Q.5c}}
+\begin{center}
+  \includegraphics[width=0.58\linewidth]{m3_fig4_1_knn_clean.png}
+  \captionof{figure}[M3 PYQ: $k$-NN Classification Boundary (TB Fig.\ 4.1)]{$k=3$ Euclidean circle around test query $T$ encloses two $C_1$ neighbors and one $C_2$ neighbor, classifying $T \to C_1$ by majority vote.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.2 Classification of Regression Methods (TB Fig.\ 5.3) \hfill \pyq{BIC703 Jun26 Q.6b}}
+\begin{center}
+  \includegraphics[width=0.78\linewidth]{m3_fig5_3_reg_types.png}
+  \captionof{figure}[M3 PYQ: Types of Regression Methods (TB Fig.\ 5.3)]{Hierarchy splitting Regression Methods into Linear (Simple, Multiple, Polynomial), Non-Linear, and Logistic Regression.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.3 Decision Tree Node Symbols \& Concept Example (TB Figs.\ 6.1--6.2) \hfill \pyq{BIC703 Jun26 Q.5b}}
+\begin{center}
+  \includegraphics[width=0.56\linewidth]{m3_fig6_1_dt_symbols.png}
+  \vspace{0.2cm}
+
+  \includegraphics[width=0.66\linewidth]{m3_fig6_2_dt_example.png}
+  \captionof{figure}[M3 PYQ: Decision Tree Symbols \& Basic Structure (TB Figs.\ 6.1--6.2)]{Top: Root Node (circle), Internal Decision Node (diamond), and Leaf Node (rectangle). Bottom: Student Assessment pass/fail example.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.4 Final ID3 Decision Tree for Job Offer Dataset (TB Fig.\ 6.4) \hfill \pyq{BIC703 Dec25/Jan26 Q.6b}}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m3_fig6_4_id3_clean.png}
+  \captionof{figure}[M3 PYQ: ID3 Decision Tree for Job Offer (TB Fig.\ 6.4)]{Root split on CGPA ($\text{Gain}=0.5568$) resolves $\ge 8$ (Yes) and $<8$ (No), branching $\ge 9$ cleanly on Practical Knowledge (PK).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{3.5 Regression Tree Splitting \& Subset Tables (TB Fig.\ 6.9) \hfill \pyq{M3 Regression Tree Ex.\ 6.6}}
+\begin{center}
+  \includegraphics[width=0.88\linewidth]{m3_fig6_9_reg_tree.png}
+  \captionof{figure}[M3 PYQ: Regression Tree Partitioning (TB Fig.\ 6.9)]{Splitting student Exam Result (\%) dataset on root attribute \textit{Assessment} (Good, Average, Poor) to maximize Standard Deviation Reduction (SDR).}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 4 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{4.1 Types of Artificial Neural Networks: FFNN, FCNN, MLP \& RNN (TB Figs.\ 10.7--10.10) \hfill \pyq{BIC703 Dec25 Q.8a, Jun26 Q.8b}}
+\begin{center}
+  \includegraphics[width=0.95\linewidth]{m4_ann_types_clean.png}
+  \captionof{figure}[M4 PYQ: Four Types of Artificial Neural Networks (TB Figs.\ 10.7--10.10)]{Side-by-side architectures: (1) Single-layer FFNN, (2) Fully Connected FCNN, (3) Multi-Layer Perceptron (MLP with Backprop), and (4) Feedback / RNN.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.2 ANN Directed-Graph Layer Structure (TB Sec.\ 10.3.2) \hfill \pyq{BCS602 Jun25 Q.7b, Dec25 Q.8b}}
+\begin{center}
+  \includegraphics[width=0.76\linewidth]{m4_ann_structure_clean.png}
+  \captionof{figure}[M4 PYQ: ANN Weighted Directed Graph Structure (TB Sec.\ 10.3.2)]{Weighted directed graph topology showing Input Layer pass-through ($x_i$), Hidden Layer weighted summation + activation ($h_j$), and Output predictions ($\hat{y}_k$).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.3 Biological Neuron \& McCulloch-Pitts Mathematical Model (TB Figs.\ 10.1, 10.3, 10.5) \hfill \pyq{BCS602 Make-Up Q.7a}}
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{m4_neurons_clean.png}
+  \captionof{figure}[M4 PYQ: Biological Neuron vs.\ McCulloch-Pitts Model (TB Figs.\ 10.1/10.3/10.5)]{Analogy mapping Dendrites $\to$ Inputs $x_i$, Synapses $\to$ Weights $w_i$, Soma $\to$ Summation $\Sigma x_i w_i$, and Axon firing $\to$ Step threshold $\theta$.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.4 Linear \& Non-Linear ANN Activation Functions (TB Sec.\ 10.3.3) \hfill \pyq{BIC703 Jun26 Q.8a, BCS602}}
+\begin{center}
+  \includegraphics[width=0.88\linewidth]{m4_activations.png}
+  \captionof{figure}[M4 PYQ: Six Core ANN Activation Functions (TB Sec.\ 10.3.3)]{Curves comparing Binary Step, Bipolar Step, Logistic Sigmoid, Hyperbolic Tangent ($\tanh$), ReLU, and bounded Ramp activation functions.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{4.5 Perceptron AND-Gate Line \& XOR Non-Separability (TB Fig.\ 10.6 \& Sec.\ 10.4.1) \hfill \pyq{BIC703 Dec25 Q.7a/8b}}
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{m4_perceptron_xor.png}
+  \captionof{figure}[M4 PYQ: Perceptron AND-Gate \& XOR Non-Separability (TB Fig.\ 10.6)]{Left: Converged Perceptron boundary separating AND truth table. Right: Diagonally opposite XOR pairs requiring a 1-hidden-layer MLP.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 5 --- PYQ Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{5.1 Core Components of RL Loop \& Markov Chain (TB Figs.\ 14.4 \& 14.6 / Ex.\ 14.2) \hfill \pyq{BIC703 Jun26 Q.10a, Dec25 Q.10b}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m5_rl_markov_clean.png}
+  \captionof{figure}[M5 PYQ: RL Feedback Loop \& Markov Chain Ex.\ 14.2 (TB Figs.\ 14.4/14.6)]{Left: Closed Agent--Environment--State--Reward--Action loop. Right: 2-State Markov Chain for TB Ex.\ 14.2 transition matrix $[[0.2,0.8],[0.4,0.6]]$.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.2 Elbow Method SSE Curve \& Single-Linkage Dendrogram Ex.\ 13.4 \hfill \pyq{BIC703 Dec25 Q.9c, Jun26 Q.9a}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m5_elbow_dendro.png}
+  \captionof{figure}[M5 PYQ: Elbow Method \& Single-Linkage Dendrogram (TB Ex.\ 13.4)]{Left: Elbow inflection at $k=3$. Right: Agglomerative merge heights ($3.606 \to 4.123 \to 10.198 \to 10.630$) for Objects 0--4.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.3 7-Point $k$-Means Convergence \& Mean-Shift Trajectory \hfill \pyq{BCS602 Dec25 Q.10a \& Q.9c}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m5_kmeans_meanshift_clean.png}
+  \captionof{figure}[M5 PYQ: 7-Point $k$-Means \& Mean-Shift Mode Seeking]{Left: 7-point $k$-Means ($C_1=\{A,B\}$ centroid $(1.25,1.5)$, $C_2=\{C..G\}$ centroid $(3.9,5.1)$, $\text{SSE}=8.525$). Right: Mean-Shift window ($h=4$) converging to $(1.67, 1.33)$.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.4 DBSCAN Density Taxonomy \& CLIQUE Grid Subspace Clustering \hfill \pyq{BCS602 Model Q.9a}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m5_dbscan_clique_clean.png}
+  \captionof{figure}[M5 PYQ: DBSCAN Point Taxonomy \& CLIQUE Subspace Grid]{Left: DBSCAN Core, Border, and Noise points ($\epsilon$-ball). Right: CLIQUE 2D grid quantization identifying dense cells ($\ge \tau$) via Apriori monotonicity.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{5.5 RL Safe Maze Policy \& Cliff-Walking Q-Learning vs.\ SARSA \hfill \pyq{BCS602 Make-Up Q.10b, Dec25 Q.10b}}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m5_rl_grid_clean.png}
+  \captionof{figure}[M5 PYQ: RL Maze Policy \& Cliff-Walking Q-Learning vs.\ SARSA]{Left: Safe optimal maze route avoiding Trap ($-10$). Right: Cliff-Walking contrast---Q-Learning hugs the cliff edge while SARSA walks the safe upper detour.}
+\end{center}
+\end{diagcard}
+
+\newpage
+%======================================================================
+\section*{Part II: Supplementary Textbook \& Conceptual Diagrams (Modules 1--5)}
+\addcontentsline{toc}{section}{Part II: Supplementary Textbook \& Conceptual Diagrams (Modules 1--5)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Module 1 --- Supplementary Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{6.1 Descriptive Statistics Measurement Scales Hierarchy (TB Sec.\ 2.1)}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m1_datatypes_clean.png}
+  \captionof{figure}[M1 Supp: Data Types \& NOIR Measurement Scales (TB Sec.\ 2.1)]{Categorical (Nominal, Ordinal) vs.\ Numerical (Interval without true zero, Ratio with true zero) data hierarchy.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{6.2 Normal Quantile-Quantile (Q-Q) Plot (TB Fig.\ 2.10)}
+\begin{center}
+  \includegraphics[width=0.58\linewidth]{m1_qq_plot_clean.png}
+  \captionof{figure}[M1 Supp: Normal Q-Q Plot (TB Fig.\ 2.10)]{Checks normality visually: sample quantiles align along the 45-degree dashed reference line when data follows a Gaussian distribution.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 2 --- Supplementary Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{7.1 Discrete \& Continuous Probability Distributions (TB Sec.\ 2.8.2)}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m2_distributions_clean.png}
+  \captionof{figure}[M2 Supp: Normal, Exponential, Binomial \& Poisson Distributions (TB Sec.\ 2.8.2)]{Canonical shapes of Continuous (Normal, Exponential) and Discrete (Binomial, Poisson) distributions covered in Module 2.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{7.2 PCA Scree Plot: Eigenvalues vs.\ Principal Components (TB Sec.\ 2.9)}
+\begin{center}
+  \includegraphics[width=0.56\linewidth]{m2_scree.png}
+  \captionof{figure}[M2 Supp: PCA Scree Plot (TB Sec.\ 2.9)]{Plots decreasing eigenvalues $\lambda_i$ across principal components to pick the minimum cutoff capturing maximum variance.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{7.3 Receiver Operating Characteristic (ROC) Curve (TB Sec.\ 3.6)}
+\begin{center}
+  \includegraphics[width=0.58\linewidth]{m2_roc.png}
+  \captionof{figure}[M2 Supp: Classifier ROC Curve (TB Sec.\ 3.6)]{Plots True Positive Rate (Sensitivity) against False Positive Rate ($1 - \text{Specificity}$); curves closer to top-left corner achieve larger AUC.}
+\end{center}
+\end{diagcard}
+
+%----------------------------------------------------------------------
+\subsection{Module 3 --- Supplementary Diagrams}
+%----------------------------------------------------------------------
+
+\begin{diagcard}{8.1 Linear Correlation Patterns: Positive, Negative \& Zero (TB Fig.\ 5.1)}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m3_corr_types.png}
+  \captionof{figure}[M3 Supp: Linear Correlation Directions (TB Fig.\ 5.1)]{Scatter signatures illustrating $r > 0$ (positive slope), $r < 0$ (negative slope), and $r \approx 0$ (no linear trend).}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{8.2 Ordinary Least Squares (OLS) Residuals \& Example 5.1 Regression Fit (TB Fig.\ 5.4)}
+\begin{center}
+  \includegraphics[width=0.88\linewidth]{m3_ols_fit.png}
+  \captionof{figure}[M3 Supp: OLS Vertical Residuals \& Ex.\ 5.1 Fit (TB Fig.\ 5.4)]{Left: OLS minimizes $\sum e_i^2$. Right: Fitted Weekly Sales line $\hat{y} = 0.54 + 0.66x$ predicting Week 7 sales $= 5.16$.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{8.3 Locally Weighted Regression vs.\ Global OLS \& Polynomial Degree-2 Fit (TB Ex.\ 4.4 \& 5.6)}
+\begin{center}
+  \includegraphics[width=0.90\linewidth]{m3_lwr_poly.png}
+  \captionof{figure}[M3 Supp: LWR Local Curve vs.\ Polynomial Fit (TB Ex.\ 4.4 \& 5.6)]{Left: Gaussian kernel weights enable LWR to bend smoothly over non-linear curves. Right: Quadratic fit $\hat{y} = -0.75 + 0.95x + 0.75x^2$.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{8.4 Logistic Regression Sigmoid Probability Curve (TB Sec.\ 5.5)}
+\begin{center}
+  \includegraphics[width=0.58\linewidth]{m3_sigmoid.png}
+  \captionof{figure}[M3 Supp: Logistic Sigmoid Function (TB Sec.\ 5.5)]{Maps unbounded linear score $z = a_0 + a_1 x$ smoothly into probability $p \in (0, 1)$ with decision threshold $p = 0.5$ at $z = 0$.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{8.5 Final C4.5 Gain-Ratio Decision Tree (TB Fig.\ 6.6)}
+\begin{center}
+  \includegraphics[width=0.72\linewidth]{m3_fig6_6_c45_clean.png}
+  \captionof{figure}[M3 Supp: C4.5 Gain-Ratio Decision Tree (TB Fig.\ 6.6)]{Normalized Gain Ratio selects CGPA as root ($\text{GR}=0.3658$) followed by Practical Knowledge ($\text{GR}=0.5409$) on the $\ge 9$ subset.}
+\end{center}
+\end{diagcard}
+
+\begin{diagcard}{8.6 Final CART Binary Decision Tree (TB Fig.\ 6.8 / Ex.\ 6.5)}
+\begin{center}
+  \includegraphics[width=0.68\linewidth]{m3_fig6_8_cart_tree.png}
+  \captionof{figure}[M3 Supp: CART Gini Binary Decision Tree (TB Fig.\ 6.8)]{Strictly binary Gini-Index tree partitioning CGPA into $\{\ge 9, \ge 8\}$ vs.\ $\{< 8\}$, then Communication Skills into $\{\text{Good, Moderate}\}$ vs.\ $\{\text{Poor}\}$.}
+\end{center}
+\end{diagcard}
+
+\end{document}

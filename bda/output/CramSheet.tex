@@ -1,0 +1,209 @@
+\documentclass[9pt,a4paper,landscape]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.40in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\columnsep}{12pt}
+\setlength{\columnseprule}{0.4pt}
+\renewcommand{\arraystretch}{1.08}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.2pt,topsep=1.5pt,parsep=0pt}
+
+\definecolor{caccent}{RGB}{24,74,140}
+\definecolor{cbg}{RGB}{244,247,253}
+\definecolor{cgold}{RGB}{170,85,0}
+\definecolor{cgoldbg}{RGB}{255,250,238}
+
+\newtcolorbox{crambox}[1]{
+  colback=cbg, colframe=caccent, fonttitle=\bfseries\scriptsize,
+  title={#1}, left=5pt, right=5pt, top=3pt, bottom=3pt,
+  boxrule=0.6pt, before skip=3pt, after skip=4pt, before upper=\raggedright
+}
+\newtcolorbox{warnbox}[1]{
+  colback=cgoldbg, colframe=cgold, fonttitle=\bfseries\scriptsize,
+  title={#1}, left=5pt, right=5pt, top=3pt, bottom=3pt,
+  boxrule=0.6pt, before skip=3pt, after skip=4pt, before upper=\raggedright
+}
+
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+  {\large\textbf{VTU Big Data Analytics (BCS714D) --- Master Revision Cram Sheet (Page 1: Modules 1--3)}}\\[1pt]
+  {\scriptsize Prescribed Texts: TB1 (Seema Acharya, Ch.\ 1--6, 8--10) \& TB2 (Raj Kamal, Ch.\ 5.2--5.3, 9.1--9.4) \quad|\quad Print Double-Sided for Complete M1--M5 Reference}
+\end{center}
+\vspace{-4pt}
+\hrule
+\vspace{4pt}
+
+\begin{multicols}{3}
+\scriptsize
+
+\begin{crambox}{Module 1: Digital Data, Analytics \& NoSQL/Hadoop}
+\textbf{Data Classification (TB1 1.1):}
+\begin{itemize}
+  \item \textbf{Structured:} Fixed table/rows/cols (RDBMS, CSV), queried via SQL.
+  \item \textbf{Semi-Structured:} Self-describing tags/hierarchy (XML, JSON), irregular schema.
+  \item \textbf{Unstructured:} Free text/audio/video; mined via NLP, Text Mining, UIMA.
+\end{itemize}
+\textbf{3 C's (2.1):} Composition, Condition, Context.\\
+\textbf{4 V's (2.5):} Volume, Velocity, Variety, Veracity (+ Value, Variability).\\
+\textbf{Traditional BI vs.\ Big Data (2.9):} Predefined schema, central DW, batch historical $\leftrightarrow$ Dynamic/no schema, distributed HDFS, batch + real-time.\\
+\textbf{BDA Classification (3.5):}
+\begin{itemize}
+  \item \textit{1st School:} Basic $\rightarrow$ Operationalized $\rightarrow$ Advanced $\rightarrow$ Monetized.
+  \item \textit{2nd School:} Descriptive (what happened) $\rightarrow$ Diagnostic (why) $\rightarrow$ Predictive (what next) $\rightarrow$ Prescriptive (optimal action).
+\end{itemize}
+\textbf{4-Quadrant BDA Importance (3.8):} Reactive/Informative $\rightarrow$ Proactive/Predictive/Prescriptive.\\
+\textbf{CAP Theorem (3.12.7) \& BASE (3.13):} Distributed systems pick at most 2 of \textbf{C}onsistency, \textbf{A}vailability, \textbf{P}artition Tolerance. NoSQL favors AP + \textbf{BASE} (Basically Available, Soft state, Eventual consistency) over rigid ACID.\\
+\textbf{Hardware Architectures (3.12):} \textbf{SMP} (shared RAM/OS, tight bus) vs.\ \textbf{MPP} (dedicated CPU/RAM/OS per node, shared-nothing).\\
+\textbf{NoSQL 4 Families (4.1.3):} Key-Value (Redis, DynamoDB), Document (MongoDB), Column-Family (Cassandra, HBase), Graph (Neo4j). \textbf{NewSQL:} Distributed scale + ACID (Google Spanner, VoltDB).\\
+\textbf{Hadoop Ecosystem (4.2):} \textit{Ingest:} Sqoop, Flume. \textit{Store:} HDFS, HBase. \textit{Compute:} MapReduce, YARN, Spark. \textit{Analyze:} Hive, Pig. \textit{Coord:} ZooKeeper, Oozie, Ambari.
+\end{crambox}
+
+\columnbreak
+
+\begin{crambox}{Module 2: HDFS, YARN \& MapReduce (TB1 Ch.\ 5, 8)}
+\textbf{HDFS Master--Slave Daemons (5.10.1):}
+\begin{itemize}
+  \item \textbf{NameNode (NN):} Stores namespace, \texttt{fsimage} + \texttt{editlog} in RAM; single master (Hadoop 1.x SPOF).
+  \item \textbf{Secondary NN:} Periodically merges \texttt{fsimage}+\texttt{editlog}; NOT a hot failover!
+  \item \textbf{DataNodes (DN):} Store fixed \textbf{128\,MB} blocks, send block reports \& heartbeats.
+\end{itemize}
+\textbf{3-Replica Placement (5.10.4):} Replica~1 on local client node; Replica~2 on a different rack; Replica~3 on a different node inside that same remote rack.\\
+\textbf{Anatomy of File Read / Write (5.10.2--5.10.3):}
+\begin{itemize}
+  \item \textit{Read:} \texttt{DFSClient} queries NN for block locations $\rightarrow$ opens \texttt{FSDataInputStream} directly from nearest DN.
+  \item \textit{Write:} \texttt{DFSClient} contacts NN $\rightarrow$ \texttt{FSDataOutputStream} streams 64\,KB packets down 3-DN pipeline + reverse ACKs $\rightarrow$ \texttt{close()}.
+\end{itemize}
+\textbf{Essential HDFS Commands (always leave space before path!):}\\
+\texttt{hdfs dfs -mkdir /dir} \qquad \texttt{hdfs dfs -ls /}\\
+\texttt{hdfs dfs -put local.txt /hdfs/dir} \quad (\texttt{-get} downloads)\\
+\texttt{hdfs dfs -cat /hdfs/file} \qquad \texttt{hdfs dfs -rm -r /dir}\\
+\textbf{Hadoop 1.x vs.\ 2.x YARN (5.12):} 1.x JobTracker handles both resources \& job scheduling (4,000-node limit). 2.x splits duties into global \textbf{ResourceManager} (Scheduler + AppMgr), per-node \textbf{NodeManager}, per-app \textbf{ApplicationMaster}, and \textbf{Containers} (+ HDFS HA/Federation).\\
+\textbf{MapReduce Execution Pipeline (8.1--8.5):} Split $\rightarrow$ RecordReader $\rightarrow$ \textbf{Mapper} $\rightarrow$ \textbf{Combiner} (local mini-reduce; requires associative/commutative fn) $\rightarrow$ \textbf{Partitioner} (\texttt{hash(key)\%R}) $\rightarrow$ Shuffle/Sort $\rightarrow$ \textbf{Reducer} $\rightarrow$ HDFS.\\
+\textbf{Compression Codecs (8.8):} \texttt{BZip2} (splittable, slow), \texttt{LZO} (splittable if indexed), \texttt{Snappy} (fastest, non-splittable), \texttt{Gzip} (non-splittable).
+\end{crambox}
+
+\columnbreak
+
+\begin{crambox}{Module 3: MongoDB \& MQL (TB1 Ch.\ 6)}
+\textbf{RDBMS $\rightarrow$ MongoDB (6.3):} Table $\rightarrow$ \textbf{Collection}, Row $\rightarrow$ \textbf{Document (BSON)}, Column $\rightarrow$ \textbf{Field}, Primary Key $\rightarrow$ \texttt{\_id} (auto-indexed).\\
+\textbf{GridFS (6.2.4):} Splits binary files $>4$\,MB into \texttt{files} (metadata) + \texttt{chunks}.\\
+\textbf{12-Byte ObjectId (6.2.2):} \texttt{4B} Timestamp + \texttt{3B} Machine + \texttt{2B} PID + \texttt{3B} Counter. Custom sequence ID: atomic \texttt{findAndModify} on \texttt{usercounters}.\\
+\textbf{14 BSON Types (6.4):} String, Int, Double, Boolean, Array, Object, ObjectId, Date, Timestamp, Null, BinData, Code, RegExp, Min/MaxKey.\\
+\textbf{Core DB \& CRUD Syntax (check exact braces!):}\\
+\texttt{use myDB} (hidden in \texttt{show dbs} until 1st doc is inserted!)\\
+\texttt{db.createCollection("P")} \quad \texttt{db.P.drop()} \quad \texttt{db.dropDatabase()}\\
+\texttt{db.S.insert(\{\_id:1, Name:"A"\})} \quad \texttt{db.S.save(doc)} (upsert)\\
+\texttt{db.S.update(\{\_id:4\}, \{\$set:\{Loc:"NY"\}\}, \{upsert:true, multi:true\})}\\
+\texttt{db.S.find(\{Grade:\{\$ne:"VII"\}\}, \{Name:1, \_id:0\}).pretty()}\\
+\texttt{db.S.find(\{Hobbies:\{\$in:["Chess", "Skating"]\}\})}\\
+\texttt{db.S.find(\{\$or:[\{Grade:"VII"\}, \{Hobbies:"Ski"\}]\})}\\
+\texttt{db.S.find(\{StudName:/\textasciicircum B/\})} \quad \texttt{db.S.find(\{Loc:\{\$eq:null\}\})}\\
+\texttt{db.S.find().sort(\{Name:1\}).skip(2).limit(3)}\\
+\textbf{Arrays (6.5.8):} \texttt{\$push}, \texttt{\$addToSet} (unique), \texttt{\$pop:1/-1}, \texttt{\$pull}, \texttt{\$pullAll}, \texttt{\$size}, \texttt{\$slice}. Index delete: \texttt{\$unset} to \texttt{null} then \texttt{\$pull:null}.\\
+\textbf{Cursors \& Covered Index (6.5.12--6.5.13):} \texttt{c.hasNext()}/\texttt{forEach}; \texttt{db.books.ensureIndex(\{"Cat":1\})}. \textbf{Covered Index} (\texttt{indexOnly:true}) projects only indexed field + suppresses \texttt{\_id:0}.\\
+\textbf{Aggregate \& MapReduce (6.5.9--6.5.10):} \texttt{aggregate([\{\$match\}, \{\$group:\{\_id:"\$CustID", tot:\{\$sum:"\$Bal"\}\}\}])}; \texttt{mapReduce(map, reduce, \{out:"T", query:\{...\}\})}.\\
+\textbf{HA/Scale \& CLI:} Replication logs \texttt{oplog} Primary $\rightarrow$ Secondaries; Sharding splits 1\,TB across $4\times 256$\,GB shards.\\
+\texttt{mongoimport -{}-db test -{}-collection C -{}-type csv -{}-headerline -{}-file f.csv}\\
+\texttt{mongoexport -{}-db test -{}-collection C -{}-csv -{}-fieldFile flds.txt -{}-out o.txt}
+\end{crambox}
+
+\end{multicols}
+
+\newpage
+
+\begin{center}
+  {\large\textbf{VTU Big Data Analytics (BCS714D) --- Master Revision Cram Sheet (Page 2: Modules 4--5 \& Exam Traps)}}\\[1pt]
+  {\scriptsize Focus Strictly Within BCS714D Syllabus Scope (Hive, Pig, Spark 5.2--5.3, Text/Web/Link Analytics 9.1--9.4 ONLY)}
+\end{center}
+\vspace{-4pt}
+\hrule
+\vspace{4pt}
+
+\begin{multicols}{3}
+\scriptsize
+
+\begin{crambox}{Module 4: Apache Hive \& Apache Pig (TB1 Ch.\ 9--10)}
+\textbf{Hive Pillars (9.1--9.2):} Facebook OLAP DW on \textbf{HDFS + MapReduce + RDBMS Metastore} (NOT OLTP, NOT row-level updates). \textbf{3 Tasks:} Summarization, Querying, Analysis.\\
+\textbf{4 Data Units (9.1.4):} Database $\rightarrow$ Table $\rightarrow$ Partition (subdirs, low-cardinality cols) $\rightarrow$ Bucket (hashed files, high-cardinality cols).\\
+\textbf{3 Metastores (9.2):} \textbf{Embedded} (Derby, 1 process), \textbf{Local} (Hive JVM + external MySQL), \textbf{Remote} (isolated Metastore Server JVM + firewalled MySQL).\\
+\textbf{Hive Types \& Formats (9.3--9.4, 9.6):} Primitive (\texttt{TINYINT..BIGINT}, \texttt{STRING/VARCHAR/CHAR}, \texttt{BOOLEAN/BINARY}); Collection (\texttt{STRUCT/MAP/ARRAY}). Formats: \textbf{TextFile} (\texttt{\textasciicircum A=001, \textasciicircum B=002, \textasciicircum C=003}), \textbf{SequenceFile}, \textbf{RCFile} (Horizontal Row Groups + Vertical Columns).\\
+\textbf{Essential HQL (9.5, 9.8):}\\
+\texttt{CREATE EXTERNAL TABLE T(...) ROW FORMAT DELIMITED FIELDS TERMINATED BY '\textbackslash t' LOCATION '/dir';} (Drop preserves HDFS files!)\\
+\texttt{LOAD DATA LOCAL INPATH 'f' OVERWRITE INTO TABLE T;} (No \texttt{LOCAL} moves HDFS file)\\
+\texttt{SET hive.exec.dynamic.partition.mode=nonstrict;}\\
+\texttt{SET hive.enforce.bucketing=true;}\\
+\texttt{CREATE VIEW V AS SELECT ...;} \quad \texttt{SELECT word, COUNT(1) FROM (SELECT explode(split(line,' ')) AS word FROM docs) w GROUP BY word;}\\
+\texttt{ADD JAR u.jar; CREATE TEMPORARY FUNCTION fn AS 'pkg.Cls';} (Java \texttt{extends UDF})\\
+\textbf{Apache Pig (10.1--10.15):} Yahoo! procedural data-flow (\textbf{Pig Latin} + \textbf{Grunt} + Execution Engine). \textbf{4 Philosophies:} Eat Anything, Live Anywhere, Domestic Animals (UDFs), Fly (fast ETL).\\
+\textbf{Pig Types (10.7, 10.13):} Scalar: \texttt{int, long, float, double, chararray, bytearray, datetime, boolean}. Complex: \texttt{Tuple ()}, \texttt{Bag \{\}}, \texttt{Map [k\#v]}. Positional: \texttt{\$0, \$1}.\\
+\textbf{Case Rule:} Keywords case-insensitive; Relations \& UDFs case-sensitive!\\
+\textbf{Modes \& Grunt HDFS:} \texttt{pig -x local f.pig} vs.\ \texttt{pig f.pig} (default MR). Grunt: \texttt{fs -mkdir/-ls/-copyFromLocal/-cat/-rm}.\\
+\textbf{Operators:} \texttt{LOAD ... USING PigStorage(',') AS (...); FILTER BY; FOREACH ... GENERATE; GROUP BY; DISTINCT; ORDER BY; JOIN A BY k, B BY k; UNION; SPLIT; SAMPLE; AVG/MAX/COUNT}; \texttt{EvalFunc.exec(Tuple)}.
+\end{crambox}
+
+\columnbreak
+
+\begin{crambox}{Module 5: Spark, Text \& Web/Link Analytics (TB2)}
+\textbf{Apache Spark (5.2):} Up to $100\times$ faster in-memory engine via fault-tolerant \textbf{RDDs} \& lazy DAGs. \textbf{5-Layer Stack:} (5) Applications, (4) Support Stack (\textbf{Spark SQL, Streaming/DStreams, SparkR, MLlib, GraphX, Arrow}), (3) \textbf{Spark Core}, (2) Store (HDFS/HBase/Cassandra/Ceph/S3), (1) YARN/Mesos/Standalone.\\
+\textbf{Spark SQL \& Python (5.3):} \textbf{DataFrames} (\texttt{SchemaRDD}), \textbf{Catalyst} optimizer, \textbf{Tungsten} engine, \textbf{Parquet} columnar store. Python UDF Tiers: row \texttt{@udf} $\rightarrow$ \texttt{@pandas\_udf} VUDF (\texttt{pandas.Series} via \textbf{Apache Arrow}) $\rightarrow$ GVUDF (\texttt{groupby().apply()}).\\
+\textbf{Text Mining (9.2.1):} 5 Phases: Text Pre-processing (cleanup/tokenize/POS/WSD/parse) $\rightarrow$ Feature Gen (BoW/Stem/Stop-words/VSM) $\rightarrow$ Selection (PCA/LDA/N-grams) $\rightarrow$ Mining (NB/SVM/Cluster) $\rightarrow$ Analyze. \textbf{TF-IDF:} $(n_{t,d}/|d|)\log_{10}(N/df_t)$.\\
+\textbf{Naive Bayes vs.\ SVM (9.2.2--9.2.3):} Multinomial NB computes MAP log sum: $\arg\max_c [\log P(c) + \sum \log P(t_i|c)]$. SVM finds max-margin hyperplane ($2/\|\mathbf{w}\|$) via \textbf{Support Vectors} + kernel $K(\mathbf{x}_i,\mathbf{x}_j)$.\\
+\textbf{Web Mining (9.3):} \textbf{Content} ($CF_t$ vs.\ $DF_t$, Porter stemming), \textbf{Structure} (intra/inter-doc hyperlinks, graph), \textbf{Usage} (Pre-process $\rightarrow$ Pattern Discovery [Stats/Assoc/EM Cluster/Classif/Markov] $\rightarrow$ Pattern Analysis [SQL/OLAP/Vis]).\\
+\textbf{PageRank (TB2 Eqs.\ 9.25--9.26, margin 0.001):}
+\[R(v) = nc\left\{(1-\alpha)\sum_{u\in PA(v)} \frac{R(u)}{ch(u)} + \alpha E(v)\right\}, \quad nc = \frac{1}{\sum R_{\text{raw}}(v)}\]
+$E(v)$ prevents \textbf{dead-end} sinks. Bow-Tie graph: IN $\rightarrow$ SCC $\rightarrow$ OUT (+ Tendrils). \textbf{Closeness:} $C_c(v) = 1/\sum \text{gdist}(v,u)$. \textbf{Topic-Sensitive:} $N_t\times 1$ bias $\alpha_t$. \textbf{Link Spam:} $w_s/l_s/a_{ls}$ caught via power-law deviation.\\
+\textbf{HITS (9.4.5):} Root $R$ (top 200) $\rightarrow$ Base $S$ (+50 reverse links), 4--8 local links:\\
+$\text{auth}(v) = nc_1\sum_{u\rightarrow v}\text{hub}(u), \quad \text{hub}(v) = nc_2\sum_{v\rightarrow u}\text{auth}(u)$.\\
+\textbf{6 Limitations (9.4.7):} Metatag bias, commercial search bias, authority-as-hub distortion, topic drift, affiliate rings, node-addition instability.
+\end{crambox}
+
+\columnbreak
+
+\begin{warnbox}{High-Yield Exam Traps \& Quick Comparisons}
+\textbf{1.\ Common Syntax \& Concept Traps to Avoid:}
+\begin{itemize}
+  \item \textbf{HDFS Paths:} Always put a space after \texttt{-ls}, \texttt{-mkdir}, \texttt{-put}, \texttt{-get}, \texttt{-rm}.
+  \item \textbf{MongoDB Shell:} Write \texttt{ensureIndex(...)} (no space!), \texttt{db.coll.find()}, and pass \texttt{\_id:0} in the \textit{2nd} projection object.
+  \item \textbf{Hive vs.\ Pig Types:} Hive uses \texttt{STRING, STRUCT, MAP, ARRAY}; Pig uses \texttt{chararray, bytearray, Tuple, Bag, Map}.
+  \item \textbf{Hive Load:} \texttt{LOAD DATA LOCAL} \textit{copies} from Linux; omitting \texttt{LOCAL} \textit{moves} from HDFS!
+  \item \textbf{Dynamic Partitions:} Always set \texttt{hive.exec.dynamic.partition.mode=nonstrict}.
+  \item \textbf{TB2 PageRank:} Quote \textbf{Raj Kamal Eq.\ 9.26} with $nc$, $(1-\alpha)$, $\alpha E(v)$, $ch(u)$, convergence margin $0.001$.
+  \item \textbf{M5 Exclusion:} Strictly omit TB2 Sec.\ 9.5 (Social Network Graph Analysis / SimRank / Ego-net).
+\end{itemize}
+\vspace{3pt}
+\textbf{2.\ Pig vs.\ Hive Rapid Matrix (TB1 10.22):}
+\begin{center}
+\begin{tabular}{@{}p{2.0cm}p{2.7cm}p{2.7cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Apache Pig} & \textbf{Apache Hive} \\
+\midrule
+Origin & Yahoo! & Facebook \\
+Language & Procedural Pig Latin & Declarative HiveQL \\
+Target Users & Programmers / ETL & Analysts / BI Reporting \\
+Schema & Optional / per-script & Metastore catalog \\
+Shell & \texttt{grunt} & \texttt{hive} CLI \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{3pt}
+\textbf{3.\ Verified Numerical Anchor Values:}
+\begin{itemize}
+  \item \textbf{TF--IDF (TB2 Ex.\ 9.1):} $16/1000 \times \log_{10}(10^7/10^3) = 0.016 \times 4 = \mathbf{0.064}$.
+  \item \textbf{4-Node PageRank ($\alpha=0.15$):} $C = \mathbf{0.3938} > A = \mathbf{0.3728} > B = \mathbf{0.1959} > D = \mathbf{0.0375}$ (converges at iter 13, $\Delta = 0.0007$).
+  \item \textbf{Customers Agg (TB1 6.5.9):} Filter \texttt{AccType:"S"} $\rightarrow$ \texttt{C123: 500+900 = 1400}, \texttt{C111: 1200} $\rightarrow$ \texttt{\{\$gt: 1200\}} keeps \texttt{C123}.
+\end{itemize}
+\end{warnbox}
+
+\end{multicols}
+\end{document}

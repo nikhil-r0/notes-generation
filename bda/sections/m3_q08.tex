@@ -1,0 +1,71 @@
+\subsection{Q08. MongoDB Replication (Replica Sets) \& Horizontal Sharding \hfill \pyq{10M | BCS714D Jun/Jul-26 Q5b (10M); BIS701 Dec-25 Q5a (10M)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Mirrored Backup Desks for Reliability vs.\ Partitioned Regional Warehouses for Scale}
+High-traffic Big Data databases must solve two separate architectural problems: \textbf{surviving hardware crashes without downtime} and \textbf{fitting terabytes beyond a single disk}. \textbf{Replication} keeps live mirror-copy desks of the exact same ledger: client writes go to one \textbf{Primary} clerk who logs every change in an \textbf{oplog}, and \textbf{Secondary} clerks continuously copy that log for automatic failover. \textbf{Sharding} splits one massive 1\,TB warehouse across four smaller 256\,GB servers so every server handles a fraction of the storage and query traffic.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definitions (TB1 Sec.\ 6.2.5--6.2.6)}
+\begin{enumerate}
+  \item \textbf{Replication (High Availability \& Fault Tolerance, Sec.\ 6.2.5):} Maintains multiple identical copies of a dataset across a \textbf{Replica Set} comprising one \textbf{Primary} node and two or more \textbf{Secondary} nodes. Every write hits the Primary, which records changes asynchronously into its capped \textbf{oplog} (operations log); Secondaries replay the oplog to stay synchronized.
+  \item \textbf{Sharding (Horizontal Scaling, Sec.\ 6.2.6):} Partitions a large collection horizontally across multiple independent database instances (\textbf{shards}) managed together as one logical database. Each shard runs its own backing Replica Set in production.
+\end{enumerate}
+
+\subsubsection*{2. Architecture Diagrams: Replica Set \& Sharded Cluster}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{m3_fig6_3_replication.png}
+  \caption{MongoDB Replica Set workflow: client writes route to Primary and synchronize asynchronously to Secondary nodes (TB1 Fig.\ 6.3).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{m3_fig6_4_sharding.png}
+  \caption{Horizontal partitioning of a 1\,TB logical database (\texttt{Collection 1}) across four 256\,GB MongoDB shards (TB1 Fig.\ 6.4).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: Oplog Failover vs.\ Shard Distribution (TB1 Sec.\ 6.2.5--6.2.6)}
+\begin{enumerate}
+  \item \textbf{Replication Lifecycle \& Automatic Failover (Sec.\ 6.2.5):} Clients issue insert/update/delete requests strictly to the Primary. After persisting the change, the Primary appends an idempotent operation entry to \texttt{local.oplog.rs}. Secondaries continuously tail the Primary's oplog over the network. By default, client reads target the Primary for strong consistency, though configurable \textbf{read preferences} allow read-heavy analytics to offload onto Secondaries. When heartbeats detect a crashed Primary, surviving Replica Set members run a majority election and automatically promote an up-to-date Secondary to Primary.
+  \item \textbf{Two Prime Advantages of Sharding (Sec.\ 6.2.6):}
+  \begin{itemize}
+    \item \textit{Reduced Storage per Node:} Distributing a 1\,TB collection over four shards shrinks per-shard storage to 256\,GB (TB1 Fig.\ 6.4); adding additional shards reduces per-node footprint proportionally.
+    \item \textit{Reduced Operation Load per Node:} Query routers (\texttt{mongos}) consult shard key metadata (stored in config servers) to dispatch reads and writes strictly to the owning shard instead of saturating one centralized master.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Operational Trace: Replica Set Failover \& Sharded Cluster Routing}
+\begin{lstlisting}
+// A. Initializing a 3-Node Replica Set & Inspecting Status in Mongo Shell
+rs.initiate({
+  _id: "rs0",
+  members: [
+    { _id: 0, host: "mongo-node1:27017" },  // Elected Primary (handles Writes)
+    { _id: 1, host: "mongo-node2:27017" },  // Secondary (tails oplog)
+    { _id: 2, host: "mongo-node3:27017" }   // Secondary (failover candidate)
+  ]
+});
+rs.status();  // Displays PRIMARY / SECONDARY state and optime sync timestamps
+
+// B. Enabling Horizontal Sharding on a 1 TB Collection by CustID Shard Key
+sh.enableSharding("BankDB");
+sh.shardCollection("BankDB.Customers", { "CustID": "hashed" });
+// Writes for CustID:"C123" hash directly to Shard 2 (256 GB), bypassing Shards 1, 3, and 4
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Replication vs.\ Sharding \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{5.4cm}p{5.4cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Replication (Replica Set)} & \textbf{Sharding (Horizontal Scaling)} \\
+\midrule
+Primary Objective & High availability, redundancy \& failover & Horizontal storage \& throughput scale-out \\
+Data Distribution & Every node holds a \textbf{full duplicate copy} & Each shard stores a \textbf{disjoint slice} (e.g., 256\,GB) \\
+Key Internal Unit & Primary, Secondaries \& \texttt{oplog} & Shards, Shard Key, Config Servers \& \texttt{mongos} \\
+Client Read/Write Flow & Writes to Primary; optional read preference & Operations routed selectively by shard key \\
+Production Synergy & Required for HA inside each shard & Uses Replica Sets per shard for resilient clusters \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For \texttt{Jun/Jul-26 Q5b (10M)} and \texttt{BIS701 Q5a}, draw both \textbf{Fig.\ 6.3} (Primary + oplog + 3 Secondaries) and \textbf{Fig.\ 6.4} (1\,TB $\rightarrow$ $4 \times 256$\,GB), explain automatic Primary election alongside the two sharding advantages (reduced storage + reduced operation load), and finish with the Replication vs.\ Sharding table.

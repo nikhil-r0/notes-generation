@@ -1,0 +1,450 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.60in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{algocol}{RGB}{15,105,70}
+\definecolor{memcol}{RGB}{170,90,0}
+\definecolor{fbg}{RGB}{244,248,255}
+\definecolor{abg}{RGB}{244,252,247}
+\definecolor{mbg}{RGB}{255,250,238}
+
+\newtcolorbox{fboxcard}[1]{
+  colback=fbg, colframe=accent!75!black, colbacktitle=blue!7, coltitle=accent!90!black,
+  fonttitle=\bfseries\small, title={#1}, left=6pt, right=6pt, top=4pt, bottom=4pt, boxrule=0.7pt,
+  before skip=5pt, after skip=5pt
+}
+\newtcolorbox{minialgo}[1]{
+  colback=abg, colframe=algocol!80!black, colbacktitle=green!8, coltitle=algocol!95!black,
+  fonttitle=\bfseries\small, title={#1}, left=6pt, right=6pt, top=4pt, bottom=4pt, boxrule=0.7pt,
+  before skip=5pt, after skip=5pt
+}
+\newcommand{\remember}[1]{\textcolor{memcol}{\textbf{Remember:}} \textit{#1}}
+\newcommand{\terms}[1]{\textbf{Terms:} #1}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Formulas \& Mini-Algorithms Guide}\\
+\large Module-Wise Indexed Reference with Labeled Terms \& Memory Hooks}
+\author{Modules 1--5 Complete Revision Sheet \quad|\quad S.\ Sridhar \& M.\ Vijayalakshmi (OUP)\\
+\small Blue Cards = Core Formulas \& Labeled Terms \quad|\quad Green Cards = Compact 3--5 Step Mini-Algorithms}
+\date{\vspace{-0.4cm}\small Python-Verified Equations \quad|\quad Designed for Rapid Recall \& Exam Writing}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.2cm}
+\hrule
+\newpage
+
+%======================================================================
+\section{Module 1: Introduction, Big Data, Preprocessing \& Statistics}
+%======================================================================
+
+\subsection{Foundations, Big Data \& Analytics Mnemonics}
+\begin{fboxcard}{M1.1 Mitchell's Definition, Knowledge Pyramid, 6 Vs \& 4 Analytics}
+\begin{itemize}
+  \item \textbf{Tom Mitchell $(T, P, E)$:} A program learns from Experience $\mathbf{E}$ w.r.t.\ Task $\mathbf{T}$ and Performance measure $\mathbf{P}$, if performance on $T$ (measured by $P$) improves with $E$.
+  \item \textbf{Knowledge Pyramid (DIKIW):} Raw \textbf{Data} $\to$ structured \textbf{Information} $\to$ rule \textbf{Knowledge} $\to$ applied \textbf{Intelligence} $\to$ human ethical \textbf{Wisdom}.
+  \item \textbf{Big Data 6 Vs:} \textbf{V}olume (size), \textbf{V}elocity (speed), \textbf{V}ariety (formats), \textbf{V}eracity (trust), \textbf{V}alidity (accuracy), \textbf{V}alue (business insight).
+  \item \textbf{4 Analytics Ladder:} \textit{Descriptive} (What happened?) $\to$ \textit{Diagnostic} (Why?) $\to$ \textit{Predictive} (What next?) $\to$ \textit{Prescriptive} (What action to take?).
+\end{itemize}
+\remember{CRISP-DM goes clockwise: Business $\to$ Data $\to$ Preprocess $\to$ Model $\to$ Evaluate $\to$ Deploy.}
+\end{fboxcard}
+
+\subsection{Normalization \& Scaling Formulas}
+\begin{fboxcard}{M1.2 Min-Max Scaling \& Z-Score Standardization}
+\[
+  \textbf{Min-Max:} \quad V' = \frac{V - \min_A}{\max_A - \min_A}\,(\text{new\_max} - \text{new\_min}) + \text{new\_min},
+  \qquad\qquad
+  \textbf{Z-Score:} \quad V' = \frac{V - \mu}{\sigma}.
+\]
+\terms{$V=$ original value;\; $\min_A, \max_A=$ column min/max;\; $[\text{new\_min}, \text{new\_max}]=$ target interval (usually $[0,1]$);\; $\mu=$ mean;\; $\sigma=$ standard deviation.}\\[2pt]
+\remember{Min-Max squashes everything proportionally into a fixed box $[0,1]$; Z-Score counts ``how many standard deviations away from average'' ($|Z|>3 \implies$ outlier).}
+\end{fboxcard}
+
+\subsection{Central Tendency, Dispersion, Outliers, Skewness \& Kurtosis}
+\begin{fboxcard}{M1.3 Spread, IQR Outlier Fences, MAD \& Coefficient of Variation}
+\[
+  \sigma = \sqrt{\frac{1}{N}\sum_{i=1}^N (x_i-\mu)^2}, \quad
+  s = \sqrt{\frac{1}{N-1}\sum_{i=1}^N (x_i-\bar{x})^2}, \quad
+  \text{MAD} = \frac{1}{N}\sum_{i=1}^N |x_i-\mu|, \quad
+  \text{CV} = \frac{\sigma}{\mu}\times 100\%.
+\]
+\[
+  \textbf{5-Point Summary:}\; \langle \min,\ Q_1,\ \text{Med},\ Q_3,\ \max \rangle, \qquad
+  \text{IQR} = Q_3 - Q_1, \qquad
+  \text{Fences} = [Q_1 - 1.5\,\text{IQR},\; Q_3 + 1.5\,\text{IQR}].
+\]
+\terms{$\sigma=$ population SD ($N$);\; $s=$ sample SD ($N-1$);\; $Q_1, Q_3=$ medians of lower/upper halves ($25\%$ and $75\%$ marks);\; $\text{MAD}=$ Mean Absolute Deviation;\; $\text{CV}=$ unit-free spread comparison.}\\[2pt]
+\remember{SIQR $= \frac{1}{2}\text{IQR}$; any value outside $[Q_1 - 1.5\,\text{IQR},\ Q_3 + 1.5\,\text{IQR}]$ is flagged as an outlier on a Box Plot.}
+\end{fboxcard}
+
+\begin{fboxcard}{M1.4 Skewness (Asymmetry) \& Kurtosis (Peakedness)}
+\begin{gather*}
+  \textbf{Pearson Skewness:} \quad S_k = \frac{3(\mu - \text{Med})}{\sigma}, \qquad
+  \textbf{Moment Skew:} \quad \gamma_1 = \frac{1}{N}\sum\left(\frac{x_i-\mu}{\sigma}\right)^3, \\
+  \textbf{Kurtosis:} \quad \gamma_2 = \frac{\frac{1}{N}\sum(x_i-\bar{x})^4}{\sigma^4}.
+\end{gather*}
+\terms{$\mu=$ mean;\; $\text{Med}=$ median;\; $\gamma_1 > 0$ means right-skewed tail ($\text{Mean} > \text{Med} > \text{Mode}$);\; $\gamma_1 < 0$ means left-skewed tail.}\\[2pt]
+\remember{Power $3$ keeps signs (left vs.\ right tail); Power $4$ makes everything positive to measure tail heaviness / sharp peak ($\gamma_2=3$ for Normal).}
+\end{fboxcard}
+
+\subsection{Mini-Algorithms: Binning \& CRISP-DM}
+\begin{minialgo}{Mini-Algo M1.1: Equal-Frequency Data Binning \& Noise Smoothing}
+\begin{enumerate}
+  \item \textbf{Sort:} Arrange all $N$ values in ascending order.
+  \item \textbf{Partition:} Divide into $k$ equal-frequency (equal-depth) buckets of roughly $N/k$ items each.
+  \item \textbf{Smooth (Pick One):} (a) \textit{Bin Mean:} replace all items in bin with bin average; (b) \textit{Bin Median:} replace with middle value; (c) \textit{Bin Boundaries:} snap each interior item to closer min/max bin edge.
+\end{enumerate}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M1.2: 6-Phase CRISP-DM Machine Learning Pipeline}
+\begin{enumerate}
+  \item \textbf{Understand Business} (define goal) $\to$ \textbf{2.\ Understand Data} (explore/plot stats) $\to$ \textbf{3.\ Preprocess Data} (clean missing, noise, normalize).
+  \item \textbf{4.\ Build Model} (train candidate ML algorithms) $\to$ \textbf{5.\ Evaluate} (accuracy/MSE/CV) $\to$ \textbf{6.\ Deploy} (serve live \& monitor drift).
+\end{enumerate}
+\end{minialgo}
+
+\newpage
+%======================================================================
+\section{Module 2: Multivariate Data, Linear Algebra, Concept Learning \& Metrics}
+%======================================================================
+
+\subsection{Bivariate \& Multivariate Statistics}
+\begin{fboxcard}{M2.1 Covariance, Pearson Correlation \& Vector Norm}
+\[
+  \text{Cov}(X,Y) = \frac{1}{N}\sum_{i=1}^N (x_i - \bar{x})(y_i - \bar{y}), \qquad
+  r = \frac{\text{Cov}(X,Y)}{\sigma_X\,\sigma_Y} \in [-1, +1].
+\]
+\terms{$\bar{x}, \bar{y}=$ means of $X, Y$;\; $\sigma_X, \sigma_Y=$ population SDs;\; $r = +1$ (perfect positive slope), $r = -1$ (perfect negative), $r = 0$ (no linear trend).}\\[2pt]
+\remember{Covariance depends on measurement units (dollars vs.\ cents); dividing by $\sigma_X\sigma_Y$ strips units to trap Correlation cleanly inside $[-1, 1]$.}
+\end{fboxcard}
+
+\subsection{Probability Distributions \& Density Estimation}
+\begin{fboxcard}{M2.2 Discrete \& Continuous Probability Distributions}
+\begin{gather*}
+  \textbf{Bernoulli:} \; p^x(1-p)^{1-x}, \qquad
+  \textbf{Binomial:} \; \binom{n}{k}p^k(1-p)^{n-k}, \\
+  \textbf{Poisson:} \; \frac{\lambda^k e^{-\lambda}}{k!}, \qquad
+  \textbf{Normal:} \; \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).
+\end{gather*}
+\terms{$p=$ single-trial success prob.;\; $n=$ total independent trials;\; $k=$ success/event count;\; $\lambda=$ average arrival rate;\; $\mu, \sigma=$ mean \& SD.}\\[2pt]
+\remember{Bernoulli = 1 coin flip; Binomial = $n$ coin flips; Poisson = rare counts per hour; Parzen Window non-parametric density $p(\mathbf{x}) = \frac{k/n}{V}$.}
+\end{fboxcard}
+
+\subsection{Matrix Decompositions, PCA \& LDA}
+\begin{fboxcard}{M2.3 LU Decomposition, SVD \& Fisher LDA Objective}
+\[
+  \textbf{LU:} \; A = L U, \qquad
+  \textbf{SVD:} \; A = U S V^T, \qquad
+  \textbf{LDA:} \; J(\mathbf{v}) = \frac{\mathbf{v}^T S_B \mathbf{v}}{\mathbf{v}^T S_W \mathbf{v}} \implies \mathbf{v} = S_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2).
+\]
+\terms{$L=$ lower triangular ($1$s on diag, row multipliers $\ell_{ij}$);\; $U=$ upper triangular;\; $U, V=$ orthonormal eigvecs of $AA^T, A^T A$;\; $S=\text{diag}(\sqrt{\lambda_i})$;\; $S_B=$ between-class scatter;\; $S_W=$ within-class scatter.}\\[2pt]
+\remember{PCA ignores class labels and maximizes variance ($C\mathbf{v}=\lambda\mathbf{v}$); LDA uses class labels to push class means far apart ($S_B$) while squeezing each class tight ($S_W$).}
+\end{fboxcard}
+
+\subsection{Model Evaluation Metrics \& Minimum Description Length (MDL)}
+\begin{fboxcard}{M2.4 Confusion Matrix Metrics \& MDL Principle}
+\[
+  \text{Sens/Recall} = \frac{TP}{TP+FN}, \quad
+  \text{Spec} = \frac{TN}{TN+FP}, \quad
+  \text{Prec} = \frac{TP}{TP+FP}, \quad
+  \text{Acc} = \frac{TP+TN}{N}, \quad
+  F_1 = \frac{2PR}{P+R}.
+\]
+\[
+  h_{\text{MDL}} = \arg\min_{h \in H} \bigl[ L_{C_1}(h) + L_{C_2}(D \mid h) \bigr]
+  = \arg\min_h \bigl[ -\log_2 P(h) - \log_2 P(D \mid h) \bigr].
+\]
+\terms{$TP/TN=$ true positives/negatives;\; $FP/FN=$ false alarms/misses;\; $L(h)=$ bits to describe model;\; $L(D\mid h)=$ bits to encode data errors.}\\[2pt]
+\remember{Sensitivity catches positives (recall actual sick); Specificity catches negatives (clear healthy). MDL = Occam's Razor in bits (shortest total code wins).}
+\end{fboxcard}
+
+\subsection{Mini-Algorithms: PCA, Candidate Elimination \& EM}
+\begin{minialgo}{Mini-Algo M2.1: Principal Component Analysis (PCA)}
+\begin{enumerate}
+  \item \textbf{Mean-Center:} Compute mean $\mathbf{m}$ and shift every point $\mathbf{x}_i' = \mathbf{x}_i - \mathbf{m}$.
+  \item \textbf{Covariance Matrix:} Compute $C = \frac{1}{M}\sum \mathbf{x}_i' \mathbf{x}_i'^T$ (or divide by $M-1$ for sample cov).
+  \item \textbf{Eigen-Solve:} Find eigenvalues $\lambda_i$ from $\det(C - \lambda I) = 0$ and unit eigenvectors $\mathbf{v}_i$ from $(C - \lambda_i I)\mathbf{v}_i = 0$.
+  \item \textbf{Project:} Stack top $k$ eigenvectors (largest $\lambda$) into rows of $A$; project $\mathbf{y}_i = A\,\mathbf{x}_i'$.
+\end{enumerate}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M2.2: Find-S vs.\ Candidate Elimination (Version Space)}
+\begin{enumerate}
+  \item \textbf{Init:} $S_0 = \langle \emptyset, \dots, \emptyset \rangle$ (most specific), $G_0 = \{\langle ?, \dots, ? \rangle\}$ (most general). \textit{(Find-S uses $S$ only and skips step 3!)}
+  \item \textbf{On Positive $(+)$:} Prune any $g \in G$ that fails to match $x$; generalize each $s \in S$ replacing mismatched attributes with `?`.
+  \item \textbf{On Negative $(-)$:} Prune any $s \in S$ that matches $x$; specialize each $g \in G$ matching $x$ by filling `?` along attributes where $S$ disagrees with $x$; remove non-maximal members of $G$.
+\end{enumerate}
+\remember{7 binary + 1 three-value attributes $\implies$ Syntactic space $= 4^7 \times 5 = 81,920$; Semantic space $= 3^7 \times 4 + 1 = 8,749$.}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M2.3: Gaussian Elimination, LU \& Expectation-Maximization (EM)}
+\begin{itemize}
+  \item \textbf{Gaussian Elimination / LU:} Write $[A \mid \mathbf{b}]$ $\to$ eliminate below pivots via $R_i \leftarrow R_i - \ell_{ij} R_j$ (save multipliers $\ell_{ij}$ in $L$, row-echelon result is $U$) $\to$ back-substitute from bottom row up.
+  \item \textbf{EM Algorithm:} (1) Initialize parameters $\theta$; (2) \textbf{E-step:} compute expected latent weights $P(Z \mid X, \theta)$; (3) \textbf{M-step:} maximize expected log-likelihood to update $\theta$; repeat until convergence.
+\end{itemize}
+\end{minialgo}
+
+\newpage
+%======================================================================
+\section{Module 3: Similarity-Based Learning, Regression \& Decision Trees}
+%======================================================================
+
+\subsection{Distance, Weighted k-NN, Nearest Centroid \& LWR Formulas}
+\begin{fboxcard}{M3.1 Weighted $k$-NN, Nearest Centroid \& Locally Weighted Regression (LWR)}
+\[
+  \textbf{Weighted } k\textbf{-NN:} \; w_i = \frac{1}{d(\mathbf{q}, \mathbf{x}_i)}, \qquad
+  \textbf{Nearest Centroid:} \; \hat{y} = \arg\min_{c} \|\mathbf{q} - \boldsymbol{\mu}_c\|_2.
+\]
+\[
+  \textbf{LWR:} \; w_i = \exp\!\left(-\frac{(x_i - x_q)^2}{2\tau^2}\right), \qquad
+  J(\boldsymbol{\beta}) = \frac{1}{2}\sum_{i=1}^n w_i\bigl(h_{\boldsymbol{\beta}}(x_i) - y_i\bigr)^2 \implies \hat{\boldsymbol{\beta}} = (X^T W X)^{-1} X^T W Y.
+\]
+\terms{$\mathbf{q}/x_q=$ test query;\; $d=$ Euclidean distance;\; $\boldsymbol{\mu}_c=$ mean vector of class $c$;\; $\tau=$ LWR bandwidth radius controlling locality.}\\[2pt]
+\remember{Standard $k$-NN gives 1 vote per neighbor; Weighted $k$-NN lets closer neighbors shout louder ($1/d_i$). Smaller $\tau$ makes LWR curve tighter around query $x_q$.}
+\end{fboxcard}
+
+\subsection{Linear, Multiple, Polynomial \& Logistic Regression Formulas}
+\begin{fboxcard}{M3.2 Simple OLS, Matrix MLR, Polynomial (Deg 2) \& Logistic Regression}
+\[
+  \textbf{Simple OLS:} \quad a_1 = \frac{\overline{xy} - \bar{x}\bar{y}}{\overline{x^2} - (\bar{x})^2} = \frac{\sum(x_i-\bar{x})(y_i-\bar{y})}{\sum(x_i-\bar{x})^2}, \qquad a_0 = \bar{y} - a_1\bar{x}.
+\]
+\[
+  \textbf{Matrix OLS (SLR / MLR):} \quad \hat{\mathbf{a}} = (X^T X)^{-1} X^T Y
+\]
+\[
+  \textbf{Poly (Deg 2):} \quad
+  \begin{bmatrix}n&\sum x&\sum x^2\\\sum x&\sum x^2&\sum x^3\\\sum x^2&\sum x^3&\sum x^4\end{bmatrix}\!
+  \begin{bmatrix}a_0\\a_1\\a_2\end{bmatrix} = \begin{bmatrix}\sum y\\\sum xy\\\sum x^2 y\end{bmatrix}.
+\]
+\[
+  \textbf{Logistic:} \quad \ln\left(\frac{p}{1-p}\right) = a_0 + a_1 x \quad\implies\quad p(x) = \frac{1}{1 + e^{-(a_0 + a_1 x)}} \quad (\ge 0.5 \implies \text{Class } 1).
+\]
+\terms{$a_0=$ intercept;\; $a_1, a_2=$ slopes/weights;\; $X=$ design matrix with leading column of $1$s;\; $p/(1-p)=$ odds ratio.}\\[2pt]
+\remember{OLS minimizes vertical squared residuals $\sum(y_i - \hat{y}_i)^2$. Logistic maps unbounded regression score $z$ through an S-curve into probability $(0, 1)$.}
+\end{fboxcard}
+
+\subsection{Decision Tree \& Regression Tree Impurity Formulas}
+\begin{fboxcard}{M3.3 ID3 (Entropy/Gain), C4.5 (Gain Ratio), CART (Gini) \& Regression Tree (SDR)}
+\[
+  \textbf{ID3:} \; E(T) = -\sum_{i=1}^c p_i \log_2 p_i, \qquad \text{Gain}(T, A) = E(T) - \sum_{v} \frac{|T_v|}{|T|} E(T_v).
+\]
+\[
+  \textbf{C4.5:} \; \text{Split\_Info}(T, A) = -\sum_{v} \frac{|T_v|}{|T|}\log_2\frac{|T_v|}{|T|}, \qquad \text{Gain\_Ratio}(A) = \frac{\text{Gain}(T, A)}{\text{Split\_Info}(T, A)}.
+\]
+\[
+  \textbf{CART:} \; \text{Gini}(T) = 1 - \sum_{i=1}^c p_i^2, \qquad \Delta\text{Gini}(A) = \text{Gini}(T) - \sum_{v \in \{L, R\}} \frac{|T_v|}{|T|}\text{Gini}(T_v).
+\]
+\[
+  \textbf{Regression Tree:} \; \text{SDR}(A) = \sigma(T) - \sum_{v} \frac{|T_v|}{|T|}\sigma(T_v) \qquad (\sigma = \text{sample SD with } N-1).
+\]
+\terms{$p_i=$ fraction of class $i$;\; $|T_v|/|T|=$ branch weight fraction;\; $\text{Split\_Info}=$ penalty against attributes with many tiny values (e.g.\ Student ID).}\\[2pt]
+\remember{ID3 picks max Gain (multi-way); C4.5 picks max Gain Ratio (handles continuous thresholds via midpoints); CART uses strictly binary splits maximizing $\Delta\text{Gini}$; Regression Trees maximize SD Reduction!}
+\end{fboxcard}
+
+\subsection{Mini-Algorithms: k-NN \& Decision Tree Induction}
+\begin{minialgo}{Mini-Algo M3.1: $k$-NN / Weighted $k$-NN Classification}
+\begin{enumerate}
+  \item Normalize numerical features (Min-Max/Z-Score) so large units don't dominate.
+  \item Compute Euclidean distance $d_i = \sqrt{\sum (q_j - x_{ij})^2}$ from query $\mathbf{q}$ to every training row.
+  \item Sort distances ascending and select the $k$ nearest neighbors.
+  \item Return majority class label (\textit{Standard $k$-NN}), or sum inverse weights $w_i = 1/d_i$ per class and pick largest sum (\textit{Weighted $k$-NN}).
+\end{enumerate}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M3.2: Top-Down Decision Tree Induction (ID3 / C4.5 / CART)}
+\begin{enumerate}
+  \item \textbf{Base Check:} If all samples share one class (or no attributes left), return a Leaf node with that label (or majority class).
+  \item \textbf{Score Splits:} Compute Info Gain (ID3), Gain Ratio (C4.5), $\Delta\text{Gini}$ over binary subsets (CART), or SDR (Regression Tree).
+  \item \textbf{Branch:} Choose best-scoring attribute as node and partition samples down child branches (continuous: test sorted midpoints).
+  \item \textbf{Recurse:} Repeat Steps 1--3 on each non-empty child subset until pure leaves form.
+\end{enumerate}
+\end{minialgo}
+
+\newpage
+%======================================================================
+\section{Module 4: Bayesian Learning \& Artificial Neural Networks}
+%======================================================================
+
+\subsection{Bayes Theorem, MAP/ML Rules \& Na\"ive Bayes Formulas}
+\begin{fboxcard}{M4.1 Bayes Theorem, MAP, ML, Bayes Optimal \& Gibbs Bound}
+\[
+  P(h \mid E) = \frac{P(E \mid h)\,P(h)}{P(E)}, \qquad
+  h_{\text{MAP}} = \arg\max_{h \in H} P(E \mid h)\,P(h), \qquad
+  h_{\text{ML}} = \arg\max_{h \in H} P(E \mid h).
+\]
+\[
+  \hat{y}_{\text{BayesOpt}} = \arg\max_{c_j \in C} \sum_{h_i \in H} P(c_j \mid h_i)\,P(h_i \mid T), \qquad
+  \text{Error}(\text{Gibbs}) \le 2 \times \text{Error}(\text{BayesOpt}).
+\]
+\terms{$P(h)=$ Prior belief;\; $P(E \mid h)=$ Likelihood of evidence $E$ under $h$;\; $P(E)=$ Marginal normalizing constant;\; $P(h\mid E)=$ Posterior.}\\[2pt]
+\remember{$P(E)$ is same for all hypotheses so MAP drops denominator; uniform priors drop $P(h)$ too giving ML; Bayes Optimal polls the whole hypothesis committee instead of just top-1.}
+\end{fboxcard}
+
+\begin{fboxcard}{M4.2 Categorical Na\"ive Bayes, Laplace Correction \& Gaussian NB}
+\[
+  \hat{C}_{\text{NB}} = \arg\max_{C_j} P(C_j)\prod_{k=1}^n P(x_k \mid C_j), \qquad
+  P_{\text{Laplace}}(x_k \mid C_j) = \frac{\text{count}(x_k, C_j) + 1}{\text{count}(C_j) + |V_k|}.
+\]
+\[
+  \textbf{Gaussian NB (Continuous):} \quad P(X_k = x \mid C_j) = \frac{1}{\sigma_{jk}\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu_{jk})^2}{2\sigma_{jk}^2}\right).
+\]
+\terms{$\prod P(x_k\mid C_j)=$ conditional independence product;\; $|V_k|=$ distinct values of feature $k$ (or scaled $+1$ pseudocount);\; $\mu_{jk}, \sigma_{jk}=$ class mean \& sample SD ($N-1$).}\\[2pt]
+\remember{One $0$ frequency kills the whole product (`Zero-Probability Error') $\implies$ fix via $+1$ Laplace smoothing! Gaussian NB MUST have the minus sign inside $\exp(-\dots)$.}
+\end{fboxcard}
+
+\subsection{Artificial Neuron, Activation Functions \& Perceptron / Delta Rule}
+\begin{fboxcard}{M4.3 McCulloch-Pitts Neuron, Perceptron Update \& Delta Gradient Rule}
+\[
+  \text{Net-sum} = \sum_{i=1}^n x_i w_i, \qquad
+  \textbf{Perceptron:} \; Y_{\text{est}} = \begin{cases}1 & \text{if } \sum x_i w_i - \theta \ge 0 \\ 0 & \text{otherwise}\end{cases}, \qquad
+  w_i^{\text{new}} = w_i + \alpha\,(Y_{\text{des}} - Y_{\text{est}})\,x_i.
+\]
+\[
+  \textbf{Delta Rule (Continuous):} \quad E(\mathbf{w}) = \frac{1}{2}\sum_{d\in T}(O_{\text{des}, d} - O_{\text{est}, d})^2, \qquad
+  \Delta w_i = -\eta\frac{\partial E}{\partial w_i} = \eta \sum_{d \in T} (O_{\text{des}, d} - O_{\text{est}, d}) x_{i,d}.
+\]
+\terms{$x_i=$ input;\; $w_i=$ weight;\; $\theta=$ firing threshold;\; $\alpha, \eta=$ learning rate;\; $e = Y_{\text{des}} - Y_{\text{est}}=$ signed classification error.}\\[2pt]
+\remember{McCulloch-Pitts uses fixed manual weights; Perceptron learns linear boundaries iteratively; XOR needs a 1-hidden-layer MLP trained smoothly via Delta Rule / Backprop.}
+\end{fboxcard}
+
+\begin{fboxcard}{M4.4 Quick Reference: All 9 ANN Activation Functions (Ch.\ 10.3.3)}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Function} & \textbf{Formula} & \textbf{Range} & \textbf{Memory Cue / Usage} \\
+\midrule
+1.\ Identity & $f(x) = cx$ & $(-\infty, \infty)$ & Regression linear output \\
+2.\ Binary Step & $1$ if $x\ge\theta$ else $0$ & $\{0, 1\}$ & Classic Perceptron gate \\
+3.\ Bipolar Step & $+1$ if $x\ge\theta$ else $-1$ & $\{-1, +1\}$ & Symmetric binary switch \\
+4.\ Sigmoid & $\sigma(x) = \frac{1}{1+e^{-x}}$ & $(0, 1)$ & Smooth binary probability \\
+5.\ Bipolar Sigmoid & $\frac{1-e^{-x}}{1+e^{-x}}$ & $(-1, +1)$ & Zero-centered S-curve \\
+6.\ Ramp & $\text{clip}(x, 0, 1)$ & $[0, 1]$ & Bounded piecewise linear \\
+7.\ Tanh & $\frac{2}{1+e^{-2x}} - 1$ & $(-1, +1)$ & Steep zero-centered S-curve \\
+8.\ ReLU & $\max(0, x)$ & $[0, \infty)$ & Deep hidden default (no vanishing grad) \\
+9.\ Softmax & $\frac{e^{x_i}}{\sum_j e^{x_j}}$ & $(0,1),\ \sum=1$ & Multi-class probability vector \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{fboxcard}
+
+\subsection{Mini-Algorithms: Na\"ive Bayes \& Perceptron Training}
+\begin{minialgo}{Mini-Algo M4.1: Na\"ive Bayes Classification}
+\begin{enumerate}
+  \item Compute class priors $P(C_j) = \text{count}(C_j)/N$ from training table.
+  \item Compute likelihoods $P(x_k \mid C_j)$ for each feature value (discrete counts with Laplace $+1$ if $0$ occurs, or Gaussian PDF $\mathcal{N}(\mu_{jk}, \sigma_{jk}^2)$ if continuous).
+  \item For query $\mathbf{x}$, multiply $P(C_j)\prod_k P(x_k \mid C_j)$ per class and predict $\arg\max_{C_j}$.
+\end{enumerate}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M4.2: Perceptron Training Loop (Boolean Gates)}
+\begin{enumerate}
+  \item Initialize small weights $w_1, \dots, w_n$, threshold $\theta$, and learning rate $\alpha$.
+  \item For each row $(\mathbf{x}, Y_{\text{des}})$, compute $\text{Net} = \sum x_i w_i - \theta$ and fire $Y_{\text{est}} = 1$ if $\text{Net} \ge 0$ else $0$.
+  \item Compute error $e = Y_{\text{des}} - Y_{\text{est}}$; if $e \ne 0$, update weights $w_i \leftarrow w_i + \alpha\,e\,x_i$.
+  \item Repeat epochs over all rows until an entire epoch produces zero errors ($e = 0$ everywhere).
+\end{enumerate}
+\end{minialgo}
+
+\newpage
+%======================================================================
+\section{Module 5: Clustering Algorithms \& Reinforcement Learning}
+%======================================================================
+
+\subsection{Proximity Metrics, Linkage \& Cluster Validation Formulas}
+\begin{fboxcard}{M5.1 Continuous Distances, Binary Similarity \& Cosine}
+\begin{gather*}
+  L_2\;\text{(Euclid)}: \sqrt{\sum(x_i-y_i)^2}, \qquad
+  L_1\;\text{(Manhattan)}: \sum|x_i-y_i|, \\
+  L_\infty\;\text{(Chebyshev)}: \max_i |x_i-y_i|, \qquad
+  L_r: \Bigl(\sum|x_i-y_i|^r\Bigr)^{1/r}.
+\end{gather*}
+\[
+  \text{SMC} = \frac{a + d}{a + b + c + d}, \qquad
+  \text{Jaccard } J = \frac{d}{b + c + d} \;\; (a = 0\text{-}0,\ d = 1\text{-}1), \qquad
+  \text{Cosine} = \frac{\mathbf{X}\cdot\mathbf{Y}}{\|\mathbf{X}\|\,\|\mathbf{Y}\|}.
+\]
+\terms{$a=$ both $0$;\; $b=(0,1)$;\; $c=(1,0)$;\; $d=$ both $1$ (per TB Table 13.3 swap).}\\[2pt]
+\remember{Euclidean = straight flight; Manhattan = taxicab city blocks; Chebyshev = chessboard King max step; Jaccard drops $0$-$0$ mutual absences!}
+\end{fboxcard}
+
+\begin{fboxcard}{M5.2 Linkage Rules, $k$-Means SSE, Mean-Shift \& Silhouette Score}
+\[
+  \text{Single: } \min d(a,b), \quad \text{Complete: } \max d(a,b), \quad \text{Average: } \frac{1}{|C_i||C_j|}\sum\sum d(a,b),
+  \qquad \mathbf{m}(\mathbf{x}) = \frac{1}{|S_h|}\sum_{\mathbf{x}_i\in S_h}(\mathbf{x}_i-\mathbf{x}).
+\]
+\[
+  \text{SSE} = \sum_{j=1}^k \sum_{\mathbf{x} \in C_j} \|\mathbf{x} - \mathbf{c}_j\|^2, \qquad
+  \text{Silhouette } s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))} \in [-1, +1].
+\]
+\terms{$\mathbf{c}_j=$ cluster centroid;\; $S_h=$ points inside radius $h$;\; $a(i)=$ intra-cluster distance (cohesion);\; $b(i)=$ nearest neighboring cluster distance (separation).}\\[2pt]
+\remember{Elbow picks $k$ where SSE drop bends flat; $s(i) \approx +1$ means tight inside own cluster \& far from neighbors!}
+\end{fboxcard}
+
+\subsection{Markov Decision Process, Bandit, Bellman, Q-Learning \& SARSA}
+\begin{fboxcard}{M5.3 Return, Markov Property, Bandit \& Bellman Optimality}
+\[
+  G_t = \sum_{k=0}^\infty \gamma^k r_{t+k+1}, \qquad
+  P[s_{t+1} \mid s_t] = P[s_{t+1} \mid s_1..s_t], \qquad
+  \text{Markov Chain: } \mathbf{u}_{t+1} = \mathbf{u}_t P.
+\]
+\[
+  \text{Bandit: } Q_{k+1}(a) = Q_k(a) + \frac{1}{k+1}\bigl(r_{k+1} - Q_k(a)\bigr), \qquad
+  \text{Bellman: } v^*(s) = \max_a \sum_{s'} P_{ss'}^a\bigl[R_{ss'}^a + \gamma v^*(s')\bigr].
+\]
+\terms{$\gamma \in [0,1]=$ future discount factor;\; $P_{ss'}^a=$ transition prob;\; $R_{ss'}^a=$ reward;\; $Q_k(a)=$ estimated action payoff after $k$ pulls.}\\[2pt]
+\remember{$\text{MDP} = (S, A, P_{ss'}^a, R_{ss'}^a, \gamma)$: current state $s_t$ tells the whole story needed for the future!}
+\end{fboxcard}
+
+\begin{fboxcard}{M5.4 Model-Free Value \& Control: Monte Carlo, TD(0), Q-Learning \& SARSA}
+\[
+  \textbf{Monte Carlo:} \; V(s_t) \leftarrow V(s_t) + \alpha\bigl(G_t - V(s_t)\bigr), \qquad
+  \textbf{TD(0):} \; V(s_t) \leftarrow V(s_t) + \alpha\bigl(r_{t+1} + \gamma V(s_{t+1}) - V(s_t)\bigr).
+\]
+\[
+  \textbf{Q-Learning (Off-Policy):} \quad Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha\Bigl[r_{t+1} + \gamma \max_{a'} Q(s_{t+1}, a') - Q(s_t, a_t)\Bigr].
+\]
+\[
+  \textbf{SARSA (On-Policy):} \quad Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha\Bigl[r_{t+1} + \gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t)\Bigr].
+\]
+\terms{$\alpha=$ step size;\; $G_t=$ true end-of-episode return;\; $\max_{a'} Q=$ optimistic greedy best action;\; $a_{t+1}=$ actual $\epsilon$-greedy next move.}\\[2pt]
+\remember{MC waits till episode ends; TD updates every step! Q-Learning walks optimistically along the cliff edge; SARSA learns the safer inland path!}
+\end{fboxcard}
+
+\subsection{Mini-Algorithms: Clustering \& RL Control Loops}
+\begin{minialgo}{Mini-Algo M5.1: Hierarchical (Agglomerative), Mean-Shift \& $k$-Means}
+\begin{itemize}
+  \item \textbf{Agglomerative:} Treat $N$ points as singletons $\to$ compute distance matrix $\to$ merge closest pair (Single $\min$/Complete $\max$/Avg) $\to$ update matrix \& repeat till $1$ cluster.
+  \item \textbf{Mean-Shift:} Place radius-$h$ window on $\mathbf{x}$ $\to$ average points $S_h$ inside $\to$ shift center to mean $\to$ repeat until shift $< \epsilon$.
+  \item \textbf{$k$-Means:} Pick $k$ initial centroids $\to$ assign every point to nearest centroid $\to$ update centroids to cluster means $\to$ repeat until assignments freeze.
+\end{itemize}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M5.2: DBSCAN \& CLIQUE Subspace Clustering}
+\begin{itemize}
+  \item \textbf{DBSCAN:} For unvisited $p$, count $\epsilon$-neighbors: if $\ge \text{MinPts}$ mark \textbf{Core} and expand cluster through density-reachable cores; else mark Border (near core) or Noise.
+  \item \textbf{CLIQUE:} Partition axes into grid intervals $\to$ find dense 1D cells ($\ge \tau$) $\to$ join $(k-1)$-D dense cells via Apriori monotonicity $\to$ extract connected components as DNF clusters.
+\end{itemize}
+\end{minialgo}
+
+\begin{minialgo}{Mini-Algo M5.3: $\epsilon$-Greedy, Value/Policy Iteration \& Q-Learning / SARSA}
+\begin{itemize}
+  \item \textbf{$\epsilon$-Greedy:} Pick random arm with prob.\ $\epsilon$ (\textit{explore}); else pick $\arg\max_a Q(a)$ (\textit{exploit}).
+  \item \textbf{Value vs.\ Policy Iter (Model-Based):} Value Iter repeats Bellman $\max_a$ backup till $|v_{k+1}-v_k|<\epsilon$ then picks $\pi^*$; Policy Iter alternates Evaluating $v_\pi$ and Greedy Improvement $\pi'$ till $\pi'=\pi$.
+  \item \textbf{Q-Learning / SARSA (Model-Free):} Init $Q=0$; loop step $(s_t, a_t) \to (r_{t+1}, s_{t+1})$; Q-Learning updates toward $\max_{a'}Q(s_{t+1},a')$; SARSA picks $a_{t+1}$ first via $\epsilon$-greedy and updates toward $Q(s_{t+1},a_{t+1})$.
+\end{itemize}
+\end{minialgo}
+
+\end{document}

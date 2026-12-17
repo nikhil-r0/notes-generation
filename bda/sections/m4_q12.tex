@@ -1,0 +1,60 @@
+\subsection{Q12. Apache Pig vs.\ Apache Hive: Comparison \& Selection Guidelines \hfill \pyq{8M | Core Syllabus (TB1 Sec.\ 10.19--10.22)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Data Engineer's Pipeline Belt vs.\ Data Analyst's SQL Warehouse}
+Both \textbf{Apache Pig} and \textbf{Apache Hive} spare Hadoop users from coding hundreds of lines of Java MapReduce, yet they target completely different workflows. \textbf{Pig} is like a chef's prep station: programmers write step-by-step procedural \textbf{Pig Latin} scripts (\texttt{LOAD} $\rightarrow$ \texttt{FILTER} $\rightarrow$ \texttt{JOIN} $\rightarrow$ \texttt{STORE}) to wash, reshape, and clean messy operational feeds on the fly. \textbf{Hive} is like a restaurant inventory vault: SQL analysts query well-organized Metastore tables declaratively using \textbf{HiveQL} without worrying about execution ordering.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Comparative Philosophy (TB1 Sec.\ 10.19--10.22)}
+Although both Pig and Hive compile high-level scripts down to parallel MapReduce/Tez/Spark DAGs over HDFS, they differ fundamentally in abstraction level, target audience, and schema discipline:
+\begin{enumerate}
+  \item \textbf{Procedural Data-Flow vs.\ Declarative Querying:} Pig Latin specifies \textit{how} data flows through named intermediate relations step-by-step (explicit ordering of \texttt{FILTER}, \texttt{FOREACH}, \texttt{JOIN}), making it ideal for multi-branch ETL transformations. HiveQL specifies \textit{what} result table is desired via declarative \texttt{SELECT ... FROM ... JOIN ... GROUP BY} statements, letting the Hive compiler choose join ordering automatically.
+  \item \textbf{Schema Flexibility vs.\ Persistent Metastore:} Pig allows schema-less loading or per-script schemas via \texttt{LOAD ... AS (...)}, tolerating dirty records cleanly. Hive maintains a centralized relational catalog inside the \textbf{Metastore} (Embedded, Local, or Remote), enforcing schema-on-read mappings against HDFS directories.
+\end{enumerate}
+
+\subsubsection*{2. Complete Feature-by-Feature Comparison Table (TB1 Table 10.22)}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Apache Pig} & \textbf{Apache Hive} \\
+\midrule
+Original Developer & Yahoo! (for ETL \& log pipelines) & Facebook (for petabyte BI warehousing) \\
+Target Users & Programmers \& Researchers & Data Analysts \& SQL BI users \\
+Primary Purpose & Procedural ETL \& data-flow programming & Data warehousing \& ad-hoc OLAP reporting \\
+Language & Procedural \textbf{Pig Latin} & Declarative SQL-like \textbf{HiveQL (HQL)} \\
+Data Suitability & Semi-structured \& irregular logs & Structured tabular datasets \\
+Schema Handling & Optional / explicit per-script (\texttt{AS}) & Stored persistently in Hive Metastore \\
+Complex Data Types & Tuple \texttt{()}, Bag \texttt{\{\}}, Map \texttt{[]} & \texttt{STRUCT}, \texttt{ARRAY}, \texttt{MAP} \\
+DFS Direct Access & Yes (Implicit via \texttt{LOAD}/\texttt{STORE}) & Yes (Explicit via \texttt{LOAD DATA}) \\
+UDF Support & Yes (Java/Python \texttt{EvalFunc}) & Yes (Java \texttt{UDF} / \texttt{UDAF} / \texttt{UDTF}) \\
+Join / Order / Sort & Built-in relational operators & SQL \texttt{JOIN}, \texttt{ORDER BY}, \texttt{SORT BY} \\
+Interactive Shell & \textbf{Grunt} shell (\texttt{pig}) & \textbf{Hive CLI} / Beeline (\texttt{hive}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textit{Textbook Erratum Note (TB1 Table 10.22, p.\ 288):} TB1's printed summary table lists \texttt{Partitions: Yes (Pig) / No (Hive)} and \texttt{Web Interface: Yes (Pig) / No (Hive)}; cross-checking TB1 Ch.\ 9 (Sec.\ 9.2 \& 9.5.6) confirms that Hive natively supports both HDFS partitions and the Hive Web Interface (HWI).
+
+\subsubsection*{3. Side-by-Side Code Comparison: Word Count in Pig Latin vs.\ HiveQL}
+\begin{lstlisting}
+-- A. Word Count in Apache Pig (Procedural step-by-step pipeline)
+lines  = LOAD '/docs/input.txt' AS (line:chararray);
+words  = FOREACH lines GENERATE FLATTEN(TOKENIZE(line)) AS word;
+grps   = GROUP words BY word;
+counts = FOREACH grps GENERATE group AS word, COUNT(words) AS cnt;
+DUMP counts;
+
+-- B. Equivalent Word Count in Apache Hive (Declarative SQL-style aggregation)
+CREATE TABLE docs (line STRING);
+LOAD DATA INPATH '/docs/input.txt' OVERWRITE INTO TABLE docs;
+SELECT word, COUNT(1) AS cnt
+FROM (SELECT explode(split(line, ' ')) AS word FROM docs) w
+GROUP BY word;
+\end{lstlisting}
+
+\subsubsection*{4. Decision Checklist: When to Choose Pig vs.\ Hive (TB1 Sec.\ 10.19--10.20) \& Exam Takeaway}
+\begin{itemize}
+  \item \textbf{Choose Apache Pig when:} Ingesting dirty multi-source ETL logs, branching one dataset into multiple cleaned outputs (\texttt{SPLIT}), prototyping custom Java UDF parsing, or working without pre-defined warehouse catalogs.
+  \item \textbf{Choose Apache Hive when:} Running recurring SQL/BI aggregations over structured tables, leveraging partitioned/bucketed HDFS warehouses, or empowering SQL-fluent analysts without Java/scripting skills.
+  \item \textbf{Avoid Both when:} Working with unparseable binary streams (video/audio) or demanding sub-second OLTP/real-time query latency (where Spark or HBase is more suitable).
+\end{itemize}
+\textbf{Exam Takeaway:} Memorize all rows of \textbf{TB1 Table 10.22} (especially Yahoo! vs.\ Facebook, Programmers vs.\ Analysts, Procedural Pig Latin vs.\ Declarative HiveQL, Grunt vs.\ Hive CLI, Schema-per-script vs.\ Metastore), note the Ch.\ 9 partition/HWI erratum, and pair the table with the side-by-side Pig vs.\ Hive WordCount snippets.

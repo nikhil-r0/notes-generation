@@ -1,0 +1,53 @@
+\subsection{Q06. Supervised Text Classification: Multinomial Naive Bayes Classifier \hfill \pyq{10M | BCS714D Jun/Jul-26 Makeup Q9b (10M)}}
+
+\begin{intuitionbox}{Plain-English Intuition: A Detective Tallying Independent Clues Inside an Incoming Email}
+Suppose an email filter must decide whether an unseen message belongs to \textbf{Spam} or \textbf{Ham} (normal mail). A \textbf{Multinomial Naive Bayes} classifier behaves like a detective tallying independent evidence clues: if words like ``free'' and ``offer'' appear much more frequently in historical Spam emails than in legitimate mail, multiplying (or adding in log-space) their conditional clue probabilities pushes the verdict cleanly into \textbf{Spam}---even though the classifier ``naively'' ignores word order and inter-word grammar.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept, Assumptions \& Mathematical Formulation (TB2 Sec.\ 9.2.2, Eqs.\ 9.10--9.17)}
+Supervised text classification assigns unseen documents $d \in D$ into predefined categories $c \in C$ using patterns learned from labeled training corpora (alongside KNN, Decision Trees, Decision Rules, and SVMs). \textbf{Multinomial Naive Bayes} is a generative probabilistic model built on Bayes' Theorem:
+\[P(c \mid d) = \frac{P(d \mid c)\, P(c)}{P(d)}.\]
+Because $P(d)$ is constant across all candidate classes $c \in C$, the \textbf{Maximum A Posteriori (MAP)} classifier selects the class maximizing the numerator $P(c)\, P(d \mid c)$ under two explicit simplifying assumptions:
+\begin{enumerate}
+  \item \textbf{Bag-of-Words Assumption:} Token position inside document $d$ is ignored; only term presence and multiplicity count.
+  \item \textbf{Conditional Independence Assumption:} Given class $c$, token features $(t_1, t_2, \dots, t_n)$ occur independently of one another, allowing $P(d \mid c)$ to factorize cleanly into a product of single-token likelihoods:
+  \[c_{\text{MAP}} = \arg\max_{c \in C} P(c) \prod_{i=1}^{n} P(t_i \mid c).\]
+\end{enumerate}
+Multiplying dozens of small fractions $(0.01 \times 0.005 \times \dots)$ quickly causes floating-point \textbf{underflow} to zero on real computers. Taking logarithms transforms the product into an equivalent sum (TB2 Eq.\ 9.17):
+\[c_{\text{NB}} = \arg\max_{c \in C} \left[\log P(c) + \sum_{i=1}^{n} \log P(t_i \mid c)\right].\]
+
+\subsubsection*{2. Step-by-Step Training, Laplace Smoothing \& Classification Algorithm}
+\begin{enumerate}
+  \item \textbf{Estimate Class Priors $P(c)$:} Compute each class proportion across the $N$ labeled training documents: $P(c) = N_c / N$.
+  \item \textbf{Estimate Conditional Token Likelihoods $P(t \mid c)$:} Concatenate all training documents of class $c$ and apply \textbf{Add-One (Laplace) Smoothing} so any unseen vocabulary word never zeroes out the entire product:
+  \[P(t \mid c) = \frac{\text{count}(t, c) + 1}{\left(\sum_{w \in V} \text{count}(w, c)\right) + |V|},\]
+  where $|V|$ is the total vocabulary size across the training corpus.
+  \item \textbf{Classify Test Document $d$:} Extract all tokens $t_1, \dots, t_n$ present in $V$, compute $\log P(c) + \sum \log P(t_i \mid c)$ for every candidate class $c$, and predict the highest-scoring class $c_{\text{NB}}$.
+\end{enumerate}
+
+\subsubsection*{3. Worked Numerical Example: Classifying an Incoming Email (Spam vs.\ Ham)}
+Suppose a spam filter tracks prior probabilities $P(\text{Spam}) = 0.4$ and $P(\text{Ham}) = 0.6$ from 100 labeled messages, with smoothed token likelihoods $P(\text{``free''} \mid \text{Spam}) = 0.20$, $P(\text{``offer''} \mid \text{Spam}) = 0.15$, $P(\text{``free''} \mid \text{Ham}) = 0.02$, and $P(\text{``offer''} \mid \text{Ham}) = 0.03$. Classify the test email $d = (\text{``free'', ``offer''})$:
+\begin{align*}
+P_{\text{unnorm}}(\text{Spam}\mid d) &= P(\text{Spam})\,P(\text{``free''}\mid\text{Spam})\,P(\text{``offer''}\mid\text{Spam}) = 0.4 \times 0.20 \times 0.15 = \mathbf{0.01200}, \\
+\log_{10}\text{Score}(\text{Spam}) &= \log_{10}(0.4) + \log_{10}(0.20) + \log_{10}(0.15) = -0.3979 - 0.6990 - 0.8239 = \mathbf{-1.9208}, \\
+P_{\text{unnorm}}(\text{Ham}\mid d) &= P(\text{Ham})\,P(\text{``free''}\mid\text{Ham})\,P(\text{``offer''}\mid\text{Ham}) = 0.6 \times 0.02 \times 0.03 = \mathbf{0.00036}, \\
+\log_{10}\text{Score}(\text{Ham}) &= \log_{10}(0.6) + \log_{10}(0.02) + \log_{10}(0.03) = -0.2218 - 1.6990 - 1.5229 = \mathbf{-3.4437}.
+\end{align*}
+Since $-1.9208 > -3.4437$ ($0.01200 > 0.00036$), the classifier outputs $c_{\text{NB}} = \mathbf{Spam}$.
+
+\subsubsection*{4. Strengths, Limitations \& Application Matrix \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Property} & \textbf{Advantage of Naive Bayes} & \textbf{Limitation / Mitigation} \\
+\midrule
+Speed \& Memory & Fast single-pass linear counting ($O(|V|)$) & Cannot learn feature interactions directly \\
+Small Datasets & Performs reliably even with modest labels & Conditional independence violated in correlated phrases \\
+Underflow Risk & Solved cleanly via log-sum formulation (Eq.\ 9.17) & Zero-count terms fixed via Laplace $+1$ smoothing \\
+Use Cases & Spam detection, sentiment analysis, news routing & Use SVM when high-margin boundary accuracy dominates \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For \texttt{Makeup Q9b (10M)}, derive Bayes $\rightarrow$ MAP $\rightarrow$ Conditional Independence $\rightarrow$ Log-Probability sum (\textbf{TB2 Eqs.\ 9.10--9.17}), state Laplace smoothing, and walk cleanly through the 2-token Spam vs.\ Ham numerical example (\texttt{0.01200} vs.\ \texttt{0.00036}).

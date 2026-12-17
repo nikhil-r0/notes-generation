@@ -1,0 +1,662 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{mathbg}{RGB}{245,251,246}
+\definecolor{intuitbg}{RGB}{255,250,238}
+
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{formulabox}[1]{
+  colback=mathbg, colframe=green!45!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{intuitionbox}[1]{
+  colback=intuitbg, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 2 Comprehensive Study Notes}\\
+\large Understanding Data -- 2 \& Basics of Learning Theory}
+\author{Syllabus Scope: Chapter 2 (2.6--2.8, 2.10), Chapter 3 (3.3, 3.4, 3.6)\\
+Prescribed Text: S.\ Sridhar \& M.\ Vijayalakshmi, \textit{Machine Learning}, Oxford University Press (2021)}
+\date{\vspace{-0.4cm}\small Learn-From-Scratch Edition \quad|\quad \textbf{BIC703} PYQ Priority \quad|\quad Python-Verified}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+\begin{intuitionbox}{How to Study Module 2 for VTU BIC703}
+Module 2 bridges statistical/linear-algebra foundations (Ch.\ 2) with formal concept learning and model evaluation (Ch.\ 3):
+\begin{enumerate}
+  \item \textbf{Chapter 2 --- Bivariate, Multivariate Data \& Essential Math (2.6--2.8, 2.10):} Scatter \& Line plots, Covariance \& Pearson Correlation, Mean Vectors, Heatmaps \& Pairplots, Gaussian Elimination, LU Decomposition, Continuous \& Discrete Probability Distributions (Normal, Exponential, Uniform, Binomial, Poisson, Bernoulli), Density Estimation (MLE, GMM/EM, Parzen Window), Feature Engineering (Forward/Backward Selection), PCA, LDA, and SVD. \textit{(Note: Ch.\ 2.9 Hypothesis Testing is excluded from BIC703.)}
+  \item \textbf{Chapter 3 --- Basics of Learning Theory (3.3, 3.4, 3.6):} Designing a Learning System (Chess/Checkers), Concept Learning, Hypothesis Representation \& Space Size, Generalization/Specialization, Find-S, List-Then-Eliminate, Candidate Elimination (Version Spaces), Model Selection (Overfitting/Underfitting, Holdout, $k$-Fold CV, LOOCV), Confusion Matrix Metrics, ROC/AUC, and MDL.
+\end{enumerate}
+\textbf{BIC703 High-Yield Strategy:} Expect one Find-S or Candidate Elimination Version-Space problem `[12M]` plus Covariance/Correlation `[12M]` or LU Decomposition `[8M]` / PCA `[10M]` / Feature Engineering `[8M]`.
+\end{intuitionbox}
+
+%======================================================================
+\section{Understanding Data -- 2 (Chapter 2: 2.6--2.8, 2.10)}
+%======================================================================
+
+\subsection{Bivariate Data \& Visualization (Scatter Plot \& Line Graph) [2.6]}
+\pyq{BIC703 Dec25/Jan26 Q.3a / 8M, Jun26 Q.3a / 8M}
+
+\begin{intuitionbox}{Intuition: Looking at Two Variables Side by Side}
+Univariate statistics examines one measurement at a time (like checking only student marks). \textbf{Bivariate data} pairs two columns $(X, Y)$ together—such as daily outside temperature vs.\ sweater sales in a shop—to uncover whether rising $X$ pushes $Y$ upward, downward, or makes no difference!
+\end{intuitionbox}
+
+\textbf{Purpose of Bivariate Analysis:} Bivariate analysis studies relationships between an explanatory variable $X$ and a response variable $Y$. Before fitting regression equations or dropping redundant attributes, plotting paired observations reveals relationship direction (positive/negative), curvature, strength, and outliers:
+\begin{enumerate}
+  \item \textbf{Scatter Plot:} A 2D Cartesian graph plotting each paired sample $(x_i, y_i)$ as a dot. Suitable for categorical or continuous pairs to check linear vs.\ non-linear trends and spot anomalous outliers visually before running regression.
+  \item \textbf{Line Graph:} Connects sequential ordered $(x_i, y_i)$ coordinates with continuous straight segments. Ideal when tracking an ordered progression, such as sweater sales falling steadily from $200$ thousand units at $5^\circ\text{C}$ down to $20$ thousand at $25^\circ\text{C}$ (TB Table 2.3).
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\textbf{Temperature ($^\circ\text{C}$)} & 5 & 10 & 15 & 20 & 22 & 23 & 25 \\
+\textbf{Sweater Sales (Thousands)} & 200 & 150 & 140 & 75 & 60 & 55 & 20 \\
+\bottomrule
+\end{tabular}
+\caption{Sample Bivariate Dataset Showing Clear Inverse Relationship (TB Table 2.3)}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Bivariate Statistics: Covariance \& Pearson Correlation [2.6.1]}
+\pyq{BIC703 Dec25/Jan26 Q.3b / 12M, Jun26 Q.4a / 8M}
+
+\begin{intuitionbox}{Intuition: Putting a Number on ``Do They Move Together?''}
+If height is measured in centimeters and weight in grams, multiplying deviations $(x_i-\bar{x})(y_i-\bar{y})$ yields huge raw numbers (\textbf{Covariance}); switching centimeters to meters shrinks covariance $100\times$ without the underlying relationship changing! \textbf{Pearson Correlation ($r$)} solves this by dividing covariance by both standard deviations, compressing the score onto a clean universal ruler from $-1$ to $+1$.
+\end{intuitionbox}
+
+\begin{formulabox}{Covariance \& Pearson Correlation Formulas (Eqs.\ 2.17--2.18)}
+Given $N$ paired observations $\{(x_i, y_i)\}$ with means $\bar{x} = E(X)$ and $\bar{y} = E(Y)$:
+\begin{enumerate}
+  \item \textbf{Population Covariance} (or divide by $N-1$ for sample covariance):
+  \[
+    \text{Cov}(X, Y) = \frac{1}{N} \sum_{i=1}^{N} (x_i - \bar{x})(y_i - \bar{y}).
+  \]
+  \item \textbf{Pearson Correlation Coefficient ($r \in [-1, +1]$):}
+  \[
+    r = \frac{\text{Cov}(X, Y)}{\sigma_X \sigma_Y}
+    = \frac{\sum_{i=1}^{N}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{N}(x_i-\bar{x})^2}\,\sqrt{\sum_{i=1}^{N}(y_i-\bar{y})^2}}.
+  \]
+\end{enumerate}
+\textbf{Three Rules for Interpreting $r$:}
+(1) $r > 0 \implies$ Positive linear trend (both rise together);
+(2) $r < 0 \implies$ Negative linear trend (one rises while the other falls);
+(3) $r = 0 \implies$ Zero linear correlation (variables are linearly independent). When $|r| \approx 1$, one attribute is nearly redundant for dimensionality reduction!
+\end{formulabox}
+
+\subsubsection*{Worked Examples 2.6 \& 2.7: Covariance \& Correlation \pyq{BIC703 Dec25/Jan26 Q.3b / 12M}}
+\textbf{Problem:} Find covariance and Pearson correlation $r$ for $X = \{1, 2, 3, 4, 5\}$ and $Y = \{1, 4, 9, 16, 25\}$.
+\begin{enumerate}
+  \item \textbf{Compute Means ($N = 5$):} $\bar{x} = \frac{1+2+3+4+5}{5} = \mathbf{3}$, \quad $\bar{y} = \frac{1+4+9+16+25}{5} = \mathbf{11}$.
+  \item \textbf{Build Intermediate Deviation Table:}
+  \begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}ccccccc@{}}
+  \toprule
+  $x_i$ & $y_i$ & $x_i - \bar{x}$ & $y_i - \bar{y}$ & $(x_i-\bar{x})(y_i-\bar{y})$ & $(x_i-\bar{x})^2$ & $(y_i-\bar{y})^2$ \\
+  \midrule
+  1 & 1  & $-2$ & $-10$ & $20$ & $4$ & $100$ \\
+  2 & 4  & $-1$ & $-7$  & $7$  & $1$ & $49$ \\
+  3 & 9  & $0$  & $-2$  & $0$  & $0$ & $4$ \\
+  4 & 16 & $+1$ & $+5$  & $5$  & $1$ & $25$ \\
+  5 & 25 & $+2$ & $+14$ & $28$ & $4$ & $196$ \\
+  \midrule
+  \textbf{$\bar{x}=3$} & \textbf{$\bar{y}=11$} & $\sum=0$ & $\sum=0$ & $\mathbf{\sum = 60}$ & $\mathbf{\sum = 10}$ & $\mathbf{\sum = 374}$ \\
+  \bottomrule
+  \end{tabular}
+  \end{table}
+  \item \textbf{Covariance:} Population $\text{Cov}(X,Y) = \frac{60}{5} = \mathbf{12}$ (Sample covariance $= \frac{60}{4} = \mathbf{15}$).
+  \item \textbf{Standard Deviations ($\text{ddof}=0$):} $\sigma_X = \sqrt{10/5} = \mathbf{1.4142}$, \quad $\sigma_Y = \sqrt{374/5} = \mathbf{8.6487}$.
+  \item \textbf{Pearson Correlation ($r$):} $r = \frac{12}{1.4142 \times 8.6487} = \frac{60}{\sqrt{10 \times 374}} = \mathbf{0.9811}$.
+  \textit{(Erratum Footnote: TB p.\ 47 rounds $\sigma_X \approx 1.41$ and prints $12/(1.41 \times 8.6486) = 0.984$; exact 4-decimal value is $0.9811$.)}
+\end{enumerate}
+
+\subsubsection*{Worked PYQ: Hours Studied vs.\ Marks Scored \pyq{BIC703 Jun26 Q.4a / 8M}}
+Given $A(2,60),\ B(4,70),\ C(6,85),\ D(8,95)$:
+(1) Means: $\bar{x} = \frac{2+4+6+8}{4} = \mathbf{5.0}$ hrs, $\bar{y} = \frac{60+70+85+95}{4} = \mathbf{77.5}$ marks.
+(2) Sums of squares: $\sum(x-\bar{x})^2 = (-3)^2+(-1)^2+1^2+3^2 = \mathbf{20}$, $\sum(y-\bar{y})^2 = (-17.5)^2+(-7.5)^2+7.5^2+17.5^2 = \mathbf{725}$, $\sum(x-\bar{x})(y-\bar{y}) = 52.5+7.5+7.5+52.5 = \mathbf{120}$.
+(3) Correlation: $r = \frac{120}{\sqrt{20 \times 725}} = \frac{120}{\sqrt{14500}} = \mathbf{0.9965}$.
+(4) Regression line: $a_1 = \frac{120}{20} = \mathbf{6.0}$, $a_0 = 77.5 - 6(5.0) = \mathbf{47.5} \implies \hat{y} = \mathbf{47.5 + 6x}$. For $x = 5$: $\hat{y}(5) = 47.5 + 30 = \mathbf{77.5}$.
+
+%----------------------------------------------------------------------
+\subsection{Multivariate Statistics, Mean Vector, Heatmap \& Pairplot [2.7]}
+\pyq{BIC703 Dec25/Jan26 Q.3a / 8M, Jun26 Q.3a / 8M}
+
+\begin{intuitionbox}{Intuition: Moving From 2D Scatter Plots to $d$-Dimensional Data Clouds}
+With 2 variables we can draw one flat scatter plot. With 10 features (age, weight, BP, cholesterol, sugar, etc.), a single scatter plot breaks down! \textbf{Multivariate statistics} packs all averages into a single \textbf{centroid vector}, packs all pairwise spreads into a \textbf{covariance matrix}, and visualizes every combination at once via \textbf{Heatmaps} and \textbf{Pairplots}.
+\end{intuitionbox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.6cm}p{2.2cm}p{4.6cm}p{5.0cm}@{}}
+\toprule
+\textbf{Data Type} & \textbf{Variables} & \textbf{Statistical Summaries} & \textbf{Visual Tools \& Examples} \\
+\midrule
+\textbf{Univariate} & 1 variable & Mean, Median, Mode, SD, IQR, Skewness & Histogram, Box plot, Q-Q plot (Student marks) \\
+\textbf{Bivariate} & 2 variables & Covariance, Pearson Correlation $r$ & Scatter plot, Line graph (Temp vs.\ Sweaters) \\
+\textbf{Multivariate} & $\ge 3$ variables & Mean vector ($\boldsymbol{\mu}$), Covariance Matrix ($\Sigma$) & Heatmap, Pairplot, PCA, Factor Analysis (Patient vitals) \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of Univariate, Bivariate, and Multivariate Data}
+\end{table}
+
+\textbf{Mean Vector (Centroid) \& Covariance Matrix:} Given $N$ samples over $d$ attributes, the mean vector $\boldsymbol{\mu} = \frac{1}{N}\sum_{i=1}^N \mathbf{x}_i$ acts as the center of gravity (centroid), while the $d \times d$ covariance matrix captures variance along each axis and covariance across every pair.
+\textit{Sample Calculation:} For three $3$-attribute rows $(1,1,1),\ (2,5,2),\ (3,6,1)$, the mean vector is $\bigl(\frac{1+2+3}{3}, \frac{1+5+6}{3}, \frac{1+2+1}{3}\bigr) = (2, 4, 1.33)$ (TB p.\ 47 prints `2, 75, 1.33` for its summary row).
+
+\textbf{Visualizing Multivariate Data:}
+\begin{enumerate}
+  \item \textbf{Heatmap (Fig.\ \ref{fig:m2_heat}):} Color-coded 2D grid displaying matrix magnitudes visually (darker colors show heavy intensity/high counts, light colors show low counts---great for patient health vs.\ weight grids or road traffic congestion).
+  \item \textbf{Pairplot / Scatter Matrix (Fig.\ \ref{fig:m2_pair}):} Grid arranging 2D scatter plots for every pair $(X_i, X_j)$ across columns simultaneously so correlations jump out visually.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{m2_heatmap.png}
+  \caption{Multivariate Heatmap Visualization (TB Fig.\ 2.13).}
+  \label{fig:m2_heat}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{m2_pairplot.png}
+  \caption{Multivariate Pairplot / Scatter Matrix (TB Fig.\ 2.14).}
+  \label{fig:m2_pair}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Linear Systems \& Gaussian Elimination [2.8.1]}
+\pyq{BCS602 Make-Up Q.3a / 10M, Dec25 Q.3a / 10M}
+
+\begin{intuitionbox}{Intuition: Solving Equations Systematically by Eliminating Variables One by One}
+Machine Learning models like Linear Regression, PCA, and Neural Nets boil down to solving $A\mathbf{x} = \mathbf{y}$. When $n$ is 1,000 variables, inverting $A^{-1}$ directly is messy. \textbf{Gaussian Elimination} turns $A$ into a neat staircase (\textit{upper-triangular row echelon form}) so you read off the bottom variable instantly and climb upward via \textit{back-substitution}!
+\end{intuitionbox}
+
+\textbf{Solution Possibilities for $A\mathbf{x} = \mathbf{y}$:}
+(1) \textbf{Consistent Independent:} Unique exact solution ($\det(A)\ne 0$);
+(2) \textbf{Consistent Dependent:} Infinitely many solutions (redundant equation like $0z = 0$);
+(3) \textbf{Inconsistent:} Zero solutions (contradictory row like $0z = 4$, i.e.\ $\text{rank}(A) < \text{rank}([A \mid \mathbf{y}])$).
+
+\textbf{Three Allowed Elementary Row Operations:}
+(1) Swap two rows ($R_i \leftrightarrow R_j$); (2) Multiply a row by a non-zero constant ($R_i \leftarrow c R_i$); (3) Add/subtract a multiple of one row to another ($R_j \leftarrow R_j - (\frac{a_{ji}}{a_{ii}}) R_i$).
+
+\subsubsection*{Worked Example 2.8: Gaussian Elimination (TB p.\ 50 / Make-Up Q.3a)}
+Solve $2x_1 + 4x_2 = 6,\quad 4x_1 + 3x_2 = 7$:
+\begin{enumerate}
+  \item Form augmented matrix $[A \mid \mathbf{y}]$ and divide $R_1$ by $2$:
+  \[
+    \begin{bmatrix} 2 & 4 & 6 \\ 4 & 3 & 7 \end{bmatrix}
+    \xrightarrow{R_1 \leftarrow R_1 / 2}
+    \begin{bmatrix} 1 & 2 & 3 \\ 4 & 3 & 7 \end{bmatrix}.
+  \]
+  \item Eliminate $x_1$ from $R_2$ ($R_2 \leftarrow R_2 - 4R_1$), then normalize pivot $R_2 \leftarrow R_2 / (-5)$:
+  \[
+    \xrightarrow{R_2 \leftarrow R_2 - 4R_1}
+    \begin{bmatrix} 1 & 2 & 3 \\ 0 & -5 & -5 \end{bmatrix}
+    \xrightarrow{R_2 \leftarrow R_2 / (-5)}
+    \begin{bmatrix} 1 & 2 & 3 \\ 0 & 1 & 1 \end{bmatrix}.
+  \]
+  \item Back-substitute ($x_2 = 1 \implies R_1 \leftarrow R_1 - 2R_2$):
+  \[
+    \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix} \implies \mathbf{x_1 = 1,\quad x_2 = 1}.
+  \]
+\end{enumerate}
+
+\subsubsection*{Worked Warning: Rank-Deficient Inconsistent System \pyq{BCS602 Dec25 Q.3a / 10M}}
+Solve $x + y + z = 2,\quad x + 2y + 3z = 5,\quad 2x + 3y + 4z = 11$:
+\begin{enumerate}
+  \item $R_2 \leftarrow R_2 - R_1 \implies [0, 1, 2 \mid 3]$; \quad $R_3 \leftarrow R_3 - 2R_1 \implies [0, 1, 2 \mid 7]$.
+  \item $R_3 \leftarrow R_3 - R_2 \implies [0, 0, 0 \mid 4]$, i.e.\ $0x + 0y + 0z = 4$ (contradiction!).
+  \item Since $\text{rank}(A) = 2 < \text{rank}([A \mid \mathbf{y}]) = 3$, this system is \textbf{inconsistent (no solution)}.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Matrix Decompositions \& LU Decomposition [2.8.2]}
+\pyq{BIC703 Jun26 Q.4b / 8M} \pyq{BCS602 Dec25 Q.4c / 6M}
+
+\begin{intuitionbox}{Intuition: Factoring a Big Matrix Just Like Factoring Numbers ($12 = 3 \times 4$)}
+Solving $A\mathbf{x} = \mathbf{y}$ once is easy; solving it for 500 different right-hand vectors $\mathbf{y}$ is slow if you re-run elimination 500 times! Factoring $A = LU$ (lower-triangular $L \times$ upper-triangular $U$) lets you save the elimination multipliers inside $L$ once and solve forward/backward substitutions cleanly in $O(n^2)$.
+\end{intuitionbox}
+
+\textbf{Eigendecomposition (Eq.\ 2.23):} A symmetric square matrix $A$ decomposes into $A = Q \Lambda Q^T$, where $Q$ stores orthogonal eigenvectors and $\Lambda$ is a diagonal matrix of eigenvalues.
+
+\textbf{LU Decomposition:} Factors square matrix $A = LU$, where $L$ has $1$'s on its main diagonal and stores elimination multipliers below it, while $U$ is the upper-triangular matrix produced by Gaussian elimination.
+
+\subsubsection*{Worked Example 2.9: $3\times 3$ LU Decomposition \pyq{BIC703 Jun26 Q.4b / 8M}}
+Find $A = LU$ for $A = \begin{bmatrix} 1 & 2 & 4 \\ 3 & 3 & 2 \\ 3 & 4 & 2 \end{bmatrix}$:
+\begin{enumerate}
+  \item Initialize $L = I_3,\ U = A$. Eliminate column 1 below pivot $u_{11}=1$:
+  \begin{itemize}
+    \item $R_2 \leftarrow R_2 - \mathbf{3} R_1$: $[3, 3, 2] - 3[1, 2, 4] = [0, -3, -10]$ $\implies \ell_{21} = \mathbf{3}$.
+    \item $R_3 \leftarrow R_3 - \mathbf{3} R_1$: $[3, 4, 2] - 3[1, 2, 4] = [0, -2, -10]$ $\implies \ell_{31} = \mathbf{3}$.
+  \end{itemize}
+  \item Eliminate column 2 below pivot $u_{22}=-3$:
+  \begin{itemize}
+    \item Multiplier $\ell_{32} = \frac{-2}{-3} = \mathbf{\frac{2}{3}}$.
+    \item $R_3 \leftarrow R_3 - \frac{2}{3}R_2$: $[0, -2, -10] - \frac{2}{3}[0, -3, -10] = [0, 0, -10 + \frac{20}{3}] = [0, 0, \mathbf{-\frac{10}{3}}]$.
+  \end{itemize}
+  \item \textbf{Final Factors \& Check ($LU = A$):}
+  \[
+    L = \begin{bmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 3 & \frac{2}{3} & 1 \end{bmatrix}, \qquad
+    U = \begin{bmatrix} 1 & 2 & 4 \\ 0 & -3 & -10 \\ 0 & 0 & -\frac{10}{3} \end{bmatrix}, \qquad
+    LU = \begin{bmatrix} 1 & 2 & 4 \\ 3 & 6-3 & 12-10 \\ 3 & 6-2 & 12-\frac{20}{3}-\frac{10}{3} \end{bmatrix} = \begin{bmatrix} 1 & 2 & 4 \\ 3 & 3 & 2 \\ 3 & 4 & 2 \end{bmatrix} = A.
+  \]
+\end{enumerate}
+
+\textbf{Second LU Worked Example \pyq{BCS602 Dec25 Q.4c / 6M}:}
+For $A_2 = \begin{bmatrix}2&3&1\\4&7&3\\6&18&5\end{bmatrix}$:
+$R_2 \leftarrow R_2 - \mathbf{2}R_1 \implies [0, 1, 1]$ ($\ell_{21}=2$); $R_3 \leftarrow R_3 - \mathbf{3}R_1 \implies [0, 9, 2]$ ($\ell_{31}=3$); $R_3 \leftarrow R_3 - \mathbf{9}R_2 \implies [0, 0, -7]$ ($\ell_{32}=9$).
+Hence $L_2 = \begin{bmatrix}1&0&0\\2&1&0\\3&9&1\end{bmatrix}$ and $U_2 = \begin{bmatrix}2&3&1\\0&1&1\\0&0&-7\end{bmatrix}$ ($L_2 U_2 = A_2$).
+
+%----------------------------------------------------------------------
+\subsection{Continuous \& Discrete Probability Distributions [2.8.3a]}
+\pyq{BCS602 Model Q.3b / 8M, Dec25 Q.4b / 4M}
+
+\begin{intuitionbox}{Intuition: Standard Blueprints for How Data Spreads}
+Instead of memorizing 1,000 random data heights, statistics recognizes common shapes: bell curves of human exam scores (\textit{Normal}), wait times until a bus arrives (\textit{Exponential}), coin flips (\textit{Bernoulli / Binomial}), and phone calls per hour (\textit{Poisson}). Every ML probabilistic model builds upon these six standard blueprints!
+\end{intuitionbox}
+
+A \textbf{random variable} $X$ assigns numeric values to random outcomes, summarized by a \textbf{Probability Mass Function (PMF)} for discrete outcomes or a \textbf{Probability Density Function (PDF)} for continuous variables (whose integral up to $x$ is the \textbf{CDF}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m2_distributions_clean.png}
+  \caption{Shapes of Four Key Continuous and Discrete Probability Distributions.}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Continuous Distributions (Eqs.\ 2.24--2.26):}
+  \begin{itemize}
+    \item \textbf{Normal / Gaussian Distribution:} Bell-shaped, symmetric around mean $\mu$ ($\text{Mean}=\text{Median}=\text{Mode}$); standardized to $\mathcal{N}(0,1)$ via Z-score $z = (x-\mu)/\sigma$:
+    \[
+      f(x, \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).
+    \]
+    \item \textbf{Uniform / Rectangular Distribution:} Constant probability everywhere inside $[a, b]$: $P(X=x) = \frac{1}{b-a}$ ($a \le x \le b$), else $0$.
+    \item \textbf{Exponential Distribution:} Models continuous waiting time between Poisson events (parameter $\lambda > 0$, mean $\beta = 1/\lambda$): $f(x, \lambda) = \lambda e^{-\lambda x}$ for $x \ge 0$.
+  \end{itemize}
+  \item \textbf{Discrete Distributions (Eqs.\ 2.27--2.34):}
+  \begin{itemize}
+    \item \textbf{Bernoulli Distribution:} Single binary trial ($1$ = success with probability $p$, $0$ = failure with $1-p$): Mean $= p$, Variance $= p(1-p)$.
+    \item \textbf{Binomial Distribution:} Probability of getting exact $k$ successes in $n$ independent Bernoulli trials:
+    \[
+      P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \qquad \mu = np, \qquad \sigma^2 = np(1-p).
+    \]
+    \item \textbf{Poisson Distribution:} Number of rare independent events $k$ in a fixed time/space interval given average rate $\lambda$:
+    \[
+      P(X = k) = \frac{e^{-\lambda}\,\lambda^k}{k!}, \qquad \mu = \lambda, \qquad \sigma = \sqrt{\lambda}.
+    \]
+  \end{itemize}
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Parametric \& Non-Parametric Density Estimation (MLE, GMM/EM, Parzen) [2.8.3b]}
+
+\begin{intuitionbox}{Intuition: Guessing the Underlying Curve From Scattered Samples}
+Suppose you only observe 100 sample points and want to flag an anomalous reading ($p(\mathbf{x}) < \epsilon$). Either assume the data comes from a clean parametric formula like a Gaussian and tune its parameters (\textbf{MLE / EM}), or pile tiny smooth bumps right on top of each sample without guessing any global shape (\textbf{Parzen Window / $k$-NN Density})!
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Parametric Density Estimation \& Maximum Likelihood Estimation (MLE, Eqs.\ 2.35--2.37):}
+  Assumes data fits a known parametric family $p(\mathbf{x} \mid \boldsymbol{\theta})$. MLE chooses parameters $\boldsymbol{\theta}$ maximizing the joint likelihood $L(\mathbf{X}; \boldsymbol{\theta}) = \prod_{i} p(\mathbf{x}_i \mid \boldsymbol{\theta})$, or equivalently maximizing the log-likelihood $\sum_{i} \log p(\mathbf{x}_i \mid \boldsymbol{\theta})$ (minimizing negative log-likelihood via Stochastic Gradient Descent). Under Gaussian error assumptions, MLE yields the exact same solution as Ordinary Least Squares!
+
+  \item \textbf{Gaussian Mixture Model (GMM) \& Expectation-Maximization (EM):}
+  When data arises from multiple latent (unobserved) subpopulations—for instance male \& female heights merged in one unlabeled dataset—EM fits multiple Gaussians alternately:
+  \begin{itemize}
+    \item \textbf{E-Step (Expectation):} Estimate probabilistic membership (weights) for each point belonging to each latent Gaussian using current parameters.
+    \item \textbf{M-Step (Maximization):} Update means, variances, and mixing weights via weighted MLE, repeating until parameters converge.
+  \end{itemize}
+
+  \item \textbf{Non-Parametric Density Estimation (Parzen Window \& $k$-NN, Eqs.\ 2.38--2.41):}
+  Makes zero parametric distribution assumptions. \textbf{Parzen Window} surrounds test point $\mathbf{x}$ with a hypercube/kernel of side $h$ (volume $V = h^d$), counts $k$ falling inside, and outputs $p(\mathbf{x}) = \frac{k/n}{V} = \frac{1}{n}\sum_{i=1}^n \frac{1}{V}\,\phi\bigl(\frac{\mathbf{x}_i - \mathbf{x}}{h}\bigr)$. Conversely, \textbf{$k$-NN Density} fixes neighbor count $k$ and expands radius until $k$ points are captured.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Feature Engineering: Forward Selection \& Backward Elimination [2.10.1--2.10.2]}
+\pyq{BIC703 Jun26 Q.3b / 8M, Q.4c / 4M} \pyq{BCS602 Dec25 Q.1b / 8M}
+
+\begin{intuitionbox}{Intuition: Packing Only What Fits in Your Exam Backpack}
+Carrying 500 columns into a model—when columns like `Age` and `Birth Year` repeat the exact same information or `Random ID` is pure noise—causes slow training, overfitting, and the \textbf{Curse of Dimensionality}. Feature Engineering creates smarter columns or trims dead weight!
+\end{intuitionbox}
+
+\textbf{Two Core Feature Engineering Operations:}
+\begin{enumerate}
+  \item \textbf{Feature Transformation:} Combines or converts attributes into more informative representations (e.g.\ $\text{BMI} = \text{weight} / \text{height}^2$).
+  \item \textbf{Feature Subset Selection:} Drops \textit{irrelevant} features (unrelated to target, filtered via Mutual Information/Correlation) and \textit{redundant} features (duplicating another predictor). Testing all $2^n$ subsets is exponential, so two main strategies exist: \textbf{Filter methods} (fast statistical scores independent of classifier) vs.\ \textbf{Wrapper methods} (evaluate subsets directly using the target ML model):
+  \begin{itemize}
+    \item \textbf{Stepwise Forward Selection [2.10.1]:} Start with empty set $S = \emptyset$. At each iteration, greedily add the single attribute boosting model accuracy the most until performance plateaus.
+    \item \textbf{Stepwise Backward Elimination [2.10.2]:} Start with the full set of all $n$ attributes. Iteratively prune the least useful attribute until dropping more hurts validation accuracy.
+    \item \textbf{Combined Bidirectional Approach:} Alternates forward additions and backward pruning at each step.
+  \end{itemize}
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Principal Component Analysis (PCA / Karhunen-Lo\`eve Transform) [2.10.3]}
+\pyq{BCS602 Model Q.3a / 12M, Jun25 Q.3a / 10M, Dec25 Q.3c / 6M}
+
+\begin{intuitionbox}{Intuition: Photographing a 3D Object From Its Widest Side}
+Suppose points form a flat tilted pancake floating in 3D space. If you view it from straight above, the shadow preserves $99\%$ of all information in just 2D! \textbf{PCA} rotates your coordinate axes onto new orthogonal directions (\textit{Principal Components}) aligned along maximum data variance so you can safely discard flat, low-variance directions!
+\end{intuitionbox}
+
+\begin{algobox}{7-Step Principal Component Analysis (PCA) Algorithm (TB pp.\ 64--65)}
+\begin{enumerate}
+  \item Center the dataset by subtracting the column mean vector $\mathbf{m}$: $\mathbf{X}' = \mathbf{X} - \mathbf{m}$.
+  \item Compute the $d \times d$ covariance matrix $C$ of adjusted data $\mathbf{X}'$.
+  \item Compute eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_d$ and corresponding eigenvectors of $C$.
+  \item Sort eigenvectors in descending order of eigenvalues and inspect a \textbf{Scree Plot} (Fig.\ \ref{fig:m2_scree}) to retain top $k$ Principal Components (forming the Feature Vector matrix).
+  \item Form orthogonal projection matrix $A$ (rows = unit eigenvectors).
+  \item Transform data: $\mathbf{Y} = A(\mathbf{X} - \mathbf{m})$ (dimensionality reduced from $d$ to $k$).
+  \item Reconstruct original data cleanly via inverse transform: $\hat{\mathbf{X}} = A^T \mathbf{Y} + \mathbf{m}$ (Eqs.\ 2.55--2.59).
+\end{enumerate}
+\end{algobox}
+
+\subsubsection*{Worked Example 2.12: PCA Transformation \& Reconstruction (TB pp.\ 65--67) \pyq{BCS602 Model Q.3a / 12M}}
+Given two 2D points $\mathbf{x}_1 = (2, 6)^T$ and $\mathbf{x}_2 = (1, 7)^T$:
+\begin{enumerate}
+  \item \textbf{Mean Vector:} $\mathbf{m} = \left(\frac{2+1}{2},\ \frac{6+7}{2}\right)^T = \mathbf{(1.5,\ 6.5)^T}$.
+  \item \textbf{Mean-Adjusted Vectors:} $\mathbf{x}_1' = (0.5, -0.5)^T$, \quad $\mathbf{x}_2' = (-0.5, 0.5)^T$.
+  \item \textbf{Covariance Matrix $C$:}
+  Using $C = \frac{1}{N}\sum \mathbf{x}_i'\mathbf{x}_i'^T = \frac{1}{2}\left(\begin{bmatrix}0.25&-0.25\\-0.25&0.25\end{bmatrix} + \begin{bmatrix}0.25&-0.25\\-0.25&0.25\end{bmatrix}\right) = \begin{bmatrix}0.25&-0.25\\-0.25&0.25\end{bmatrix}$ ($\lambda_1 = \mathbf{0.5},\ \lambda_2 = \mathbf{0}$).
+  \textit{(Note: TB p.\ 66 sums without dividing by $N=2$ [i.e.\ $N-1=1$], giving $C = \begin{bmatrix}0.5&-0.5\\-0.5&0.5\end{bmatrix}$ with $\lambda_1 = 1, \lambda_2 = 0$; eigenvectors are identical!)}
+  \item \textbf{Normalized Orthogonal Matrix $A$:} Eigenvectors $\mathbf{v}_1 = \frac{1}{\sqrt{2}}\begin{bmatrix}-1\\1\end{bmatrix}$ and $\mathbf{v}_2 = \frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}$ give $A = \frac{1}{\sqrt{2}}\begin{bmatrix}-1&1\\1&1\end{bmatrix}$ ($AA^T = I$).
+  \item \textbf{PCA Transform ($Y = A X'$):}
+  \[
+    Y = \frac{1}{\sqrt{2}}\begin{bmatrix}-1&1\\1&1\end{bmatrix}\begin{bmatrix}0.5&-0.5\\-0.5&0.5\end{bmatrix}
+    = \begin{bmatrix}-\frac{1}{\sqrt{2}} & +\frac{1}{\sqrt{2}}\\ 0 & 0\end{bmatrix}
+    = \begin{bmatrix}-0.7071 & +0.7071\\ 0 & 0\end{bmatrix}.
+  \]
+  (Notice row 2 is completely $0$: all variance is captured along PC1!)
+  \item \textbf{Exact Inverse Proof ($\mathbf{X} = A^T Y + \mathbf{m}$):}
+  $A^T Y + \mathbf{m} = \frac{1}{\sqrt{2}}\begin{bmatrix}-1&1\\1&1\end{bmatrix}\begin{bmatrix}-1/\sqrt{2}&1/\sqrt{2}\\0&0\end{bmatrix} + \begin{bmatrix}1.5&1.5\\6.5&6.5\end{bmatrix} = \begin{bmatrix}0.5&-0.5\\-0.5&0.5\end{bmatrix} + \begin{bmatrix}1.5&1.5\\6.5&6.5\end{bmatrix} = \mathbf{\begin{bmatrix}2&1\\6&7\end{bmatrix}}$!
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.52\linewidth]{m2_scree.png}
+  \caption{PCA Scree Plot Showing Dominant Eigenvalue Variance Decay (TB Fig.\ 2.15).}
+  \label{fig:m2_scree}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Linear Discriminant Analysis (LDA) \& Singular Value Decomposition (SVD) [2.10.4--2.10.5]}
+\pyq{BCS602 Jun25 Q.4a / 10M}
+
+\begin{intuitionbox}{Intuition: Supervised Class Separation (LDA) \& Universal Matrix Compression (SVD)}
+PCA looks at overall spread blindly without checking class labels—which can accidentally flatten two classes right onto each other! \textbf{LDA} checks class labels to stretch distinct class centroids apart while shrinking each class cluster tightly. Meanwhile, \textbf{SVD} generalizes PCA to \textit{any rectangular $m \times n$ matrix} (images, recommender tables) cleanly!
+\end{intuitionbox}
+
+\textbf{1. Linear Discriminant Analysis (LDA) [2.10.4]:}
+A \textit{supervised} projection finding projection vector $V$ maximizing Fisher's separation ratio (Eqs.\ 2.60--2.65):
+\[
+  J(V) = \frac{V^T \sigma_B V}{V^T \sigma_W V} \implies \sigma_B V = \lambda \sigma_W V,
+\]
+where $\sigma_B = N_1(\boldsymbol{\mu}_1 - \boldsymbol{\mu})(\boldsymbol{\mu}_1 - \boldsymbol{\mu})^T + N_2(\boldsymbol{\mu}_2 - \boldsymbol{\mu})(\boldsymbol{\mu}_2 - \boldsymbol{\mu})^T$ measures \textbf{between-class scatter} and $\sigma_W$ measures \textbf{within-class scatter}. Transformed output is $Y = V_d^T \mathbf{x}$.
+
+\textbf{2. Singular Value Decomposition (SVD) [2.10.5]:}
+Decomposes any $m \times n$ matrix $A$ into $A = U S V^T$ (Eq.\ 2.66), where:
+(1) $U$ ($m \times m$) holds orthogonal eigenvectors of $AA^T$;
+(2) $V$ ($n \times n$) holds orthogonal eigenvectors of $A^T A$;
+(3) $S$ ($m \times n$) holds descending singular values $\sigma_i = \sqrt{\lambda_i}$ along its diagonal.
+Retaining top $k$ terms compresses images/matrices cleanly via $A_k = \sum_{i=1}^k \sigma_i \mathbf{u}_i \mathbf{v}_i^T$.
+
+\textbf{Worked Example 2.13: SVD of $A = \begin{bmatrix}1&2\\4&9\end{bmatrix}$ (TB pp.\ 68--69 / BCS602 Jun25 Q.4a):}
+\begin{enumerate}
+  \item $AA^T = \begin{bmatrix}1&2\\4&9\end{bmatrix}\begin{bmatrix}1&4\\2&9\end{bmatrix} = \begin{bmatrix}5&22\\22&97\end{bmatrix}$. Eigenvalues satisfy $\lambda^2 - 102\lambda + 1 = 0 \implies \lambda_1 = \mathbf{101.9902},\ \lambda_2 = \mathbf{0.0098}$.
+  \item Normalized eigenvectors of $AA^T$ give $U = \begin{bmatrix}0.2212 & -0.9752\\0.9752 & 0.2212\end{bmatrix}$.
+  \item $A^T A = \begin{bmatrix}17&38\\38&85\end{bmatrix}$ shares identical eigenvalues, giving $V = \begin{bmatrix}0.4082 & -0.9129\\0.9129 & 0.4082\end{bmatrix}$.
+  \item Singular Value matrix $S = \begin{bmatrix}\sqrt{101.9902} & 0\\ 0 & \sqrt{0.0098}\end{bmatrix} = \mathbf{\begin{bmatrix}10.099 & 0\\ 0 & 0.099\end{bmatrix}}$, verifying $U S V^T = A$.
+\end{enumerate}
+
+%======================================================================
+\section{Basics of Learning Theory (Chapter 3: 3.3, 3.4, 3.6)}
+%======================================================================
+
+\subsection{Designing a Machine Learning System (Chess / Checkers) [3.3]}
+\pyq{BCS602 Model Q.4a / 10M}
+
+\begin{intuitionbox}{Intuition: Blueprinting a Self-Taught Game Agent}
+To teach a computer to win Chess or Checkers without programming every opening move manually, an engineer must answer four design questions: What experience will it practice on? What exact function will it score? What math formula will hold that score? And how will it adjust weights after every game?
+\end{intuitionbox}
+
+\textbf{1. Four Core Design Choices:}
+\begin{enumerate}
+  \item \textbf{Choosing Training Experience:} \textit{Direct feedback} (every board paired with exact teacher move score) vs.\ \textit{Indirect feedback} (credit assignment knowing only final Win/Loss after many moves); plus teacher supervision vs.\ autonomous \textit{self-play} generating broad board coverage.
+  \item \textbf{Choosing the Target Function:} Define what to learn—either `ChooseMove(B) -> M` or a real-valued board evaluator $V(b) \to \mathbb{R}$ (preferred when searching legal candidate moves).
+  \item \textbf{Target Function Representation:} Express $\hat{V}(b)$ concisely as a weighted linear combination over board features (e.g.\ pawns, queens, threats, center control):
+  \[
+    \hat{V}(b) = w_0 + w_1 x_1 + w_2 x_2 + \dots + w_6 x_6.
+  \]
+  \item \textbf{Function Approximation Algorithm:} Update weights $w_i$ via LMS (Least Mean Squares) to minimize squared error $E = \sum_{b \in \text{train}} (V_{\text{train}}(b) - \hat{V}(b))^2$:
+  \[
+    w_i \leftarrow w_i + \mu \cdot \bigl(V_{\text{train}}(b) - \hat{V}(b)\bigr)\cdot x_i,
+  \]
+  where $\mu$ is a small learning-rate constant.
+\end{enumerate}
+
+\textbf{2. Four Architectural Components at Runtime:}
+(1) \textbf{Performance System} (plays games using current $\hat{V}$);
+(2) \textbf{Critic} (converts game trajectory into training pairs $(b, V_{\text{train}}(b))$);
+(3) \textbf{Generalizer} (adjusts weights $w_i$ via LMS to refine $\hat{V}$);
+(4) \textbf{Experiment Generator} (proposes fresh starting boards/exploratory openings).
+
+%----------------------------------------------------------------------
+\subsection{Concept Learning, Hypothesis Space Size \& Search Ordering [3.4.1--3.4.4]}
+\pyq{BCS602 Dec25 Q.4a / 10M}
+
+\begin{intuitionbox}{Intuition: Defining What Makes an Elephant an ``Elephant''}
+Show a child 5 animals labeled Yes/No (`Elephant` vs.\ non-elephant) across attributes like `Horns, Tail, Tusks, Color`. Concept learning searches through every possible rule combination to find the exact conjunctive pattern separating true elephants from impostors!
+\end{intuitionbox}
+
+\textbf{1. Hypothesis Representation [3.4.1]:}
+Each hypothesis $h$ is a conjunction of constraints across $m$ attributes using three notations:
+(1) `\texttt{?}' accepts \textit{any} attribute value (maximally general);
+(2) $\emptyset$ rejects \textit{all} values (maximally specific);
+(3) Specific value (e.g.\ `Black`, $\ge 9$) accepts only that exact constant.
+
+\textbf{2. Exact Hypothesis Space Size on Elephant Dataset [3.4.2] (TB Table 3.1, pp.\ 83--85):}
+The 8-attribute Elephant dataset (\texttt{Horns, Tail, Tusks, Paws, Fur, Color, Hooves, Size}) contains \textbf{7 binary attributes + 1 three-value attribute (\texttt{Color})}:
+\begin{itemize}
+  \item Binary attributes ($2$ values each): Horns, Tail, Tusks, Paws, Fur, Hooves, Size ($\{\text{Big, Medium}\}$).
+  \item Three-valued attribute: Color ($\{\text{Brown, Black, White}\}$).
+  \item \textbf{Instance Space ($|X|$):} $2^7 \times 3 = 128 \times 3 = \mathbf{384}$ distinct animal descriptions.
+  \item \textbf{Syntactically Distinct Hypotheses:} Including `\texttt{?}' and `$\emptyset$' gives $4$ choices for each binary attribute and $5$ choices for `Color`:
+  \begin{align*}
+    \text{7 binary attributes + 1 three-value attribute (Color)} &\implies 4^7 \times 5 = 16{,}384 \times 5 = \mathbf{81{,}920} \text{ syntactic hypotheses.}
+  \end{align*}
+  \item \textbf{Semantically Distinct Hypotheses:} Since any tuple containing at least one $\emptyset$ rejects everything (representing the exact same empty hypothesis), distinct meaningful concepts equal:
+  \[
+    1 + 3^7 \times 4 = 1 + 2{,}187 \times 4 = \mathbf{8{,}749} \text{ semantic hypotheses.}
+  \]
+\end{itemize}
+
+\textbf{3. Heuristic Search \& General-to-Specific Ordering [3.4.3--3.4.4]:}
+Hypothesis $h_j$ is \textit{more general than or equal to} $h_k$ ($h_j \ge_g h_k$) iff every instance covered by $h_k$ is also covered by $h_j$. Search proceeds either \textbf{Specific-to-General} (start at $\langle \emptyset,\dots,\emptyset \rangle$, generalize on positives, skip negatives---TB Ex.\ 3.2) or \textbf{General-to-Specific} (start at $\langle ?,\dots,? \rangle$, specialize on negatives while keeping positives covered---TB Ex.\ 3.3).
+
+%----------------------------------------------------------------------
+\subsection{Find-S Algorithm, Worked Examples \& Limitations [3.4.5]}
+\pyq{BIC703 Dec25/Jan26 Q.4a / 8M} \pyq{BCS602 Jun25 Q.4b / 10M, Make-Up Q.3b / 10M, Dec25 Q.4a / 10M}
+
+\begin{intuitionbox}{Intuition: Being As Cautious As Possible While Expanding Only on Positive Examples}
+Suppose you start believing ``nothing is an Elephant'' ($\langle \emptyset,\dots,\emptyset \rangle$). Seeing the first positive elephant forces you to copy its traits. Seeing another positive elephant whose size changed forces you to replace `Size` with a wildcard `?`. Whenever a negative dog appears, Find-S simply closes its eyes and skips it!
+\end{intuitionbox}
+
+\begin{algobox}{Algorithm 3.1: Find-S (Finding a Maximally Specific Hypothesis)}
+\begin{enumerate}
+  \item Initialize $h = \langle \emptyset, \emptyset, \dots, \emptyset \rangle$. Initialize $h$ directly to the first positive training instance.
+  \item For each subsequent training instance $\mathbf{x}$:
+  \begin{itemize}
+    \item If $\mathbf{x}$ is \textbf{Positive}: compare each attribute $a_i$ against $h_i$; if $h_i = x_i$ keep $h_i$, else replace $h_i$ with `\texttt{?}'.
+    \item If $\mathbf{x}$ is \textbf{Negative}: \textbf{ignore completely!}
+  \end{itemize}
+  \item Output the final hypothesis $h$.
+\end{enumerate}
+\end{algobox}
+
+\textbf{Worked Trace 1 --- Elephant 8-Attribute Dataset \pyq{BCS602 Dec25 Q.4a / 10M}:}
+\begin{itemize}
+  \item $I_1$ (Yes): $(\text{No, Short, No, No, No, Black, No, Big}) \implies h_1 = \langle \text{No, Short, No, No, No, Black, No, Big} \rangle$.
+  \item $I_2$ (No): Ignored!
+  \item $I_3$ (Yes): $(\text{No, Short, Yes, No, No, Black, No, Medium}) \implies h_3 = \langle \text{No, Short, ?, No, No, Black, No, ?} \rangle$.
+  \item $I_4$ (No): Ignored!
+  \item $I_5$ (Yes): $(\text{No, Short, Yes, Yes, Yes, Black, No, Big}) \implies h_5 = \mathbf{\langle \text{No, Short, ?, ?, ?, Black, No, ?} \rangle}$.
+\end{itemize}
+
+\textbf{Worked Trace 2 --- 6-Attribute Job Offer Dataset (TB Ex.\ 3.4, p.\ 89):}
+\begin{itemize}
+  \item $I_1(+)$: $(\ge 9,\ \text{Yes},\ \text{Exc},\ \text{Good},\ \text{Fast},\ \text{Yes}) \implies h_1 = \langle \ge 9,\ \text{Yes},\ \text{Exc},\ \text{Good},\ \text{Fast},\ \text{Yes} \rangle$.
+  \item $I_2(+)$: $(\ge 9,\ \text{Yes},\ \text{Good},\ \text{Good},\ \text{Fast},\ \text{Yes}) \implies h_2 = \langle \ge 9,\ \text{Yes},\ ?,\ \text{Good},\ \text{Fast},\ \text{Yes} \rangle$.
+  \item $I_3(-)$: Skipped by Find-S.
+  \item $I_4(+)$: $(\ge 9,\ \text{Yes},\ \text{Good},\ \text{Good},\ \text{Slow},\ \text{No}) \implies h_4 = \mathbf{\langle \ge 9,\ \text{Yes},\ ?,\ \text{Good},\ ?,\ ? \rangle}$.
+\end{itemize}
+
+\textbf{Three Limitations of Find-S \pyq{BIC703 Dec25 Q.4a / 8M}:}
+(1) Completely ignores negative training examples, so it cannot tell if a hypothesis contradicts negative facts; (2) Returns only the single most-specific hypothesis rather than capturing all valid consistent hypotheses; (3) Fails silently if training data has noise/inconsistency, producing an overly specific or invalid rule.
+
+%----------------------------------------------------------------------
+\subsection{Version Spaces, List-Then-Eliminate \& Candidate Elimination [3.4.6]}
+\pyq{BIC703 Dec25/Jan26 Q.4b / 12M} \pyq{BCS602 Model Q.4b / 10M, Jun25 Q.3b / 10M, Make-Up Q.4a / 10M}
+
+\begin{intuitionbox}{Intuition: Squeezing the Answer Space Between Two Bookends ($S$ and $G$)}
+Instead of keeping only the tightest fence around positive points ($S$, like Find-S), \textbf{Candidate Elimination} builds \textit{two} boundaries simultaneously: a tight inner fence $S$ pushed outward by positive examples, and a wide outer fence $G$ pushed inward by negative examples. Any hypothesis sitting cleanly between $S$ and $G$ agrees with 100\% of the data!
+\end{intuitionbox}
+
+\textbf{Version Space ($VS_{H,D}$):} The complete subset of hypotheses $h \in H$ consistent with every observed positive and negative training example in dataset $D$.
+
+\begin{algobox}{Algorithms 3.2 \& 3.3: List-Then-Eliminate \& Candidate Elimination}
+\textbf{1.\ List-Then-Eliminate (Algo.\ 3.2):} Initialize $VS$ to every hypothesis in finite $H$; scan each training pair $(x, c(x))$ and remove all $h \in VS$ with $h(x) \ne c(x)$; output remaining $VS$. (Simple conceptually, but infeasible for large/infinite $H$.)\\
+\textbf{2.\ Candidate Elimination (Algo.\ 3.3):} Initialize $G_0 = \{\langle ?, \dots, ? \rangle\}$ and $S_0 = \{\langle \emptyset, \dots, \emptyset \rangle\}$. For each instance $d$:
+\begin{itemize}
+  \item \textbf{If $d$ is Positive:} Remove from $G$ any hypothesis inconsistent with $d$. For each $s \in S$ inconsistent with $d$, generalize $s$ minimally to cover $d$ while ensuring some $g \in G$ stays more general than $s$.
+  \item \textbf{If $d$ is Negative:} Remove from $S$ any hypothesis inconsistent with $d$. For each $g \in G$ inconsistent with $d$, add all minimal specializations $g'$ excluding $d$ (using differing attribute values from $S$) while keeping some $s \in S$ more specific than $g'$.
+\end{itemize}
+\end{algobox}
+
+\subsubsection*{Worked PYQ: 4-Attribute Job Offer Version Space \pyq{BIC703 Dec25/Jan26 Q.4b / 12M}}
+Training pairs (\texttt{CGPA, Interactiveness, Practical Knowledge, Logical Thinking} $\to$ \texttt{Job Offer}):
+\begin{itemize}
+  \item $I_1(+): (\ge 9,\ \text{Yes},\ \text{Exc},\ \text{Fast})$; \quad $I_2(+): (\ge 9,\ \text{Yes},\ \text{Good},\ \text{Fast})$;
+  \item $I_3(-): (\ge 8,\ \text{No},\ \text{Good},\ \text{Fast})$; \quad $I_4(+): (\ge 9,\ \text{Yes},\ \text{Good},\ \text{Slow})$.
+\end{itemize}
+\begin{enumerate}
+  \item \textbf{Step 1 ($I_1+$):} $S_1 = \langle \ge 9, \text{Yes, Exc, Fast} \rangle$, \quad $G_1 = \{ \langle ?, ?, ?, ? \rangle \}$.
+  \item \textbf{Step 2 ($I_2+$):} Attr 3 mismatches (`Exc` vs.\ `Good`), generalize $S$:
+  $S_2 = \langle \ge 9, \text{Yes, ?, Fast} \rangle$, \quad $G_2 = \{ \langle ?, ?, ?, ? \rangle \}$.
+  \item \textbf{Step 3 ($I_3-$):} $G_2$ falsely covers $(\ge 8, \text{No, Good, Fast})$. Specialize $G_2$ on attributes where $S_2 \ne I_3$ (Attr 1: $\ge 9$; Attr 2: $\text{Yes}$; note Attr 4 matches Fast so skipped):
+  \[
+    G_3 = \bigl\{ \langle \ge 9, ?, ?, ? \rangle,\ \langle ?, \text{Yes}, ?, ? \rangle \bigr\}, \qquad S_3 = \langle \ge 9, \text{Yes, ?, Fast} \rangle.
+  \]
+  \item \textbf{Step 4 ($I_4+$):} Check $G_3$ against $(\ge 9, \text{Yes, Good, Slow})$: both $\langle \ge 9, ?, ?, ? \rangle$ and $\langle ?, \text{Yes}, ?, ? \rangle$ match $I_4$! Generalize $S_3$ on Attr 4 (`Fast` vs.\ `Slow` $\to$ `\texttt{?}`):
+  \[
+    S_4 = \mathbf{\langle \ge 9, \text{Yes}, ?, ? \rangle}, \qquad
+    G_4 = \mathbf{\bigl\{ \langle \ge 9, ?, ?, ? \rangle,\ \langle ?, \text{Yes}, ?, ? \rangle \bigr\}}.
+  \]
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{m2_version_space_clean.png}
+  \caption{Final Version Space Bounded by $S_4$ and $G_4$ (BIC703 Dec25/Jan26 Q.4b).}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Modelling, Model Selection, Bias-Variance \& Cross-Validation [3.6.1--3.6.2]}
+\pyq{BCS/BIS602 Make-Up Q.4b / 10M}
+
+\begin{intuitionbox}{Intuition: Don't Grade Yourself Using Practice Questions You Already Memorized!}
+A student memorizing exact homework answers scores $100\%$ at home yet fails unseen exam problems (\textbf{Overfitting}). Conversely, refusing to study enough leaves them scoring poorly on both (\textbf{Underfitting}). Splitting data cleanly via \textbf{Cross-Validation} tests how well a model truly generalizes to unseen questions!
+\end{intuitionbox}
+
+\textbf{Four Basic ML Steps \& Parameters vs.\ Hyperparameters [3.6]:}
+The four ML pipeline steps are: (1) Choose algorithm matching task/data, (2) Feed training dataset to capture patterns, (3) Tune model parameters/hyperparameters, and (4) Evaluate trained model. \textbf{Parameters} are learned internally from training data (regression coefficients, decision splits), whereas \textbf{Hyperparameters} are set externally before training ($k$ in $k$-NN, depth of tree, $\lambda$ regularization).
+
+\textbf{Model Selection [3.6.1]:} Evaluates candidate models across two criteria: \textit{Model Performance} (low training \& test MSE $= \frac{1}{N}\sum(y_i - f(x_i))^2$) and \textit{Model Complexity}. Too little complexity causes \textbf{Underfitting (high bias)}; excessive complexity causes \textbf{Overfitting (high variance)}.
+
+\textbf{Re-Sampling / Cross-Validation Methods [3.6.2]:}
+\begin{enumerate}
+  \item \textbf{Holdout Method:} Simple single split into train/test (e.g.\ $70\%/30\%$). Fast, but evaluation varies sharply depending on which samples land in test.
+  \item \textbf{$k$-Fold Cross-Validation (Algo.\ 3.4, Fig.\ \ref{fig:m2_kcv}):} Splits data into $k$ equal folds; trains on $k-1$ folds and tests on the remaining fold across $k$ iterations, averaging test scores.
+  \item \textbf{Stratified $k$-Fold CV:} Preserves exact class ratios inside every fold (critical for imbalanced classes).
+  \item \textbf{Leave-One-Out CV (LOOCV, Algo.\ 3.5):} Sets $k = N$ (train on $N-1$, validate on $1$ sample $N$ times). Virtually zero bias, high compute cost.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{m2_kfold.png}
+  \caption{$k$-Fold Cross-Validation Partitioning Process (TB Fig.\ 3.4).}
+  \label{fig:m2_kcv}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Classifier Performance Metrics, ROC/AUC \& MDL [3.6.3]}
+
+\begin{intuitionbox}{Intuition: Why ``99\% Accuracy'' Can Still Be Deadly in Cancer Screening}
+If only $1\%$ of patients have cancer, a useless model predicting ``Healthy'' for \textit{everyone} achieves $99\%$ accuracy while missing $100\%$ of real cancer patients! \textbf{Sensitivity, Specificity, Precision, F1-Score}, and \textbf{ROC curves} measure exactly where errors happen.
+\end{intuitionbox}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Predicted vs.\ Actual Condition} & \textbf{Actual Disease (Cancer)} & \textbf{No Disease (Healthy)} \\
+\midrule
+\textbf{Predicted Positive} & True Positive ($TP$) & False Positive ($FP$ --- Type I error) \\
+\textbf{Predicted Negative} & False Negative ($FN$ --- Type II error) & True Negative ($TN$) \\
+\bottomrule
+\end{tabular}
+\caption{Binary Classification Confusion / Contingency Matrix (TB Table 3.4)}
+\end{table}
+
+\begin{formulabox}{Classifier Evaluation Metrics, ROC/AUC \& MDL}
+\begin{align*}
+  \textbf{Sensitivity / Recall} &= \frac{TP}{TP + FN}, &
+  \textbf{Specificity} &= \frac{TN}{TN + FP}, \\
+  \textbf{Precision (PPV)} &= \frac{TP}{TP + FP}, &
+  \textbf{NPV} &= \frac{TN}{TN + FN}, \\
+  \textbf{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN}, &
+  \textbf{F1-Score} &= \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}.
+\end{align*}
+\textbf{Minimum Description Length (MDL):} Formalizes Occam's Razor by balancing model description length $L(h)$ and data encoding error $L(D \mid h)$:
+\[
+  \text{MDL} = L(h) + L(D \mid h) = -\log p(\theta) - \log p(y \mid x, \theta).
+\]
+\end{formulabox}
+
+\textbf{Visual Evaluation (ROC \& Precision-Recall Curves, Fig.\ \ref{fig:m2_roc_fig}):}
+An \textbf{ROC Curve} plots True Positive Rate (\textit{Sensitivity}) vs.\ False Positive Rate ($1 - \text{Specificity}$) as the decision threshold varies from $0$ to $1$. The diagonal line equals a random coin toss ($\text{AUC}=0.5$); stronger classifiers bow toward the upper-left corner ($\text{AUC} \to 1.0$). When classes are severely imbalanced, \textbf{Precision-Recall Curves} provide a clearer picture than ROC.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{m2_roc.png}
+  \caption{Sample ROC Curve \& Area Under Curve (AUC) Classifier Comparison (TB Fig.\ 3.6).}
+  \label{fig:m2_roc_fig}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,84 @@
+\subsection{Q01. Classification of Digital Data \hfill \pyq{10M | BCS714D Jun/Jul-26 Makeup Q1a; BAD601 Jun-25 Q1a; BIS701 Q1b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Filing Cabinet vs.\ Tagged Folder vs.\ Shoebox}
+Think of an organization's digital data like three ways of storing office records. \textbf{Structured data} is a neatly ruled Excel ledger or relational table where every row has the exact same columns (ID, Name, Dept). \textbf{Semi-structured data} is like a folder of XML or JSON forms where each form carries descriptive tags (such as \texttt{<BookTitle>}), even if different forms include different optional fields. \textbf{Unstructured data} is a shoebox packed with emails, photos, videos, PDFs, and chat logs that obey no uniform table layout. According to Gartner estimates cited in the textbook, roughly \textbf{80\%} of enterprise data is unstructured, while structured and semi-structured data account for about \textbf{10\%} each.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+Digital data is any information stored, transmitted, and processed in electronic form, both inside an enterprise firewall and across external web or social platforms. Based on conformance to a predefined data model and ease of programmatic processing, Seema Acharya (TB1 Sec.\ 1.1) classifies digital data into three broad categories: \textbf{Structured Data}, \textbf{Semi-Structured Data}, and \textbf{Unstructured Data}. Understanding this classification allows enterprises to choose the right storage engines---such as RDBMS for rigid tables versus NoSQL document stores or Hadoop Distributed File System (HDFS) for semi-structured and unstructured Big Data.
+
+\subsubsection*{2. Classification Diagram}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{m1_fig1_1_classification.png}
+  \caption{Classification of digital data into structured, semi-structured, and unstructured data (TB1 Fig.\ 1.1).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Characteristics, Sources \& Issues}
+\begin{enumerate}
+  \item \textbf{Structured Data (TB1 Sec.\ 1.1.1):} Data that conforms strictly to a predefined data model or fixed schema (rows and columns) so that computer programs can store, query, and update it effortlessly. In an RDBMS, the number of rows (tuples/records) is called the \textbf{cardinality} of the relation, and the number of columns (attributes/fields) is called the \textbf{degree}.
+  \begin{itemize}
+    \item \textit{Sources:} RDBMS platforms (Oracle, IBM DB2, Microsoft SQL Server, MySQL, PostgreSQL, Teradata), spreadsheets, and On-Line Transaction Processing (OLTP) operational systems.
+    \item \textit{Ease of Working with Structured Data (TB1 Fig.\ 1.5):} (a) \textbf{Insert/Update/Delete} via SQL DML commands; (b) \textbf{Security} through mature encryption and tokenization; (c) \textbf{Indexing} to accelerate \texttt{SELECT} lookups; (d) \textbf{Scalability} by upgrading server horsepower; and (e) \textbf{Transaction Processing} guaranteed by \textbf{ACID} properties (Atomicity, Consistency, Isolation, Durability).
+  \end{itemize}
+
+  \item \textbf{Semi-Structured Data (TB1 Sec.\ 1.1.2):} Data that does not conform to a rigid relational table model yet possesses a \textbf{self-describing structure} using semantic tags or key--value markers. Metadata is present to identify fields, though it is insufficient for strict tabular enforcement.
+  \begin{itemize}
+    \item \textit{Key Characteristics:} Uses tags to segregate semantic elements and enforce record hierarchies; blends schema information directly with data values; allows entities of the same class to carry different attributes or differing attribute order.
+    \item \textit{Sources:} XML (eXtensible Markup Language, used in SOAP), JSON (JavaScript Object Notation, used in REST web services and stored natively by MongoDB and Couchbase), HTML pages, emails, and TCP/IP packets.
+  \end{itemize}
+
+  \item \textbf{Unstructured Data (TB1 Sec.\ 1.1.3):} Data that does not follow any predefined data model and cannot be organized easily into fixed rows and columns, making it hard to process with conventional SQL programs. Roughly 80--90\% of modern enterprise data falls into this category.
+  \begin{itemize}
+    \item \textit{Sources:} Web pages, images (JPEG, PNG), audio and video streams, free-form text, body of emails, chat messages, social media posts (Twitter/Facebook), and word-processing/PDF documents.
+    \item \textit{Issues with ``Unstructured'' Terminology (TB1 Sec.\ 1.1.3.1):} Even ``unstructured'' files often possess implied structure or file-system metadata (file name, owner, creation date, size). However, they remain classified as unstructured because analytical tasks target the \textit{free-form content} inside the file rather than its incidental metadata.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Examples Across All Three Formats}
+\textbf{(a) Structured Data (RDBMS Tables with Referential Integrity):} An \texttt{Employee} table (\texttt{EmpNo} [PK], \texttt{EmpName}, \texttt{Designation}, \texttt{DeptNo} [FK], \texttt{ContactNo}) links to a \texttt{Department} table on the common column \texttt{DeptNo}, enforcing strict data types and \texttt{NOT NULL} constraints:
+\begin{center}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{EmpNo} & \textbf{EmpName} & \textbf{Designation} & \textbf{DeptNo} & \textbf{ContactNo} \\
+\midrule
+E101 & Allen & Software Engineer & D1 & 0999999999 \\
+E102 & Simon & Consultant & D1 & 0777777777 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(b) Semi-Structured Data (Self-Describing JSON Document):}
+\begin{lstlisting}
+{
+  "_id": 9,
+  "BookTitle": "Fundamentals of Business Analytics",
+  "AuthorName": "Seema Acharya",
+  "Publisher": "Wiley India",
+  "YearOfPublication": "2011"
+}
+\end{lstlisting}
+
+\textbf{(c) Unstructured Data (Apache Server Log \& Email Body):}
+\begin{lstlisting}
+Log:   127.0.0.1 - frank [10/Oct/2000:13:55:36 -0700] "GET /apache_pb.gif HTTP/1.0" 200 2326
+Email: "Hey Joan, possible to send across the first cut on the Hadoop chapter by Friday?"
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.5cm}p{3.8cm}p{4.0cm}p{4.0cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Structured Data} & \textbf{Semi-Structured Data} & \textbf{Unstructured Data} \\
+\midrule
+Data Model & Rigid predefined relational schema & Self-describing tags/keys; no fixed table & No predefined data model \\
+Share (Gartner) & $\approx 10\%$ of enterprise data & $\approx 10\%$ of enterprise data & $\approx 80\%$ of enterprise data \\
+Schema vs.\ Data & Strictly separated from data & Blended with data values & Absent (or implied only) \\
+Storage & RDBMS (Oracle, MySQL), OLTP & XML/JSON files, Document NoSQL (MongoDB) & HDFS, Object/Blob stores, NoSQL \\
+Processing & Easy via SQL (ACID, indexing) & Moderate (parsers, XPath, JSON queries) & Difficult (NLP, Text Mining, UIMA) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway (\texttt{BIS701} Scheme: 2M List + 8M Explanation):} Always list all three types upfront with Gartner's 10\% / 10\% / 80\% split, draw Fig.\ 1.1, give concrete sources and a compact example for each, and close with the 5-row comparison table.

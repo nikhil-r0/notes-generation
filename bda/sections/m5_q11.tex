@@ -1,0 +1,44 @@
+\subsection{Q11. Structure of Web (Bow-Tie Graph), Topic-Sensitive PageRank \& Link Spam \hfill \pyq{10M | Core Syllabus (TB2 9.4.2, 9.4.4)}}
+
+\begin{intuitionbox}{Plain-English Intuition: City Road Networks, Subject-Matter Experts, and Fake Vote Farms}
+The World Wide Web behaves like a giant directed road map where one-way streets connect pages: a dense central downtown (\textbf{SCC}), highways feeding inward (\textbf{IN}), suburbs you can drive into but never return from (\textbf{OUT / Dead Ends}), and bypasses (\textbf{Tendrils \& Tubes}). Even on a map, generic fame isn't always helpful: searching ``Jaguar'' means something totally different to a zoologist than to an auto mechanic---\textbf{Topic-Sensitive PageRank} biases ranks toward a user's topic bag of words. Meanwhile, cheats build artificial link farms (\textbf{Link Spam}) to fake popularity, which search engines catch using TrustRank and power-law link-distribution plots.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Web Graph Structure (TB2 Sec.\ 9.4.2)}
+The Web is modeled as a directed graph $G = (V, E)$ where vertices represent pages (anchors) and directed edges represent hyperlinks. Two core principles govern web structure mining: (1)~anchor text on vertex $u$ describes the destination page $v$, and (2)~every hyperlink transfers authority from parent to child. Macroscopically, the Web forms a \textbf{Bow-Tie Structure}: a central Strongly Connected Component (\textbf{SCC}), an \textbf{IN} component linking into the SCC, an \textbf{OUT} component reachable from the SCC (including \textbf{Dead Ends} with zero out-links that reduce PageRank), \textbf{Tendrils/Tubes}, and \textbf{Disconnected} components.
+
+\subsubsection*{2. Architecture Diagram: Bow-Tie Web Graph Topology}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\linewidth]{m5_bowtie_web_graph.png}
+  \caption{Directed Web Graph topology highlighting IN, SCC core, OUT (dead ends), Tendrils/Tubes, and Disconnected pages (TB2 Sec.\ 9.4.2).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Web Graph Metrics, Topic-Sensitive PageRank \& Link Spam}
+\begin{enumerate}
+  \item \textbf{Seven Web Graph Mining Metrics (Sec.\ 9.4.2.2):} (1)~In-degree \& out-degree; (2)~\textbf{Closeness centrality} $C_c(v) = 1 / \sum_u \text{gdist}(v, u)$, where geodesic distance $\text{gdist}$ counts shortest-path edges (e.g., $v \rightarrow w \rightarrow u$ has $\text{gdist} = 2$); (3)~\textbf{Betweenness}; (4)~\textbf{PageRank \& LineRank}; (5)~\textbf{Hubs \& Authorities}; (6)~Community parameters (triangle count, clustering coefficient, $K$-neighbourhood); and (7)~Top-$K$ shortest paths.
+  \item \textbf{Topic-Sensitive PageRank $R_{TS}(v)$ (Sec.\ 9.4.4):} Standard PageRank computes one global topic-agnostic vector, whereas Topic-Sensitive PageRank biases random-surfer weights toward pages matching a queried topic's bag of words across $N_t$ topics $\{t_1, \dots, t_n\}$:
+  \[R_{TS}(v) = nc \left\{ (1 - \alpha_t)\cdot p(v) \sum_{u \in PA(v)} \frac{R(u)}{ch(u)} + \alpha_t E(v) \right\},\]
+  where $\alpha_t = 0$ for pages unrelated to topic $t$ and $\alpha_t > 0$ for topic-matching pages, creating an $N_t \times 1$ personalization vector per page.
+  \item \textbf{Link Spam \& Spam-Mass Detection (Sec.\ 9.4.4):} A spammer website $w_s$ boosts a target page $l_s$ by spinning up hundreds of supporting farm pages $a_{ls}$ that point exclusively to $l_s$ and trap rank from escaping. Engines counter link spam via TrustRank and \textbf{power-law plots} ($\log(\text{linking pages})$ vs.\ $\log(\text{in-degree})$): organic topics follow near-linear exponential decay ($N \propto e^{-d}$), whereas spam farms cause sharp spikes deviating from linearity.
+\end{enumerate}
+
+\subsubsection*{4. Worked Example: Topic Bias \& Geodesic Closeness Calculation}
+Suppose Web Graph pages $\{V, W, U\}$ have directed links $V \rightarrow W$ and $W \rightarrow U$ (no direct edge $V \rightarrow U$), so $\text{gdist}(V, W) = 1$ and $\text{gdist}(V, U) = 2$, yielding closeness $C_c(V) = \frac{1}{1 + 2} = 0.333$. Similarly, for a query on topic $t_1$ (``Data Analytics''), assigning topic surfing bias $\alpha_{t_1} = 0.25$ to pages tagged with analytics terms boosts $R_{TS}(\text{AnalyticsPage})$ over unrelated generic directories while keeping $\alpha_{t_1} = 0$ for off-topic link farms.
+
+\subsubsection*{5. Comparison Table: Global PageRank vs.\ Topic-Sensitive PageRank \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{5.3cm}p{5.4cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Standard PageRank $R(v)$} & \textbf{Topic-Sensitive PageRank $R_{TS}(v)$} \\
+\midrule
+Rank Vector Dimension & Single scalar per page across entire Web & $N_t \times 1$ personalization vector across $N_t$ topics \\
+Teleportation Bias $E(v)$ & Uniform across all $N$ pages ($1/N$) & Biased ($\alpha_t > 0$) toward topic bag-of-words pages \\
+Query Relevance & Topic-independent authority only & Combines link authority with query topic relevance \\
+Link Spam Resilience & Vulnerable to dense link-farm triangles & Isolated by topic-specific TrustRank \& power-law check \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Sketch the \textbf{Bow-Tie graph} + explain \textbf{Dead Ends}, quote \textbf{Closeness centrality} ($\text{gdist} = 2$ example), write the \textbf{Topic-Sensitive PageRank} biased formula ($R_{TS}$ with $\alpha_t$ and $N_t \times 1$ personalization vector), and explain \textbf{spam mass} ($w_s, l_s, a_{ls}$) detection via power-law deviation.

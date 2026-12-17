@@ -1,0 +1,77 @@
+\subsection{Q05. MongoDB Query Language: \texttt{find()}, \texttt{pretty()}, Operators, Regex \& Projections \hfill \pyq{10M | BCS714D Makeup Q6b; BAD601 Model Q6a, Q6b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Filtering Catalog Cards and Hiding Extra Columns}
+When you ask a librarian for books matching a rule, you usually state three things: (1) \textbf{which shelf} to search (the collection, e.g., \texttt{Students}), (2) \textbf{what condition} a book must satisfy (Selection Criteria, such as \texttt{Grade: "VII"} or name starting with \texttt{M}), and (3) \textbf{which lines} on the catalog card you actually want read aloud (Projection, such as showing \texttt{StudName} while suppressing \texttt{\_id}). Chaining \texttt{.pretty()} turns compact one-line JSON dumps into neatly indented, human-readable cards.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& General Query Syntax (TB1 Sec.\ 6.5.5)}
+Reading data in MongoDB relies primarily on \texttt{db.\textit{collection}.find(query, projection)} (returning a cursor over all matching documents) and \texttt{db.\textit{collection}.findOne(query, projection)} (returning only the first matching document). Unlike SQL \texttt{SELECT \textit{cols} FROM \textit{table} WHERE \textit{cond}}, MongoDB accepts two JSON objects: the first filters documents (\texttt{WHERE}), and the second controls column visibility (\texttt{SELECT} projection), where \texttt{1} includes a field, \texttt{0} excludes it, and \texttt{\_id} is shown unless explicitly suppressed with \texttt{\_id: 0}.
+
+\subsubsection*{2. General Syntax Blueprint}
+\begin{lstlisting}
+db.Students.find(
+  { Age: { $gt: 18 } },               // 1. Selection Criteria (SQL WHERE)
+  { StudRollNo: 1, Age: 1, _id: 0 }   // 2. Projection (SQL SELECT list; _id:0 suppresses _id)
+).pretty();                           // 3. Formatted multi-line JSON output (optional)
+\end{lstlisting}
+
+\subsubsection*{3. Detailed Breakdown: Query Operators, Logical Filters \& Regex}
+\begin{enumerate}
+  \item \textbf{Formatting with \texttt{pretty()} \& Single Retrieval via \texttt{findOne()}:} Calling \texttt{db.Students.find()} prints dense single-line JSON documents; chaining \texttt{.pretty()} indents nested fields across lines for readability. Calling \texttt{findOne()} returns the first matching document directly without needing a cursor.
+  \item \textbf{Projection (\texttt{1} Include vs.\ \texttt{0} Exclude):} Passing \texttt{\{StudName: 1, Grade: 1, \_id: 0\}} returns only \texttt{StudName} and \texttt{Grade} while hiding the default \texttt{\_id} field. Mixing inclusion (\texttt{1}) and exclusion (\texttt{0}) on other fields is invalid in a single projection, except for explicitly hiding \texttt{\_id: 0}.
+  \item \textbf{Relational Operators:} Using \texttt{\$eq}, \texttt{\$ne}, \texttt{\$gt}, \texttt{\$gte}, \texttt{\$lt}, and \texttt{\$lte}, queries perform exact equality, inequality (SQL \texttt{!=} / $<>$), and numeric or lexicographical range filtering inside selection documents (for example, \texttt{\{Grade: \{\$ne: "VII"\}\}}).
+  \item \textbf{Set Membership \& Logical Operators:} Multiple key--value pairs in one filter (e.g., \texttt{Grade: "VII"}, \texttt{Hobbies: "Ice Hockey"}) act as logical \textbf{AND}; \texttt{\$or} takes an array \texttt{[\{cond1\}, \{cond2\}]}; \texttt{\$in} matches any listed value (SQL \texttt{IN}), while \texttt{\$nin} excludes all listed values (SQL \texttt{NOT IN}).
+  \item \textbf{Pattern Matching with Regular Expressions:} Using \texttt{/pattern/} or \texttt{\$regex} replaces SQL \texttt{LIKE} wildcard queries: \texttt{/\^{}M/} matches names starting with \texttt{"M"} (\texttt{LIKE 'M\%'}), \texttt{/s\$/} matches names ending with \texttt{"s"} (\texttt{LIKE '\%s'}), and \texttt{/e/} or \texttt{\{\$regex: "e"\}} matches names containing \texttt{"e"} anywhere (\texttt{LIKE '\%e\%'}).
+\end{enumerate}
+
+\subsubsection*{4. Worked Solutions: Complete \texttt{Students} PYQ Lab Queries (TB1 Sec.\ 6.5.5)}
+Below are all standard TB1 and VTU exam queries on the \texttt{Students} collection alongside their exact MongoDB syntax:
+\begin{lstlisting}
+// 1. Exact filter + pretty formatting (BCS714D Makeup Q6b)
+db.Students.find({ StudName: "Aryan David" }).pretty();
+
+// 2. Projection: Display only StudName and Grade, suppressing _id
+db.Students.find({}, { StudName: 1, Grade: 1, _id: 0 });
+db.Students.find({ _id: 1 }, { StudName: 1, Grade: 1, _id: 0 }); // Filter _id:1 without showing _id
+
+// 3. Relational Operators: $eq and $ne (BCS714D Makeup Q6b)
+db.Students.find({ Grade: { $eq: "VII" } }).pretty();   // SQL: Grade = 'VII'
+db.Students.find({ Grade: { $ne: "VII" } }).pretty();   // SQL: Grade <> 'VII'
+
+// 4. Set Membership & Logical Operators: $in, $nin, AND, $or
+db.Students.find({ Hobbies: { $in:  ["Chess", "Skating"] } }).pretty();
+db.Students.find({ Hobbies: { $nin: ["Chess", "Skating"] } }).pretty();
+db.Students.find({ Grade: "VII", Hobbies: "Ice Hockey" }, { StudRollNo: 1, StudName: 1, _id: 0 });
+db.Students.find({ $or: [{ Grade: "VII" }, { Hobbies: "Ice Hockey" }] }).pretty();
+
+// 5. Regular Expressions (BAD601 Model QP Q6b & TB1 Sec. 6.5.5)
+db.Students.find({ StudName: /^B/ }).pretty();            // Starts with 'B' (LIKE 'B%')
+db.Students.find({ StudName: /^M/ }).pretty();            // Starts with 'M' (LIKE 'M%')
+db.Students.find({ StudName: /s$/ }).pretty();            // Ends with 's'   (LIKE '%s')
+db.Students.find({ StudName: { $regex: "e" } }).pretty(); // Contains 'e'    (LIKE '%e%')
+
+// 6. BAD601 Model Q6b Combined CRUD Script on Students
+db.Students.insert({ StudRollNo: "S101", StudName: "Simon David", Grade: "VII", Hobbies: "Net Surfing" });
+db.Students.find({ StudRollNo: "S101" }).pretty();
+db.Students.update({ StudName: "Rahul", Hobbies: "Cricket" }, { $set: { Hobbies: "Football" } });
+db.Students.remove({ Grade: "V" });
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: SQL Clauses vs.\ MongoDB \texttt{find()} Equivalents \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.8cm}p{4.8cm}p{5.4cm}@{}}
+\toprule
+\textbf{Query Operation} & \textbf{SQL Equivalent} & \textbf{MongoDB Shell Expression} \\
+\midrule
+Select specific columns & \texttt{SELECT StudName FROM Students} & \texttt{db.Students.find(\{\}, \{StudName:1, \_id:0\})} \\
+Not Equal comparison & \texttt{WHERE Grade != 'VII'} & \texttt{find(\{Grade: \{\$ne: "VII"\}\})} \\
+List membership & \texttt{WHERE Hobbies IN ('Chess','Skating')} & \texttt{find(\{Hobbies: \{\$in: ["Chess","Skating"]\}\})} \\
+Logical OR & \texttt{WHERE Grade='VII' OR Hobbies='Ice Hockey'} & \texttt{find(\{\$or: [\{Grade:"VII"\}, \{Hobbies:"Ice Hockey"\}]\})} \\
+Prefix wildcard & \texttt{WHERE StudName LIKE 'B\%'} & \texttt{find(\{StudName: /\^{}B/\})} or \texttt{\$regex: "\^{}B"} \\
+Suffix wildcard & \texttt{WHERE StudName LIKE '\%s'} & \texttt{find(\{StudName: /s\$/\})} or \texttt{\$regex: "s\$"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Always verify braces carefully in \texttt{find(criteria, projection)}: put \texttt{\_id: 0} in the \textit{second} JSON object, remember that comma-separated key--value pairs inside one object form an implicit \textbf{AND} whereas \texttt{\$or} takes an array \texttt{[...]}, and translate \texttt{LIKE 'X\%'} to \texttt{/\^{}X/} or \texttt{\{\$regex: "\^{}X"\}}.

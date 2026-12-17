@@ -1,0 +1,75 @@
+\subsection{Q08. Use Case for Pig: End-to-End ETL Processing on Hadoop \hfill \pyq{10M | BCS714D June/July 2026 Makeup Q8a (10M)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Why Big Data Warehouses Need a Staging Factory Before Storing Tables}
+Imagine an international retail company receiving messy daily invoices from hundreds of stores, billing platforms, and text logs. You cannot dump raw, duplicate-ridden CSVs straight into an executive SQL warehouse without corrupting quarterly revenue totals. \textbf{Apache Pig} acts as the automated \textbf{ETL (Extract--Transform--Load)} staging factory sitting in front of Hive or an enterprise Data Warehouse: it \textbf{extracts} heterogeneous ERP, accounting, and flat files onto HDFS, \textbf{transforms} them by validating rules, fixing bad fields, deduplicating rows, and standardizing codes, and \textbf{loads} clean, analytics-ready tables into the Data Warehouse.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition (TB1 Sec.\ 10.5)}
+The marquee enterprise deployment pattern for Apache Pig is \textbf{Extract--Transform--Load (ETL) processing} (TB1 Sec.\ 10.5). In traditional RDBMS warehousing, costly proprietary ETL servers choked on multi-terabyte daily log volumes and rigid schema validation. Hadoop + Apache Pig solves this scale bottleneck by performing all cleaning, normalization, deduplication, and value encoding natively across distributed commodity nodes in HDFS before final curated outputs are pushed to an analytical warehouse such as Apache Hive or an enterprise Data Warehouse (DW).
+
+\subsubsection*{2. Visual Diagrams: Pig ETL Processing Pipeline (TB1 Fig.\ 10.3)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\linewidth]{m4_fig10_3_pig_etl.png}
+  \caption{Pig ETL Processing architecture: ingesting ERP, Accounting, and Flat Files through Hadoop cleaning stages into a Data Warehouse (TB1 Fig.\ 10.3).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m4_pig_etl.png}
+  \caption{Detailed stage-by-stage Pig Latin ETL execution flow: HDFS Ingestion $\rightarrow$ Transform Operators $\rightarrow$ DW Load.}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: The Three ETL Stages \& Four Core Transformations (TB1 Sec.\ 10.5)}
+\begin{enumerate}
+  \item \textbf{Stage 1 --- Extract (Multi-Source Data Ingestion):} Enterprise feeds arrive from heterogeneous upstream operational systems---\textbf{ERP Systems}, \textbf{Accounting Databases}, and raw operational \textbf{Flat Files}. These files are landed into HDFS via Sqoop, Flume, or \texttt{hdfs dfs -put}, preserving every raw byte regardless of broken delimiters or missing columns.
+  \item \textbf{Stage 2 --- Transform (Four Textbook Cleaning Actions on Hadoop):} Apache Pig scripts launch parallel MapReduce pipelines across the Hadoop cluster to execute four critical transformation operations:
+  \begin{itemize}
+    \item \textit{Data Validation:} Rejects corrupt, malformed, or out-of-range tuples (such as negative invoice totals or null customer IDs) using \texttt{FILTER ... BY}.
+    \item \textit{Fixing Errors:} Repairs missing defaults, strips trailing whitespace, or corrects malformed dates via \texttt{FOREACH ... GENERATE} and custom UDFs.
+    \item \textit{Removal of Duplicates:} Eliminates repeated log transmissions or duplicate batch imports using \texttt{DISTINCT} or \texttt{GROUP} deduplication.
+    \item \textit{Encoding Values:} Converts heterogeneous textual flags or regional names into standardized Data Warehouse surrogate codes (e.g., normalizing \texttt{"us"}, \texttt{"USA"} $\rightarrow$ \texttt{"US"}).
+  \end{itemize}
+  \item \textbf{Stage 3 --- Load (Warehouse Materialization):} Once transformed, clean relations are written back to HDFS via \texttt{STORE ... INTO} in tab-delimited or structured columnar formats ready for direct querying by Apache Hive, BI dashboards, or downstream enterprise Data Warehouses.
+\end{enumerate}
+
+\subsubsection*{4. Worked Pig Latin ETL Script: Cleansing Raw Enterprise Accounting Feeds}
+\begin{lstlisting}
+-- EXTRACT: Load raw ERP & accounting transactions CSV from HDFS
+raw_tx = LOAD '/etl/input/erp_accounting.csv' USING PigStorage(',')
+         AS (tx_id:chararray, cust_id:chararray, amount:double, country:chararray);
+
+-- TRANSFORM 1 (Data Validation): Drop records with null customer IDs or invalid amounts
+valid_tx = FILTER raw_tx BY cust_id IS NOT NULL AND amount > 0.0;
+
+-- TRANSFORM 2 (Removal of Duplicates): Eliminate repeated batch export rows
+dedup_tx = DISTINCT valid_tx;
+
+-- TRANSFORM 3 (Fixing Errors & Encoding Values): Trim strings and standardize country codes
+clean_tx = FOREACH dedup_tx GENERATE
+             tx_id,
+             TRIM(cust_id) AS clean_cust_id,
+             ROUND(amount * 100.0) / 100.0 AS clean_amt,
+             UPPER(TRIM(country)) AS region_code;
+
+-- LOAD: Write verified, standardized records to HDFS warehouse staging table
+STORE clean_tx INTO '/etl/dw_staging/clean_transactions' USING PigStorage('\t');
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Apache Pig ETL vs.\ Traditional RDBMS ETL \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{ETL Dimension} & \textbf{Apache Pig ETL on Hadoop} & \textbf{Traditional RDBMS / GUI ETL} \\
+\midrule
+Hardware Scalability & Horizontal scale-out on commodity nodes & Expensive vertical scale-up on proprietary servers \\
+Schema Flexibility & Schema-on-read; tolerates noisy/missing fields & Strict schema validation rejects dirty batches early \\
+Parallel Execution & Automatic MapReduce DAG parallelism & Limited by single-server CPU/I/O bandwidth \\
+Transformation Style & Concise Pig Latin scripts + custom Java UDFs & Rigid drag-and-drop workflows or complex PL/SQL \\
+Cost Efficiency & Open-source Apache stack on commodity HDFS & High per-core licensing fees \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For \texttt{Makeup Q8a (10M)}, draw \textbf{TB1 Fig.\ 10.3} cleanly (Data Sources [ERP, Accounting, Flat Files] $\rightarrow$ Hadoop [Data validation, Fixing errors, Removal of duplicates, Encode value] $\rightarrow$ Data Warehouse), explain all 3 ETL phases and all 4 textbook cleaning operations, and include the complete 4-stage Pig Latin ETL script.

@@ -1,0 +1,65 @@
+\subsection{Q07. Processing Data with Hadoop \& YARN Architecture \hfill \pyq{10M | BCS714D Dec-25/Jan-26 Q4b, Jun/Jul-26 Q4a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Separating Building Security from Project Managers}
+In \textbf{Hadoop 1.0}, one overworked manager (\textbf{JobTracker}) had to do \textit{everything}---handing out server rooms (resource management), scheduling MapReduce tasks, and watching every worker---while fixed ``map slots'' and ``reduce slots'' sat idle if the wrong type of task arrived. \textbf{Hadoop 2.x YARN (Yet Another Resource Negotiator)} splits that job cleanly: a cluster-wide \textbf{ResourceManager} only rents out flexible \textbf{Containers} (CPU + RAM), while each job brings its own \textbf{ApplicationMaster} to run MapReduce, Spark, Storm, or Graph workloads on the same shared HDFS cluster.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+\textbf{Apache Hadoop YARN (Yet Another Resource Negotiator)} is the cluster resource management layer introduced in Hadoop 2.x to decouple resource allocation from job scheduling and monitoring (TB1 Sec.\ 5.12). Whereas Hadoop 1.0 coupled HDFS strictly to batch MapReduce via fixed map/reduce slots, YARN turns Hadoop into a general-purpose multi-engine platform capable of running batch (MapReduce), interactive (Tez), online (HBase), streaming (Storm), and in-memory (Spark) workloads concurrently over shared HDFS storage.
+
+\subsubsection*{2. Architecture Diagrams: Hadoop 1.x vs.\ 2.x \& YARN Execution}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{m2_fig5_27_h1_vs_h2.png}
+  \caption{Architectural shift from Hadoop 1.x (monolithic MapReduce) to Hadoop 2.x with YARN (TB1 Fig.\ 5.27).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m2_fig5_29_yarn.png}
+  \caption{YARN Architecture showing Client, ResourceManager, NodeManagers, ApplicationMaster, and Containers (TB1 Fig.\ 5.29).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: YARN Daemons, Containers \& 8-Step Execution}
+\textbf{Core YARN Daemons \& Abstractions (TB1 Sec.\ 5.12.4.1--5.12.4.2):}
+\begin{enumerate}
+  \item \textbf{Global ResourceManager (Master):} Arbitrates cluster resources across competing applications via two sub-components:
+  \begin{itemize}
+    \item \textit{Scheduler:} A pure resource allocator that assigns Containers based on capacity/fair policies; it does \textit{not} monitor or restart failed tasks.
+    \item \textit{ApplicationManager:} Accepts client job submissions, negotiates the initial Container for an ApplicationMaster, and restarts the ApplicationMaster on failure.
+  \end{itemize}
+  \item \textbf{NodeManager (Per-Node Slave):} Runs on each worker node, launches application Containers, monitors CPU/memory/disk/network usage, and reports health metrics to the ResourceManager.
+  \item \textbf{Per-Application ApplicationMaster:} Spawned per job inside a Container; negotiates further resource Containers from the ResourceManager and coordinates with NodeManagers to execute and monitor tasks.
+  \item \textbf{Container:} The fine-grained unit of resource allocation (e.g., \texttt{container\_0 = 2 GB, 1 CPU}; \texttt{container\_1 = 1 GB, 6 CPU}), replacing rigid Hadoop 1.0 map/reduce slots.
+\end{enumerate}
+
+\textbf{Eight Steps of YARN Job Execution (TB1 Fig.\ 5.29):}
+\begin{enumerate}
+  \item The client submits an application specification (sufficient to launch its ApplicationMaster).
+  \item The ResourceManager allocates a Container and launches the job's \textbf{ApplicationMaster}.
+  \item On boot-up, the ApplicationMaster registers with the ResourceManager so clients can query progress.
+  \item The ApplicationMaster negotiates required task Containers via the resource-request protocol.
+  \item Upon allocation, the ApplicationMaster sends Container launch specifications to the target \textbf{NodeManagers}.
+  \item Each NodeManager executes the task code inside its Container and reports status back to the ApplicationMaster.
+  \item Meanwhile, the client queries the ApplicationMaster directly for live status and progress updates.
+  \item Once finished, the ApplicationMaster deregisters with the ResourceManager and shuts down, freeing its Container.
+\end{enumerate}
+
+\subsubsection*{4. Worked Resource-Allocation Scenario}
+Suppose a YARN cluster has two 16\,GB / 8-core nodes running a Spark analytics job alongside a MapReduce ETL job. Instead of idle ``reduce slots'' blocking MapReduce mappers (as in Hadoop 1.0), YARN's ResourceManager dynamically grants Spark two \texttt{4\,GB, 2\,CPU} Containers and MapReduce four \texttt{2\,GB, 1\,CPU} Containers on the same nodes, reclaiming them immediately as each stage finishes.
+
+\subsubsection*{5. Comparison Table: Hadoop 1.x vs.\ Hadoop 2.x (YARN) \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Hadoop 1.0 (Classic MR)} & \textbf{Hadoop 2.x (YARN)} \\
+\midrule
+Daemons & Single JobTracker + TaskTrackers & ResourceManager + NodeManagers + per-app ApplicationMaster \\
+Resource Unit & Rigid fixed Map / Reduce slots & Fine-grained dynamic \textbf{Containers} (RAM + CPU) \\
+Supported Workloads & Batch MapReduce only & Batch (MR), Streaming (Storm), In-Memory (Spark), Graph, HBase \\
+NameNode Scaling & Single NameNode (memory bottleneck) & HDFS Federation (multiple NameNodes) + Active/Passive HA \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Draw Fig.\ 5.29 with the numbered arrows (1--8), explain the split between \textbf{Scheduler} vs.\ \textbf{ApplicationManager} inside ResourceManager, define \textbf{Container}, and close with the Hadoop 1.x vs.\ 2.x table.

@@ -1,0 +1,58 @@
+\subsection{Q07. Pig Philosophy, Design Principles \& When to Use Pig \hfill \pyq{10M | BCS714D Dec-25 Q8a, Jun/Jul-26 Q8a; BIS701 Dec-25 Q8a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Why Farm Pigs Inspired Apache Pig's Four Design Laws}
+Why give an enterprise Big Data platform a playful name like ``Pig''? Because real pigs thrive in almost any habitat, digest practically any food, respond well to domestication, and sprint surprisingly fast when needed. Apache Pig's creators turned those exact traits into a four-pillar software manifesto---\textbf{Pigs Eat Anything} (any data format or missing schema), \textbf{Pigs Live Anywhere} (HDFS, local files, cloud stores), \textbf{Pigs Are Domestic Animals} (extensible with custom UDFs), and \textbf{Pigs Fly} (rapid parallel MapReduce execution).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition (TB1 Sec.\ 10.4, 10.19--10.20)}
+The \textbf{Pig Philosophy} defines the four core architectural principles that distinguish Apache Pig from rigid relational databases and verbose Java MapReduce jobs. Unlike enterprise data warehouses that require strict schemas before a single byte can be loaded (\textit{schema-on-write}), Pig embraces schema-optional, location-independent data flows capable of ingesting messy web clickstreams, irregular XML/JSON logs, and structured CSV exports alike. Understanding this philosophy also clarifies \textit{when} Pig should be chosen over raw SQL or raw MapReduce (TB1 Sec.\ 10.19--10.20).
+
+\subsubsection*{2. Architecture Diagram: The Four Pillars of the Pig Philosophy}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{m4_fig10_2_pig_philosophy.png}
+  \caption{The Four Pillars of the Apache Pig Philosophy: Eat Anything, Live Anywhere, Domestic Animals, and Fly (TB1 Fig.\ 10.2).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Four Pillars \& Operational Guidelines (TB1 Sec.\ 10.4, 10.19--10.20)}
+\begin{enumerate}
+  \item \textbf{Pigs Eat Anything (Format \& Schema Flexibility):} Pig processes structured relational exports, semi-structured JSON/XML documents, and completely unstructured text logs identically. It can operate cleanly on datasets with missing fields, variable column counts, or completely omitted metadata schemas.
+  \item \textbf{Pigs Live Anywhere (Storage Independence):} Although Hadoop's \textbf{HDFS} is Pig's primary distributed target, Pig is deliberately designed not to remain locked to a single file system. Using execution flags (\texttt{-x local} vs.\ default MapReduce mode) and custom \texttt{LoadFunc}/\texttt{StoreFunc} adapters, Pig runs seamlessly on local Linux filesystems, HDFS clusters, HBase tables, or cloud object stores.
+  \item \textbf{Pigs Are Domestic Animals (User Extensibility):} Just as domestic animals can be trained for specialized tasks, Pig is built to be customized by engineers through \textbf{User-Defined Functions (UDFs)} written in Java, Python, or JRuby, alongside community plugins in \textbf{PiggyBank}. Domain-specific parsers, encryption helpers, and statistical scorers integrate directly into Pig Latin scripts.
+  \item \textbf{Pigs Fly (High-Speed Parallel Processing):} Pig translates short scripts into optimized multi-stage MapReduce DAGs that exploit multi-node data locality across Hadoop clusters. Multi-query optimization merges redundant scans so pipelines complete quickly with minimal developer coding time.
+  \item \textbf{When to Use vs.\ Not Use Pig (TB1 Sec.\ 10.19--10.20):} Use Pig when data arrives during complex multi-source ETL staging, when schemas vary across feeds, or when researchers need rapid iterative sampling. Avoid Pig when data is purely raw binary media (audio/video streams) or when strict sub-second real-time SLA latency forbids MapReduce batch startup overhead.
+\end{enumerate}
+
+\subsubsection*{4. Worked Example: Demonstrating Flexibility Without Fixed Schema}
+\begin{lstlisting}
+-- Pigs Eat Anything: Load irregular log lines WITHOUT declaring a rigid DDL schema
+raw_logs = LOAD '/logs/app_events.log' USING PigStorage(' ');
+
+-- Access positional fields $0 (timestamp), $1 (severity), $2 (message) dynamically
+errors = FILTER raw_logs BY $1 == 'ERROR';
+
+-- Pigs Are Domestic Animals: Apply custom UDF myudfs.CLEAN_MSG alongside built-in COUNT
+grouped = GROUP errors BY $0;
+summary = FOREACH grouped GENERATE group AS ts, COUNT(errors) AS err_count;
+
+-- Pigs Live Anywhere / Pigs Fly: Store aggregated summary in parallel to HDFS
+STORE summary INTO '/logs/error_summary';
+\end{lstlisting}
+Notice how positional notation (\texttt{\$0}, \texttt{\$1}) allows instant querying even before formal column names are registered in any warehouse catalog.
+
+\subsubsection*{5. Summary Table: Four Pig Philosophies vs.\ Technical Realizations \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.8cm}p{4.6cm}p{5.6cm}@{}}
+\toprule
+\textbf{Pig Philosophy Pillar} & \textbf{Plain-English Meaning} & \textbf{Concrete Technical Realization} \\
+\midrule
+\textbf{Pigs Eat Anything} & Ingests any structure or shape & Structured, semi-structured, schema-less positional fields (\texttt{\$0, \$1}) \\
+\textbf{Pigs Live Anywhere} & Works across storage backends & HDFS (\texttt{mapreduce} mode), local FS (\texttt{-x local}), HBase/S3 \\
+\textbf{Pigs Are Domestic Animals} & Easily trained/customized by devs & Custom Java/Python UDFs (\texttt{EvalFunc}) \& PiggyBank JARs \\
+\textbf{Pigs Fly} & Fast parallel batch throughput & Multi-query DAG optimization on distributed MapReduce nodes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For VTU \texttt{Q8a} questions (\texttt{BCS714D Dec-25 / Jun-26 / BIS701}), always sketch the 4-leaf cloverleaf diagram (\textbf{TB1 Fig.\ 10.2}), explain all four ``Pigs...'' rules with concrete technical justifications (schema-less ingestion, execution modes, UDFs, MapReduce parallelism), and conclude with 2 bullet rules on when to use vs.\ avoid Pig.

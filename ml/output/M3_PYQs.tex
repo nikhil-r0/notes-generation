@@ -1,0 +1,653 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{ansbg}{RGB}{248,252,248}
+\definecolor{tagbg}{RGB}{255,244,244}
+
+\newtcolorbox{qbox}[1]{
+  colback=tagbg, colframe=pyqcol, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.9pt
+}
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{verdictbox}{
+  colback=ansbg, colframe=green!45!black, left=7pt, right=7pt, top=4pt, bottom=4pt, boxrule=0.7pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 3 PYQ Solution Bank}\\
+\large Full Exam-Ready Model Answers (Theory \& Numericals)}
+\author{Tier 1 Primary: \textbf{BIC703} (Dec.2025/Jan.2026 \& June/July 2026)\\
+Tier 2 Supplementary: Syllabus-Valid \textbf{BCS602} Papers (Excludes 21CS54)}
+\date{\vspace{-0.4cm}\small Similarity-Based Learning (Ch.\ 4) \quad|\quad Regression Analysis (Ch.\ 5) \quad|\quad Decision Trees (Ch.\ 6)}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+%======================================================================
+\section{Tier 1: Primary BIC703 Exam Questions (Merged \& Priority Ordered)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q1: Weighted $k$-NN Classification Numerical (Student Dataset) [12M / 10M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.5b --- 12M]} Apply weighted $k$-NN algorithm using the given 8-row student dataset to classify the test instance $(7.6, 60, 8)$ where $k = 3$.\\
+\textbf{Also asked in:} \pyq{BCS602 Model QP Q.5b --- 10M} \pyq{BCS/BIS602 June/July 2025 Make-Up Q.6a --- 10M}
+\end{qbox}
+
+\textbf{Principle:} Standard $k$-NN gives all $k$ nearest neighbors equal weight ($1$ each). Weighted $k$-NN assigns each selected neighbor $i$ a voting weight inversely proportional to its Euclidean distance from the query $t$:
+\[
+  v_i = \frac{1}{d(t, \mathbf{x}_i)}, \qquad w_i = \frac{v_i}{\sum_{j=1}^{k} v_j} \quad \left(\text{so } \sum_{i=1}^{k} w_i = 1\right).
+\]
+We select the class $c^*$ with maximum summed normalized weight $W(c) = \sum_{i: y_i = c} w_i$.
+
+\textbf{Step 1 --- Compute Euclidean Distances from $t = (7.6, 60, 8)$ to All 8 Instances:}
+Using $d(t, \mathbf{x}_i) = \sqrt{(\text{CGPA}_i - 7.6)^2 + (\text{Assm}_i - 60)^2 + (\text{Proj}_i - 8)^2}$:
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccll@{}}
+\toprule
+\textbf{No.} & \textbf{CGPA} & \textbf{Assm.} & \textbf{Proj.} & \textbf{Result} & \textbf{Euclidean Distance to $t = (7.6, 60, 8)$} \\
+\midrule
+1 & 9.2 & 85 & 8 & Pass & $\sqrt{(9.2-7.6)^2 + (85-60)^2 + (8-8)^2} = \sqrt{2.56 + 625 + 0} = \sqrt{627.56} = 25.0512$ \\
+2 & 8.0 & 80 & 7 & Pass & $\sqrt{(8.0-7.6)^2 + (80-60)^2 + (7-8)^2} = \sqrt{0.16 + 400 + 1} = \sqrt{401.16} = 20.0290$ \\
+3 & 8.5 & 81 & 8 & Pass & $\sqrt{(8.5-7.6)^2 + (81-60)^2 + (8-8)^2} = \sqrt{0.81 + 441 + 0} = \sqrt{441.81} = 21.0193$ \\
+4 & 6.0 & 45 & 5 & Fail & $\sqrt{(6.0-7.6)^2 + (45-60)^2 + (5-8)^2} = \sqrt{2.56 + 225 + 9} = \sqrt{236.56} = \mathbf{15.3805}$ \\
+5 & 6.5 & 50 & 4 & Fail & $\sqrt{(6.5-7.6)^2 + (50-60)^2 + (4-8)^2} = \sqrt{1.21 + 100 + 16} = \sqrt{117.21} = \mathbf{10.8264}$ \\
+6 & 8.2 & 72 & 7 & Pass & $\sqrt{(8.2-7.6)^2 + (72-60)^2 + (7-8)^2} = \sqrt{0.36 + 144 + 1} = \sqrt{145.36} = \mathbf{12.0565}$ \\
+7 & 5.8 & 38 & 5 & Fail & $\sqrt{(5.8-7.6)^2 + (38-60)^2 + (5-8)^2} = \sqrt{3.24 + 484 + 9} = \sqrt{496.24} = 22.2764$ \\
+8 & 8.9 & 91 & 9 & Pass & $\sqrt{(8.9-7.6)^2 + (91-60)^2 + (9-8)^2} = \sqrt{1.69 + 961 + 1} = \sqrt{963.69} = 31.0434$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 2 --- Rank Distances and Pick $k = 3$ Nearest Neighbors:}
+\begin{enumerate}
+  \item \textbf{Instance 5:} $d_1 = 10.8264$ (Class = \textbf{Fail})
+  \item \textbf{Instance 6:} $d_2 = 12.0565$ (Class = \textbf{Pass})
+  \item \textbf{Instance 4:} $d_3 = 15.3805$ (Class = \textbf{Fail})
+\end{enumerate}
+
+\textbf{Step 3 --- Compute Inverse Distances and Normalized Weights:}
+Total inverse-distance sum:
+\[
+  S = \frac{1}{10.8264} + \frac{1}{12.0565} + \frac{1}{15.3805} = 0.09237 + 0.08294 + 0.06502 = \mathbf{0.24033}.
+\]
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Neighbor (S.No.)} & \textbf{Distance $d_i$} & \textbf{Inverse Distance $v_i = 1/d_i$} & \textbf{Normalized Weight $w_i = v_i / S$} & \textbf{Class} \\
+\midrule
+5 & 10.8264 & 0.09237 & $0.09237 / 0.24033 = \mathbf{0.38433}$ & Fail \\
+6 & 12.0565 & 0.08294 & $0.08294 / 0.24033 = \mathbf{0.34511}$ & Pass \\
+4 & 15.3805 & 0.06502 & $0.06502 / 0.24033 = \mathbf{0.27055}$ & Fail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 4 --- Aggregate Class Weights:}
+\[
+  W(\text{Fail}) = 0.38433 + 0.27055 = \mathbf{0.6549}, \qquad W(\text{Pass}) = \mathbf{0.3451}.
+\]
+\begin{verdictbox}
+\textbf{Final Answer:} Since $W(\text{Fail}) = 0.6549 > W(\text{Pass}) = 0.3451$, the test student $(7.6, 60, 8)$ is classified as \textbf{Fail}.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q2: ID3 Decision Tree Numerical (Job Offer Dataset) [12M / 14M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.6b --- 12M]} Assess a student's performance during this course of study and build a decision tree to predict whether a student will get a job offer or not using the 10-row dataset (\texttt{CGPA}, \texttt{Interactiveness}, \texttt{Practical Knowledge}, \texttt{Communication Skills}).\\
+\textbf{Also asked in:} \pyq{BCS602 Model QP Q.6a --- 14M} (discover root node / build tree using Entropy \& Information Gain via ID3).
+\end{qbox}
+
+\textbf{Dataset Summary ($N = 10$ rows):} Target \texttt{Job Offer} has \textbf{7 Yes} (rows 1, 2, 5, 6, 8, 9, 10) and \textbf{3 No} (rows 3, 4, 7).
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{S.No.} & \textbf{CGPA} & \textbf{Interactiveness} & \textbf{Practical Knowledge} & \textbf{Communication Skills} & \textbf{Job Offer} \\
+\midrule
+1 & $\ge 9$ & Yes & Very good & Good     & Yes \\
+2 & $\ge 8$ & No  & Good      & Moderate & Yes \\
+3 & $\ge 9$ & No  & Average   & Poor     & No  \\
+4 & $< 8$   & No  & Average   & Good     & No  \\
+5 & $\ge 8$ & Yes & Good      & Moderate & Yes \\
+6 & $\ge 9$ & Yes & Good      & Moderate & Yes \\
+7 & $< 8$   & Yes & Good      & Poor     & No  \\
+8 & $\ge 9$ & No  & Very good & Good     & Yes \\
+9 & $\ge 8$ & Yes & Good      & Good     & Yes \\
+10 & $\ge 8$ & Yes & Average  & Good     & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Formulas:}
+\begin{align*}
+  \text{Entropy}(T) &= -\sum_{i=1}^{m} p_i \log_2 p_i, \qquad
+  \text{Entropy\_Info}(T, A) = \sum_{j=1}^{v} \frac{|T_j|}{|T|} \text{Entropy}(T_j), \\
+  \text{Gain}(A) &= \text{Entropy}(T) - \text{Entropy\_Info}(T, A).
+\end{align*}
+
+\textbf{Iteration 1 --- Target Entropy of Root $T$:}
+\[
+  \text{Entropy}(T) = -\frac{7}{10}\log_2\left(\frac{7}{10}\right) - \frac{3}{10}\log_2\left(\frac{3}{10}\right)
+  = -(-0.3600 - 0.5211) = \mathbf{0.8813}.
+\]
+
+\textbf{Evaluate Each Candidate Attribute at Root:}
+\begin{enumerate}
+  \item \textbf{CGPA} ($\ge 9$: 4 rows [3Y, 1N]; $\ge 8$: 4 rows [4Y, 0N]; $<8$: 2 rows [0Y, 2N]):
+  \begin{align*}
+    \text{Entropy}(\ge 9) &= -\frac{3}{4}\log_2\frac{3}{4} - \frac{1}{4}\log_2\frac{1}{4} = \mathbf{0.8113}, \\
+    \text{Entropy}(\ge 8) &= 0 \text{ (pure Yes)}, \qquad \text{Entropy}(<8) = 0 \text{ (pure No)}, \\
+    \text{Entropy\_Info}(T, \text{CGPA}) &= \frac{4}{10}(0.8113) + \frac{4}{10}(0) + \frac{2}{10}(0) = \mathbf{0.3245}, \\
+    \text{Gain}(\text{CGPA}) &= 0.8813 - 0.3245 = \mathbf{0.5568}.
+  \end{align*}
+
+  \item \textbf{Interactiveness} (Yes: 6 rows [5Y, 1N]; No: 4 rows [2Y, 2N]):
+  \begin{align*}
+    \text{Entropy}(\text{Yes}) &= -\frac{5}{6}\log_2\frac{5}{6} - \frac{1}{6}\log_2\frac{1}{6} = \mathbf{0.6500}, \\
+    \text{Entropy}(\text{No}) &= -\frac{2}{4}\log_2\frac{2}{4} - \frac{2}{4}\log_2\frac{2}{4} = \mathbf{1.0000}, \\
+    \text{Entropy\_Info}(T, \text{Interact.}) &= \frac{6}{10}(0.6500) + \frac{4}{10}(1.0000) = \mathbf{0.7900}, \\
+    \text{Gain}(\text{Interact.}) &= 0.8813 - 0.7900 = \mathbf{0.0913}.
+  \end{align*}
+
+  \item \textbf{Practical Knowledge} (Very good: 2 [2Y,0N]; Good: 5 [4Y,1N]; Average: 3 [1Y,2N]):
+  \begin{align*}
+    \text{Entropy}(\text{VG}) &= 0, \qquad
+    \text{Entropy}(\text{Good}) = -\frac{4}{5}\log_2\frac{4}{5} - \frac{1}{5}\log_2\frac{1}{5} = \mathbf{0.7219}, \\
+    \text{Entropy}(\text{Average}) &= -\frac{1}{3}\log_2\frac{1}{3} - \frac{2}{3}\log_2\frac{2}{3} = \mathbf{0.9183}, \\
+    \text{Entropy\_Info}(T, \text{PK}) &= \frac{2}{10}(0) + \frac{5}{10}(0.7219) + \frac{3}{10}(0.9183) = \mathbf{0.6365}, \\
+    \text{Gain}(\text{PK}) &= 0.8813 - 0.6365 = \mathbf{0.2448}.
+  \end{align*}
+
+  \item \textbf{Communication Skills} (Good: 5 [4Y,1N]; Moderate: 3 [3Y,0N]; Poor: 2 [0Y,2N]):
+  \begin{align*}
+    \text{Entropy}(\text{Good}) &= \mathbf{0.7219}, \qquad \text{Entropy}(\text{Moderate}) = 0, \qquad \text{Entropy}(\text{Poor}) = 0, \\
+    \text{Entropy\_Info}(T, \text{Comm.}) &= \frac{5}{10}(0.7219) + \frac{3}{10}(0) + \frac{2}{10}(0) = \mathbf{0.3610}, \\
+    \text{Gain}(\text{Comm.}) &= 0.8813 - 0.3610 = \mathbf{0.5203}.
+  \end{align*}
+\end{enumerate}
+
+\textbf{Root Split Decision:} \textbf{CGPA} has the maximum Information Gain ($0.5568$), so \textbf{CGPA} becomes the root node:
+\begin{itemize}
+  \item Branch $\text{CGPA} \ge 8 \implies$ Pure leaf \textbf{Yes} (4/4 Yes).
+  \item Branch $\text{CGPA} < 8 \implies$ Pure leaf \textbf{No} (2/2 No).
+  \item Branch $\text{CGPA} \ge 9 \implies$ Impure subset of 4 instances (Rows 1, 3, 6, 8 $\implies$ 3 Yes, 1 No) needing Iteration 2.
+\end{itemize}
+
+\textbf{Iteration 2 --- Subset $\text{CGPA} \ge 9$ ($|S|=4$: 3 Yes, 1 No):}
+Parent subset entropy: $\text{Entropy}(S) = E(3,1) = \mathbf{0.8113}$.
+\begin{itemize}
+  \item \textbf{Interactiveness:} Yes (2Y,0N $\implies E=0$); No (1Y,1N $\implies E=1.0$). $\text{Gain} = 0.8113 - \frac{2}{4}(1.0) = \mathbf{0.3113}$.
+  \item \textbf{Practical Knowledge:} Very good (2Y,0N $\implies E=0$); Good (1Y,0N $\implies E=0$); Average (0Y,1N $\implies E=0$). $\text{Gain} = \mathbf{0.8113}$.
+  \item \textbf{Communication Skills:} Good (2Y,0N $\implies E=0$); Moderate (1Y,0N $\implies E=0$); Poor (0Y,1N $\implies E=0$). $\text{Gain} = \mathbf{0.8113}$.
+\end{itemize}
+Both \textbf{Practical Knowledge} and \textbf{Communication Skills} tie at maximum Gain ($0.8113$) and immediately produce pure leaf nodes! Following Textbook Fig.\ 6.4, select \textbf{Practical Knowledge} (Very good $\to$ Yes; Good $\to$ Yes; Average $\to$ No).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{m3_fig6_4_id3_tree.png}
+  \caption{Final ID3 Decision Tree for Job Offer Prediction (TB Fig.\ 6.4).}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Q3: Weighted 3-NN Numerical on 2D Dataset [8M]}
+\begin{qbox}{PYQ Tag}
+\textbf{[BIC703 June/July 2026 Q.6b --- 8M]} Given training data: $(1,2)\!\to\!\text{Yes}$, $(2,3)\!\to\!\text{Yes}$, $(3,3)\!\to\!\text{No}$, $(5,1)\!\to\!\text{No}$. Use the weighted 3-nearest neighbor algorithm with inverse distance weighting to determine the class of query $X = (2,2)$. Show all steps.
+\end{qbox}
+
+\textbf{Step 1 --- Compute Euclidean Distances from $X = (2,2)$:}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Instance} & $(X_1, X_2)$ & \textbf{Label} & \textbf{Distance Formula} & \textbf{Distance $d_i$} \\
+\midrule
+1 & $(1,2)$ & Yes & $\sqrt{(1-2)^2 + (2-2)^2} = \sqrt{1 + 0}$ & $\mathbf{1.0000}$ \\
+2 & $(2,3)$ & Yes & $\sqrt{(2-2)^2 + (3-2)^2} = \sqrt{0 + 1}$ & $\mathbf{1.0000}$ \\
+3 & $(3,3)$ & No  & $\sqrt{(3-2)^2 + (3-2)^2} = \sqrt{1 + 1}$ & $\mathbf{1.4142}$ \\
+4 & $(5,1)$ & No  & $\sqrt{(5-2)^2 + (1-2)^2} = \sqrt{9 + 1}$ & $3.1623$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 2 --- Select $k=3$ Nearest Neighbors:}
+Sorting ascending: Instance 1 ($d_1=1.0$, Yes), Instance 2 ($d_2=1.0$, Yes), and Instance 3 ($d_3=\sqrt{2}\approx 1.4142$, No). Instance 4 is excluded.
+
+\textbf{Step 3 --- Compute Inverse-Distance Weights ($v_i = 1/d_i$):}
+\begin{itemize}
+  \item $v_1 = 1/1.0 = \mathbf{1.0000}$ (Yes), \quad $v_2 = 1/1.0 = \mathbf{1.0000}$ (Yes), \quad $v_3 = 1/1.4142 = \mathbf{0.7071}$ (No).
+  \item Total inverse weight $S = 1.0 + 1.0 + 0.7071 = 2.7071$.
+  \item Normalized weights: $w_1 = w_2 = 1.0/2.7071 = 0.3694$, $w_3 = 0.7071/2.7071 = 0.2612$.
+\end{itemize}
+
+\textbf{Step 4 --- Weighted Class Voting:}
+\[
+  W_{\text{raw}}(\text{Yes}) = 1.0 + 1.0 = \mathbf{2.0000} \quad (\text{norm: } 0.7388), \qquad
+  W_{\text{raw}}(\text{No}) = \mathbf{0.7071} \quad (\text{norm: } 0.2612).
+\]
+\begin{verdictbox}
+\textbf{Final Answer:} Since $W(\text{Yes}) > W(\text{No})$, the predicted class for query $X = (2,2)$ is \textbf{Yes}.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q4: Locally Weighted Regression (LWR) Theory \& Role of $k$-NN [8M / 5M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.5b --- 8M]} Explain how the hypothesis function and cost function are adapted in LWR and describe the role of nearest neighbors in this method.\\
+\textbf{Related:} \pyq{BCS602 Model Q.5a(i) --- 5M} (LWR vs.\ Linear Regression), \pyq{BCS602 Dec.2025 Q.5b --- 3.5M}.
+\end{qbox}
+
+\textbf{1. Core Idea of LWR:} Global Linear Regression (OLS) fits one fixed line over all training data, causing high bias when the true curve bends. Locally Weighted Regression (LWR) is a \textbf{non-parametric, lazy, memory-based} method that fits a fresh local linear model \textit{centered around the query point $x$} using only its nearby neighbors.
+
+\textbf{2. Adaptation of Hypothesis Function:}
+Instead of a globally fixed parameter vector $\boldsymbol{\beta}$ trained once, LWR constructs a \textbf{query-dependent local linear hypothesis} evaluated specifically around test instance $x$:
+\[
+  \hat{y}(x) = h_{\boldsymbol{\beta}(x)}(x) = \beta_0 + \beta_1 x \quad \bigl(\text{or } \boldsymbol{\beta}(x)^T \mathbf{x}\bigr),
+\]
+where $\boldsymbol{\beta}(x)$ is re-optimized for every query $x$ and discarded afterward.
+
+\textbf{3. Adaptation of Cost Function via Gaussian Kernel Weights:}
+Standard OLS minimizes the unweighted squared error $J_{\text{OLS}}(\boldsymbol{\beta}) = \frac{1}{2}\sum_{i=1}^{N}(\hat{y}_i - y_i)^2$. LWR modifies this by multiplying each residual by a \textbf{non-negative proximity weight $w_i(x)$}:
+\[
+  J_{\text{LWR}}(\boldsymbol{\beta}) = \frac{1}{2} \sum_{i=1}^{k} w_i(x) \bigl(\hat{y}(\mathbf{x}_i) - y_i\bigr)^2,
+  \qquad
+  w_i(x) = \exp\!\left(-\frac{\|\mathbf{x}_i - x\|^2}{2\tau^2}\right).
+\]
+\begin{itemize}
+  \item \textbf{Near neighbors} ($\mathbf{x}_i \approx x$): exponent $\approx 0 \implies w_i \approx 1$ (errors strongly penalized, forcing an accurate local fit).
+  \item \textbf{Distant points} ($\|\mathbf{x}_i - x\| \gg \tau$): $w_i \to 0$ (errors ignored cleanly).
+  \item \textbf{Bandwidth $\tau$:} Controls neighborhood width. Small $\tau$ gives a narrow, curvy fit (risk of overfitting); large $\tau$ approaches global OLS (risk of underfitting).
+\end{itemize}
+
+\textbf{4. Role of Nearest Neighbors in LWR:}
+First, $k$-NN locates the $k$ closest points to $x$ so computation focuses purely on the relevant local region. Second, Gaussian weights continuously prioritize closer neighbors within those $k$ points over farther ones, reducing sensitivity to noisy outliers and allowing piecewise smooth approximation of non-linear functions (Fig.\ \ref{fig:pyq_lwr}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{m3_lwr_poly.png}
+  \caption{Global OLS straight line vs.\ LWR local fit and Polynomial curve.}
+  \label{fig:pyq_lwr}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Q5: Locally Weighted Regression (LWR) Numerical [8M]}
+\begin{qbox}{PYQ Tag}
+\textbf{[BIC703 June/July 2026 Q.6a --- 8M]} Consider the dataset of Salary (in Lakhs) vs.\ Expenditure (in Thousands): $(5, 25)$, $(1, 5)$, $(2, 7)$, $(1, 8)$. Apply Locally Weighted Regression.\\
+\textit{Exam Note:} As this question prints the exact Textbook Example 4.4 table without explicitly repeating the query parameters, state and solve with the textbook parameters: query $x = 2$, $k = 3$ nearest neighbors, bandwidth $\tau = 0.4$, and initial regression fit $a_0 = 4.72,\ a_1 = 0.62$.
+\end{qbox}
+
+\textbf{Step 1 --- Nearest Neighbors ($k = 3$) for Query $x = 2$:}
+Distances $|x_i - 2|$ are: Instance 1 ($|5-2|=3$), Instance 2 ($|1-2|=1$), Instance 3 ($|2-2|=0$), Instance 4 ($|1-2|=1$). Selecting $k=3$ closest leaves Instances 2, 3, and 4: $(1,5),\ (2,7),\ (1,8)$.
+
+\textbf{Step 2 --- Local OLS Line on Selected Subset ($n = 3$):}
+Mean $\bar{x} = \frac{1+2+1}{3} = 1.333$, mean $\bar{y} = \frac{5+7+8}{3} = 6.667$. Using textbook regression parameters $a_0 = 4.72,\ a_1 = 0.62$, the predicted values are:
+\[
+  \hat{y}_2 = 4.72 + 0.62(1) = \mathbf{5.34}, \quad
+  \hat{y}_3 = 4.72 + 0.62(2) = \mathbf{5.96}, \quad
+  \hat{y}_4 = 4.72 + 0.62(1) = \mathbf{5.34}.
+\]
+
+\textbf{Step 3 --- Gaussian Kernel Weights ($\tau = 0.4 \implies 2\tau^2 = 0.32$):}
+\begin{itemize}
+  \item For $x_2 = 1$: $w_2 = \exp\!\left(-\frac{(1-2)^2}{2(0.4)^2}\right) = e^{-3.125} = \mathbf{0.04394}$ (Textbook rounds to $0.043$).
+  \item For $x_3 = 2$: $w_3 = \exp\!\left(-\frac{(2-2)^2}{0.32}\right) = e^{0} = \mathbf{1.0000}$.
+  \item For $x_4 = 1$: $w_4 = e^{-3.125} = \mathbf{0.04394}$ (TB: $0.043$).
+\end{itemize}
+
+\textbf{Step 4 --- Weighted Cost Function $J(\boldsymbol{\beta})$:}
+\begin{align*}
+  J &= \frac{1}{2}\Bigl[w_2(\hat{y}_2 - y_2)^2 + w_3(\hat{y}_3 - y_3)^2 + w_4(\hat{y}_4 - y_4)^2\Bigr] \\
+    &= \frac{1}{2}\Bigl[0.04394(5.34 - 5)^2 + 1.0(5.96 - 7)^2 + 0.04394(5.34 - 8)^2\Bigr] \\
+    &= \frac{1}{2}\Bigl[0.04394(0.1156) + 1.0816 + 0.04394(7.0756)\Bigr] = \frac{1}{2}[0.00508 + 1.0816 + 0.31090] = \mathbf{0.6988}.
+\end{align*}
+\textit{(Note: Using TB's truncated $w=0.043$ yields $J = 0.6954$; TB p.\ 128 prints $0.6953$ due to intermediate rounding.)} Gradient descent or weighted normal equations $\boldsymbol{\beta} = (X^T W X)^{-1} X^T W \mathbf{y}$ then refine $a_0, a_1$ to minimize $J$.
+
+%----------------------------------------------------------------------
+\subsection{Q6: $k$-NN Learning Principle, Advantages \& Limitations [8M]}
+\begin{qbox}{PYQ Tag}
+\textbf{[BIC703 June/July 2026 Q.5a --- 8M]} Explain the principle of $k$-NN Learning. Mention advantages and limitations of this approach.
+\end{qbox}
+
+\textbf{Principle:} $k$-Nearest-Neighbors ($k$-NN) is a \textbf{non-parametric, supervised, lazy (instance-based)} algorithm based on the hypothesis that similar objects exist in close proximity in feature space. It stores the entire training dataset in memory and defers all computation until a test point $t$ arrives:
+\begin{enumerate}
+  \item Normalize numerical features (Min-Max $[0,1]$ or Z-score) so large-scale attributes do not dominate Euclidean distances.
+  \item Compute distance $d(t, \mathbf{x}_i) = \sqrt{\sum_{j=1}^m (t_j - x_{ij})^2}$ from $t$ to every stored instance $\mathbf{x}_i$ (or Hamming distance $0/1$ for categorical attributes).
+  \item Select the $k$ smallest distances (the $k$ nearest neighbors).
+  \item \textbf{Classification:} Output the majority class among the $k$ neighbors. \textbf{Regression:} Output the mean (or weighted mean) target value of the $k$ neighbors.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\linewidth]{m3_fig4_1_knn.png}
+  \caption{$k$-NN decision principle ($k=3$ classifies query $T$ into majority class).}
+\end{figure}
+
+\textbf{Advantages:}
+\begin{enumerate}
+  \item Very simple to understand and implement; makes no prior assumptions about data distribution (non-parametric).
+  \item Zero training cost ($O(1)$ training); new labeled points can be added instantaneously without retraining.
+  \item Naturally supports both multi-class classification and regression, learning arbitrarily complex non-linear decision boundaries.
+\end{enumerate}
+
+\textbf{Limitations:}
+\begin{enumerate}
+  \item \textbf{High testing cost \& memory footprint:} Must store all training data and compute $N$ distances for every prediction ($O(Nd)$ per query).
+  \item \textbf{Curse of dimensionality:} In high-dimensional spaces, distances between points become nearly uniform, degrading neighbor quality.
+  \item \textbf{Sensitive to $k$, feature scale, and noise:} Unscaled features skew distance; noisy points near boundaries distort small-$k$ predictions; imbalanced classes bias majority voting.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q7: Types of Regression Methods \& Limitations [8M / 10M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.5a --- 8M]} Show the different types of regression methods and list out their limitations.\\
+\textbf{Also asked in:} \pyq{BCS602 June/July 2025 Q.5b --- 7M} \pyq{BCS/BIS602 June/July 2025 Make-Up Q.5b --- 10M}
+\end{qbox}
+
+\textbf{Taxonomy of Regression Methods (Fig.\ \ref{fig:pyq_regtypes}):}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{m3_fig5_3_reg_types.png}
+  \caption{Taxonomy of Regression Methods (TB Fig.\ 5.3).}
+  \label{fig:pyq_regtypes}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Simple Linear Regression:} Models a linear straight-line relationship between \textbf{one} independent variable $x$ and \textbf{one} continuous dependent variable $y$:
+  \[
+    y = a_0 + a_1 x + e.
+  \]
+  \textit{Example:} Predicting weekly sales $y$ from advertising budget $x$.
+
+  \item \textbf{Multiple Linear Regression:} Uses \textbf{two or more} independent predictors $x_1, x_2, \dots, x_n$ to model one continuous response $y$:
+  \[
+    y = a_0 + a_1 x_1 + a_2 x_2 + \dots + a_n x_n + e.
+  \]
+  \textit{Example:} Predicting house price from area, number of rooms, and age.
+
+  \item \textbf{Polynomial Regression:} Models non-linear curved relationships as an $n$-th degree polynomial in $x$:
+  \[
+    y = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n + e.
+  \]
+  \textit{Example:} Modeling bacterial growth rate or vehicle braking distance against speed.
+
+  \item \textbf{Logistic Regression:} A classification algorithm (despite the name) that maps a linear score $z = a_0 + \mathbf{a}^T \mathbf{x}$ through the sigmoid function $p(x) = \frac{1}{1+e^{-z}}$ to output discrete class probabilities in $(0,1)$ (Binary or Multinomial).
+
+  \item \textbf{Ridge / Lasso Regression (Regularized):} Adds an $L_2$ ($\lambda \sum a_j^2$) or $L_1$ ($\lambda \sum |a_j|$) penalty to the OLS cost function to prevent overfitting and handle multicollinearity when predictors are highly correlated.
+\end{enumerate}
+
+\textbf{Limitations of Regression Methods:}
+\begin{enumerate}
+  \item \textbf{Sensitivity to Outliers:} Extreme anomalous points pull the OLS best-fit line aggressively because errors are squared.
+  \item \textbf{Minimum Sample Size Requirement:} Typically needs at least 10--20 observations per predictor to estimate reliable slopes.
+  \item \textbf{Multicollinearity:} Highly correlated independent predictors ($|r| \ge 0.9$) make $(X^T X)^{-1}$ unstable and inflate coefficient variance.
+  \item \textbf{Missing Data \& Linear Assumption:} Cannot operate on missing values without imputation; linear models fail completely when the true relationship is curved unless polynomial terms are added.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q8: Decision Tree Structure, Construction Procedures, Pros \& Cons [8M / 10M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.6a --- 8M]} Describe decision tree learning with its structure, advantages and disadvantages.\\
+\textbf{Also asked in:} \pyq{BCS602 Model Q.6b --- 6M} \pyq{BCS602 Jun25 Q.5c \& Q.6c --- 7M+7M} \pyq{Make-Up Q.6b --- 10M}
+\end{qbox}
+
+\textbf{Definition:} A Decision Tree is a supervised predictive model structured like an inverted tree that predicts target values by learning a hierarchy of \texttt{IF--THEN} rules inferred from training attributes. Each path from root to leaf is a conjunction of attribute tests, and the whole tree is a disjunction of those rules.
+
+\textbf{1. Structure of a Decision Tree (Fig.\ \ref{fig:pyq_dt_struct}):}
+\begin{itemize}
+  \item \textbf{Root Node / Decision Nodes (Squares):} Represent tests on input attributes; the root holds the best overall splitting attribute.
+  \item \textbf{Chance Nodes (Circles):} Represent probabilistic events or uncertainty in decision analysis.
+  \item \textbf{Branches (Arrows):} Represent distinct outcomes or value ranges of an attribute test.
+  \item \textbf{Leaf / Terminal Nodes (Triangles/Rectangles):} Hold the final predicted class label (classification) or mean numeric value (regression).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.47\linewidth}
+    \centering
+    \includegraphics[width=0.92\linewidth]{m3_fig6_1_dt_symbols.png}
+    \caption{Decision Tree Symbols (TB Fig.\ 6.1).}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\linewidth}
+    \centering
+    \includegraphics[width=0.92\linewidth]{m3_fig6_2_dt_example.png}
+    \caption{Sample Job Offer Decision Tree (TB Fig.\ 6.2).}
+  \end{minipage}
+  \label{fig:pyq_dt_struct}
+\end{figure}
+
+\textbf{2. Two-Step General Procedure:}
+\begin{algobox}{General Decision Tree Induction Algorithm (Algorithm 6.1)}
+\begin{enumerate}
+  \item \textbf{Tree Construction (Top-Down Recursive):} Start with the full dataset at the root. Find the best splitting attribute (maximizing Information Gain / Gain Ratio or minimizing Gini Index / SDR), split data into subsets along branches, and recurse until: (a) all instances in a subset share the same class, (b) no attributes remain, or (c) sample count falls below a threshold.
+  \item \textbf{Knowledge Inference (Classification):} Traverse from root down branches matching a test instance's attributes until reaching a leaf node, outputting its class label.
+\end{enumerate}
+\end{algobox}
+
+\textbf{3. Advantages:}
+(1) White-box model easy to interpret and convert to human-readable \texttt{IF--THEN} rules; (2) Handles both categorical and numerical data simultaneously; (3) Requires minimal feature scaling/normalization; (4) Explicitly highlights the most important attributes near the root; (5) Handles missing values (in C4.5/CART) and noisy datasets with pruning.
+
+\textbf{4. Disadvantages:}
+(1) High variance / instability---small perturbations in training rows can alter the entire tree structure; (2) Deep unpruned trees severely overfit noise; (3) Greedy locally optimal splits do not guarantee the globally optimal tree; (4) Can create biased splits toward multi-valued attributes under raw Information Gain; (5) Fails to model smooth linear boundaries cleanly without staircase approximations.
+
+%----------------------------------------------------------------------
+\subsection{Q9: Short Notes: Entropy, Information Gain \& Logistic Regression [4M + 4M]}
+\begin{qbox}{PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.5c --- 4M]} Define: (i) Entropy, (ii) Information Gain.\\
+\textbf{[BIC703 June/July 2026 Q.6c --- 4M]} Explain briefly Logistic Regression.
+\end{qbox}
+
+\textbf{Part A --- Entropy \& Information Gain [4M]:}
+\begin{itemize}
+  \item \textbf{Entropy:} An information-theoretic metric measuring the impurity, disorder, or uncertainty of target labels in a dataset $T$ with $m$ classes:
+  \[
+    \text{Entropy}(T) = -\sum_{i=1}^{m} p_i \log_2(p_i),
+  \]
+  where $p_i$ is the proportion of class $i$ in $T$. For binary classes, Entropy $= 0$ when pure (all instances same class) and $1.0$ at maximum uncertainty ($50\%$--$50\%$ split).
+  \item \textbf{Information Gain:} The expected reduction in entropy achieved by partitioning $T$ on attribute $A$ into subsets $T_1, \dots, T_v$:
+  \[
+    \text{Gain}(A) = \text{Entropy}(T) - \sum_{j=1}^{v} \frac{|T_j|}{|T|} \text{Entropy}(T_j).
+  \]
+  ID3 selects the attribute with maximum $\text{Gain}(A)$ as the splitting node.
+\end{itemize}
+
+\textbf{Part B --- Logistic Regression [4M]:}
+Logistic Regression is a supervised binary (or multinomial) classification algorithm predicting the probability $p(x) \in (0,1)$ of class $Y=1$. It feeds the linear combination $z = a_0 + \mathbf{a}^T\mathbf{x}$ through the \textbf{logistic (sigmoid) function}:
+\[
+  p(x) = \frac{1}{1 + e^{-z}} = \frac{1}{1 + e^{-(a_0 + a_1 x_1 + \dots + a_n x_n)}}, \qquad \log\!\left(\frac{p(x)}{1-p(x)}\right) = a_0 + \mathbf{a}^T\mathbf{x}.
+\]
+The decision threshold classifies $\hat{y} = 1$ if $p(x) \ge 0.5$ (i.e.\ $z \ge 0$) and $0$ otherwise. Parameters are learned via \textbf{Maximum Likelihood Estimation (MLE)} instead of OLS.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\linewidth]{m3_sigmoid.png}
+  \caption{Sigmoid activation mapping score $z$ cleanly to probability $p(x) \in (0,1)$.}
+\end{figure}
+
+%======================================================================
+\section{Tier 2: Syllabus-Valid BCS602 Numericals \& Additional Questions}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q10: Standard $k$-NN Numericals (Student \& KPSC Exam Datasets) [6M / 10M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 June/July 2025 Q.5a --- 6M; Make-Up Q.5a --- 10M]} Classify test student $(6.1, 40, 5)$ with $k=3$ on the 8-row (or 6-row Jun25) student dataset.\\
+\textbf{[BCS602 Dec.2025/Jan.2026 Q.5a --- 10M]} In the KPSC exam, classify candidate $(7, 6, 4)$ using $k=3$ on 5 training candidates.
+\end{qbox}
+
+\textbf{Part A --- Student Dataset $t = (6.1, 40, 5),\ k=3$:}
+Computing Euclidean distances from $t = (6.1, 40, 5)$:
+Row 1 $(9.2,85,8)$ Pass: $45.2063$; Row 2 $(8.0,80,7)$ Pass: $40.0950$; Row 3 $(8.5,81,8)$ Pass: $41.1796$; \textbf{Row 4 $(6.0,45,5)$ Fail: $5.0010$}; \textbf{Row 5 $(6.5,50,4)$ Fail: $10.0578$}; Row 6 $(8.2,72,7)$ Pass: $32.1311$; \textbf{Row 7 $(5.8,38,5)$ Fail: $2.0224$}; Row 8 $(8.9,91,9)$ Pass: $51.2332$.
+Nearest $k=3$ neighbors (even in the 6-row subset lacking Rows 6 \& 8): Row 7 ($2.0224$, Fail), Row 4 ($5.0010$, Fail), Row 5 ($10.0578$, Fail). Majority Vote ($3$ Fail vs.\ $0$ Pass) $\implies$ \textbf{Fail}.
+
+\textbf{Part B --- KPSC Exam Dataset ($t = (\text{GS}=7, \text{CS}=6, \text{Lang}=4),\ k=3$):}
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccll@{}}
+\toprule
+\textbf{No.} & \textbf{Gen.\ Studies} & \textbf{Comp.\ Sci.} & \textbf{Language} & \textbf{Eligible} & \textbf{Distance to $(7, 6, 4)$} \\
+\midrule
+1 & 4 & 3 & 5 & Fail & $\sqrt{(4-7)^2 + (3-6)^2 + (5-4)^2} = \sqrt{9 + 9 + 1} = \sqrt{19} = 4.3589$ \\
+2 & 6 & 7 & 8 & Pass & $\sqrt{(6-7)^2 + (7-6)^2 + (8-4)^2} = \sqrt{1 + 1 + 16} = \sqrt{18} = \mathbf{4.2426}$ \\
+3 & 6 & 8 & 6 & Pass & $\sqrt{(6-7)^2 + (8-6)^2 + (6-4)^2} = \sqrt{1 + 4 + 4} = \sqrt{9} = \mathbf{3.0000}$ \\
+4 & 5 & 5 & 4 & Fail & $\sqrt{(5-7)^2 + (5-6)^2 + (4-4)^2} = \sqrt{4 + 1 + 0} = \sqrt{5} = \mathbf{2.2361}$ \\
+5 & 8 & 8 & 9 & Pass & $\sqrt{(8-7)^2 + (8-6)^2 + (9-4)^2} = \sqrt{1 + 4 + 25} = \sqrt{30} = 5.4772$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Sorting distances gives $k=3$ nearest neighbors: Instance 4 ($2.2361$, Fail), Instance 3 ($3.0000$, Pass), Instance 2 ($4.2426$, Pass). Majority vote: \textbf{2 Pass vs.\ 1 Fail} $\implies$ Candidate is \textbf{Eligible (Pass)}.
+
+%----------------------------------------------------------------------
+\subsection{Q11: Nearest Centroid Classifier Algorithm \& Numerical [7M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 June/July 2025 Q.6a --- 7M]} Write the Nearest Centroid Classifier algorithm and apply it to predict the class of $(6,5)$ given Class A: $\{(3,1), (5,2), (4,3)\}$ and Class B: $\{(7,6), (6,7), (8,5)\}$. \pyq{Also BCS602 Dec.2025 Q.5b}
+\end{qbox}
+
+\textbf{Algorithm:} (1) For each class $c$, compute the class mean vector (centroid) $\boldsymbol{\mu}_c = \frac{1}{|C_c|} \sum_{\mathbf{x}_i \in C_c} \mathbf{x}_i$. (2) Given test instance $t$, compute Euclidean distance $d(t, \boldsymbol{\mu}_c)$ to every centroid. (3) Assign $t$ to $\arg\min_c d(t, \boldsymbol{\mu}_c)$.
+
+\textbf{Worked Solution:}
+\begin{enumerate}
+  \item \textbf{Centroids:}
+  \[
+    \boldsymbol{\mu}_A = \left(\frac{3+5+4}{3},\ \frac{1+2+3}{3}\right) = \mathbf{(4, 2)}, \qquad
+    \boldsymbol{\mu}_B = \left(\frac{7+6+8}{3},\ \frac{6+7+5}{3}\right) = \mathbf{(7, 6)}.
+  \]
+  \item \textbf{Distances to $t = (6,5)$:}
+  \[
+    d(t, \boldsymbol{\mu}_A) = \sqrt{(6-4)^2 + (5-2)^2} = \sqrt{13} = \mathbf{3.606}, \qquad
+    d(t, \boldsymbol{\mu}_B) = \sqrt{(6-7)^2 + (5-6)^2} = \sqrt{2} = \mathbf{1.414}.
+  \]
+  \item \textbf{Verdict:} Since $1.414 < 3.606$, test point $(6,5)$ is assigned to \textbf{Class B}.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q12: Conceptual Distinctions in Regression Analysis [6M / 10M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 June/July 2025 Q.6b --- 6M]} Distinguish between: (i) Regression and Correlation, (ii) Regression and Causation, (iii) Linearity and Non-linearity relationships.\\
+\textbf{[BCS602 Model QP Q.5a(ii) --- 5M]} Distinguish between Multiple Linear Regression and Logistic Regression.
+\end{qbox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.7cm}p{5.8cm}p{5.8cm}@{}}
+\toprule
+\textbf{Concept Pair} & \textbf{Concept A} & \textbf{Concept B} \\
+\midrule
+\textbf{Regression vs.\ Correlation} & \textbf{Regression:} Asymmetric directional predictive equation $y = a_0 + a_1 x$; predicts dependent $y$ from $x$. & \textbf{Correlation:} Symmetric scalar $r \in [-1, +1]$ ($r_{xy} = r_{yx}$) measuring linear strength/direction only. \\
+\textbf{Regression vs.\ Causation} & \textbf{Regression:} Captures statistical association only; cannot prove $x$ causes $y$ without controlled experiments. & \textbf{Causation:} Change in $x$ directly forces change in $y$; spurious correlation may arise from hidden confounders. \\
+\textbf{Linearity vs.\ Non-Linearity} & \textbf{Linear:} Constant rate of change represented by a straight line/hyperplane ($y = a_0 + a_1 x$). & \textbf{Non-Linear:} Varying slope (curves, polynomials, exponentials, e.g.\ $y = x^2$ or $a_0 + a_1 x + a_2 x^2$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Multiple Linear Regression vs.\ Logistic Regression:}
+Multiple Linear Regression outputs a continuous unbounded value $y = a_0 + \sum a_j x_j$ estimated by Ordinary Least Squares ($\mathbf{a} = (X^T X)^{-1} X^T \mathbf{y}$) assuming normally distributed residuals. Logistic Regression outputs bounded class probabilities $p(x) = \frac{1}{1+e^{-(a_0+\mathbf{a}^T\mathbf{x})}} \in (0,1)$ estimated by Maximum Likelihood Estimation (MLE) without requiring normally distributed errors.
+
+%----------------------------------------------------------------------
+\subsection{Q13: Linear \& Polynomial Regression Numerical (Week vs.\ Sales) [10M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 Dec.2025/Jan.2026 Q.6a --- 10M]} Explain Linear Regression and Polynomial Regression, and apply linear regression to predict the 7th week sales for $x = \{1,2,3,4,5\}$, $y = \{1.2, 1.8, 2.6, 3.2, 3.8\}$ (in thousands).
+\end{qbox}
+
+\textbf{Theory:} \textit{Linear Regression} models $y = a_0 + a_1 x + e$ minimizing $\sum (y_i - \hat{y}_i)^2$, giving slope $a_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}$ and intercept $a_0 = \bar{y} - a_1\bar{x}$. \textit{Polynomial Regression} extends this to curved data via $y = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n$, solved as a linear system $(X^T X)\mathbf{a} = X^T \mathbf{y}$ using polynomial feature columns $[1, x_i, x_i^2, \dots, x_i^n]$.
+
+\textbf{Worked Calculation ($n = 5$):}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$x_i$ & $y_i$ & $x_i - \bar{x}$ & $y_i - \bar{y}$ & $(x_i-\bar{x})(y_i-\bar{y})$ \\
+\midrule
+1 & 1.2 & $-2$ & $-1.32$ & $2.64$ \\
+2 & 1.8 & $-1$ & $-0.72$ & $0.72$ \\
+3 & 2.6 & $0$  & $+0.08$ & $0.00$ \\
+4 & 3.2 & $+1$ & $+0.68$ & $0.68$ \\
+5 & 3.8 & $+2$ & $+1.28$ & $2.56$ \\
+\midrule
+$\bar{x}=3.0$ & $\bar{y}=2.52$ & $\sum=0$ & $\sum=0$ & $\mathbf{\sum = 6.60}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+With $\sum (x_i - \bar{x})^2 = (-2)^2 + (-1)^2 + 0 + 1^2 + 2^2 = 10$:
+\[
+  a_1 = \frac{6.60}{10} = \mathbf{0.66}, \qquad
+  a_0 = 2.52 - 0.66(3.0) = \mathbf{0.54} \implies \hat{y} = 0.54 + 0.66x.
+\]
+\textbf{7th Week Prediction ($x = 7$):} $\hat{y}(7) = 0.54 + 0.66(7) = \mathbf{5.16}$ thousand (5,160 units).
+
+%----------------------------------------------------------------------
+\subsection{Q14: ID3 Decision Tree Numerical (Company Profit Up/Down) [10M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 Dec.2025/Jan.2026 Q.6b --- 10M]} Explain the ID3 algorithm and solve the 10-row Profit problem (\texttt{Age}, \texttt{Competition}, \texttt{Type} $\to$ \texttt{Profit} $\in \{\text{Up}, \text{Down}\}$).
+\end{qbox}
+
+\textbf{Dataset Summary ($N=10$ rows):} 5 \textbf{Down} (Rows 1--5) and 5 \textbf{Up} (Rows 6--10).
+\begin{itemize}
+  \item \textbf{Age:} Old: 3 rows [0 Up, 3 Down]; Mid: 4 rows [2 Up, 2 Down]; New: 3 rows [3 Up, 0 Down].
+  \item \textbf{Competition:} Yes: 4 rows [1 Up, 3 Down]; No: 6 rows [4 Up, 2 Down].
+  \item \textbf{Type:} S/W: 6 rows [3 Up, 3 Down]; H/W: 4 rows [2 Up, 2 Down].
+\end{itemize}
+
+\textbf{Iteration 1 --- Root Selection:}
+Target Entropy: $\text{Entropy}(T) = -\frac{5}{10}\log_2\frac{5}{10} - \frac{5}{10}\log_2\frac{5}{10} = \mathbf{1.0000}$.
+\begin{enumerate}
+  \item \textbf{Age:}
+  \[
+    \text{Entropy}(\text{Old}) = 0,\quad \text{Entropy}(\text{New}) = 0,\quad \text{Entropy}(\text{Mid}) = E(2,2) = 1.0000,
+  \]
+  \[
+    \text{Entropy\_Info}(T, \text{Age}) = \frac{3}{10}(0) + \frac{4}{10}(1.0) + \frac{3}{10}(0) = \mathbf{0.4000} \implies \text{Gain}(\text{Age}) = 1.0 - 0.4 = \mathbf{0.6000}.
+  \]
+  \item \textbf{Competition:}
+  \[
+    \text{Entropy}(\text{Yes}) = E(1,3) = 0.8113,\quad \text{Entropy}(\text{No}) = E(4,2) = 0.9183,
+  \]
+  \begin{align*}
+    \text{Entropy\_Info}(T, \text{Comp.}) &= \frac{4}{10}(0.8113) + \frac{6}{10}(0.9183) = \mathbf{0.8755}, \\
+    \text{Gain}(\text{Comp.}) &= 1.0 - 0.8755 = \mathbf{0.1245}.
+  \end{align*}
+  \item \textbf{Type:} Both S/W ($3\text{U},3\text{D}$) and H/W ($2\text{U},2\text{D}$) give $E=1.0$, so $\text{Entropy\_Info}=1.0$, $\text{Gain}(\text{Type}) = \mathbf{0.0000}$.
+\end{enumerate}
+
+\textbf{Root Node = Age} ($\text{Gain} = 0.6000$):
+$\text{Age}=\text{Old} \to \mathbf{Down}$ (pure); $\text{Age}=\text{New} \to \mathbf{Up}$ (pure); $\text{Age}=\text{Mid}$ has 4 rows: \texttt{(Yes, S/W, Down)}, \texttt{(Yes, H/W, Down)}, \texttt{(No, H/W, Up)}, \texttt{(No, S/W, Up)} ($E=1.0$).
+
+\textbf{Iteration 2 --- Branch $\text{Age} = \text{Mid}$ ($|S|=4$: 2 Up, 2 Down):}
+\begin{itemize}
+  \item \textbf{Competition:} Yes $\to (0\text{U}, 2\text{D}) \implies E=0$; No $\to (2\text{U}, 0\text{D}) \implies E=0$. Thus $\text{Gain}(\text{Comp.}) = \mathbf{1.0000}$.
+  \item \textbf{Type:} H/W $\to (1\text{U}, 1\text{D}) \implies E=1$; S/W $\to (1\text{U}, 1\text{D}) \implies E=1$. Thus $\text{Gain}(\text{Type}) = \mathbf{0.0000}$.
+\end{itemize}
+\begin{verdictbox}
+\textbf{Final ID3 Decision Rules:} (1) If $\text{Age} = \text{Old} \implies \mathbf{Down}$; (2) If $\text{Age} = \text{New} \implies \mathbf{Up}$; (3) If $\text{Age} = \text{Mid}$ AND $\text{Competition} = \text{Yes} \implies \mathbf{Down}$; (4) If $\text{Age} = \text{Mid}$ AND $\text{Competition} = \text{No} \implies \mathbf{Up}$.
+\end{verdictbox}
+
+\end{document}

@@ -1,0 +1,44 @@
+\subsection{Q08. Web Data Features, Web Mining Taxonomy \& Web Content Mining \hfill \pyq{10M | BCS714D Jun/Jul-26 Q10a, Makeup Q10a; BAD601 Jun-25 Q10b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Three Ways to Study a Giant Library --- Words, Book Links, or Visitor Footprints}
+Imagine analyzing a massive digital library. You can inspect \textbf{what is printed inside each page} (text, images, tables --- \textbf{Web Content Mining}), map \textbf{which pages cite or link to each other} (intra-document and inter-document hyperlinks --- \textbf{Web Structure Mining}), or study \textbf{how visitors browse and click from room to room} (HTTP server and application logs --- \textbf{Web Usage Mining}). Because web pages are dynamic, HTML-nested, redundant, and rich in multimedia, Web Mining blends NLP, database retrieval, and graph mining into one toolkit.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept, Web Data Characteristics \& Definition (TB2 Sec.\ 9.3--9.3.1)}
+\textbf{Web Mining} applies data mining, machine learning, information retrieval, and NLP algorithms to discover actionable patterns from web documents and services (\texttt{Raw Data} $\rightarrow$ \texttt{Patterns} $\rightarrow$ \texttt{Knowledge}). TB2 highlights nine core features of Web data: (1)~enormous volume and ready availability; (2)~heterogeneity across servers; (3)~multimedia variety (text, structured tables, lists, images, audio, video); (4)~mostly semi-structured nested HTML; (5)~intra-site and cross-site hyperlinks; (6)~redundant/mirrored content across pages; (7)~multi-section page layout (main content, ads, menus, navigation panels); (8)~interactive HTML forms; and (9)~dynamic, rapidly changing real-time content.
+
+\subsubsection*{2. Architecture Diagram: Web Mining Taxonomy}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m5_web_mining_taxonomy.png}
+  \caption{Three-branch Taxonomy of Web Mining by mined data source: Content, Structure, and Usage (TB2 Fig.\ 9.6).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Web Mining Taxonomy \& Web Content Mining (TB2 Sec.\ 9.3.1--9.3.2)}
+\begin{enumerate}
+  \item \textbf{Web Content Mining:} Extracts knowledge directly from web page content (text, images, audio, video, structured tables/lists) either by direct HTML scraping or faster index-based search engines.
+  \item \textbf{Web Structure Mining:} Discovers link topology from two perspectives: (i)~\textbf{Hyperlinks} connecting locations within a page (\textit{intra-document}) or across pages (\textit{inter-document}); and (ii)~\textbf{Document Structure} modeling the web as a directed graph where pages are vertices and hyperlinks are edges.
+  \item \textbf{Web Usage Mining:} Extracts browsing behavior from three log tiers: \textbf{Web Server Logs} (IP, page reference, timestamp), \textbf{Application Server Logs} (service diagnostics), and \textbf{Application-Level Logs} (fine-grained event audit trails).
+  \item \textbf{Web Content Pre-processing (Sec.\ 9.3.2.1):} Comprises HTML text stripping, noise cleaning, tokenization, \textbf{Porter Stemming} (\textit{closed, closing} $\rightarrow$ \textit{close}), stop-word removal (\textit{a, an, the, in, for}), computing \textbf{Collection Frequency ($CF_t$)} (total occurrences of $t$ across the corpus) vs.\ \textbf{Document Frequency ($DF_t$)} (number of documents containing $t$), computing per-document \textbf{TF}, and forming a Bag-of-Words vector.
+  \item \textbf{Web Content Mining Tasks \& Relevance Scoring:} Runs supervised \textbf{Classification}, unsupervised \textbf{Clustering} (using vector dot-product similarity), \textbf{Association Rules}, \textbf{Topic Identification \& Drift Analysis}, and \textbf{Concept Hierarchy Creation} (merging sub-clusters by domain/location/time). Relevance is scored by Document, Query, User-profile, or Role/Task relevance.
+\end{enumerate}
+
+\subsubsection*{4. Worked Example: Collection Frequency ($CF_t$) vs.\ Document Frequency ($DF_t$)}
+Suppose an e-commerce toy catalog contains $2{,}000$ product pages. Term \textit{``discount''} appears $1{,}555$ times across $550$ pages ($CF = 1{,}555, DF = 550$), while \textit{``sale''} appears $1{,}767$ times across $1{,}230$ pages ($CF = 1{,}767, DF = 1{,}230$). Even though both words have comparable total collection frequencies ($CF$), \textit{``sale''} spreads across more than twice as many documents ($DF$), making \textit{``discount''} far more selective when narrowing search results!
+
+\subsubsection*{5. Comparison Table: Three Web Mining Branches \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.1cm}p{3.6cm}p{3.6cm}p{3.7cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Web Content Mining} & \textbf{Web Structure Mining} & \textbf{Web Usage Mining} \\
+\midrule
+Primary Data Mined & Text, HTML, tables, images, audio/video & Hyperlinks (intra/inter) \& HTML DOM tree & Web server, app server \& clickstream logs \\
+Core Representation & Bag-of-Words, VSM, $CF_t/DF_t$, TF--IDF & Directed Web Graph $(V, E)$ & User--Session click matrices \\
+Key Algorithms & Naive Bayes, SVM, $K$-means, Association & PageRank, HITS, Community Detection & Session clustering, Markov/Sequential patterns \\
+Main Application & Categorizing \& ranking web documents & Authority ranking \& crawl optimization & Recommendations, UX design, fraud detection \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} List at least 6--7 features of Web data, draw \textbf{Fig.\ 9.6 (Content / Structure / Usage taxonomy)}, contrast \textbf{intra-document vs.\ inter-document hyperlinks} and the three log levels, detail Porter stemming and $CF_t$ vs.\ $DF_t$ in Web Content Mining, and finish with the 3-way Web Mining comparison table.

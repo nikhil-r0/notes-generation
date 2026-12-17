@@ -1,0 +1,67 @@
+\subsection{Q06. What is Pig, Key Features, Anatomy of Pig \& Pig on Hadoop \hfill \pyq{10M | BCS714D Dec-25 Q7c (5M), Makeup Q8b (10M); BAD601 Jun-25 Q8a (10M)}}
+
+\begin{intuitionbox}{Plain-English Intuition: A Conveyor-Belt Assembly Script Over MapReduce Machinery}
+Writing raw Java MapReduce code for routine multi-stage transformations is like assembling a car engine by hand every time you want to filter or reshape logs. \textbf{Apache Pig} (originally created at \textbf{Yahoo!}) gives data engineers a high-level procedural pipeline language called \textbf{Pig Latin}. Instead of coding \texttt{Mapper}, \texttt{Reducer}, and \texttt{Driver} classes manually, you write 4--5 concise pipeline steps (\texttt{LOAD} $\rightarrow$ \texttt{FILTER} $\rightarrow$ \texttt{FOREACH} $\rightarrow$ \texttt{STORE}), and Pig's execution engine automatically parses, optimizes, and compiles your data flow into parallel Hadoop MapReduce jobs over HDFS.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept, Definition \& Key Features (TB1 Sec.\ 10.1--10.1.1)}
+\textbf{Apache Pig} is an open-source, high-level data-analysis platform developed initially as a research project at \textbf{Yahoo!} to eliminate the boilerplate productivity bottleneck of raw Java MapReduce programming. Rather than forcing engineers to translate every join, filter, and aggregation into explicit key--value mapper/reducer classes, Pig provides a declarative-yet-procedural data-flow abstraction backed by Hadoop. Its four defining features are:
+\begin{enumerate}
+  \item \textbf{Parallel Data-Flow Engine:} Automatically translates scripts into directed acyclic graphs (DAGs) of MapReduce tasks that execute in parallel across nodes in a Hadoop cluster.
+  \item \textbf{Pig Latin Data-Flow Language:} Expresses \textit{how} data flows step-by-step across transformations using dynamic \textbf{relations} rather than rigid upfront SQL warehouse schemas.
+  \item \textbf{Rich Relational Operators:} Supplies built-in primitives for filtering (\texttt{FILTER}), projecting (\texttt{FOREACH}), joining (\texttt{JOIN}), grouping (\texttt{GROUP}), splitting (\texttt{SPLIT}), and sorting (\texttt{ORDER BY}).
+  \item \textbf{User-Defined Functions (UDFs):} Enables programmers to plug custom Java, Python, or JRuby functions directly into loading, filtering, transformation, and storing stages.
+\end{enumerate}
+
+\subsubsection*{2. Architecture Diagram: The Anatomy of Apache Pig}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\linewidth]{m4_fig10_1_pig_anatomy.png}
+  \caption{The Anatomy of Apache Pig: translating a Pig Latin script into MapReduce jobs on Hadoop (TB1 Fig.\ 10.1).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: Anatomy of Pig \& Pig on Hadoop (TB1 Sec.\ 10.2--10.3)}
+\begin{enumerate}
+  \item \textbf{Three Core Architectural Components (The Anatomy of Pig, Sec.\ 10.2):}
+  \begin{itemize}
+    \item \textit{Data Flow Language (Pig Latin):} Procedural scripting language in which each statement applies an operator to one or more input relations and produces a new output relation. Unlike imperative Java loops, Pig statements construct a lazy logical plan that only executes when a terminal command (\texttt{DUMP} or \texttt{STORE}) is encountered.
+    \item \textit{Interactive Shell (Grunt):} The interactive command-line shell where engineers prototype Pig Latin commands line-by-line, run distributed HDFS file utilities (\texttt{ls}, \texttt{mkdir}, \texttt{cat}), and invoke underlying UNIX shell tools without leaving the Pig prompt.
+    \item \textit{Pig Interpreter \& Execution Engine:} Compiles submitted Pig Latin scripts through six internal stages: (i) parses Pig Latin syntax into an abstract tree, (ii) validates column data types and optional schemas, (iii) runs logical and physical plan optimizations (such as pushing filters earlier), (iv) builds an optimized DAG of MapReduce jobs, (v) submits those jobs to Hadoop MapReduce, and (vi) monitors job execution progress until final output materialization.
+  \end{itemize}
+  \item \textbf{How Pig Runs on Hadoop (Sec.\ 10.3):} Pig relies natively on \textbf{HDFS} for fault-tolerant storage and \textbf{Hadoop MapReduce} (under YARN in Hadoop 2.x) for distributed execution. Pig reads source files from HDFS, spills intermediate job results inside temporary HDFS directories, and writes final output relations back to HDFS (while still supporting local mode via \texttt{-x local} for unit testing).
+  \item \textbf{Seven Capabilities Supported by Pig on Hadoop:} (1) HDFS file-system commands (\texttt{ls}, \texttt{mkdir}, \texttt{cat}, \texttt{copyFromLocal}), (2) UNIX shell commands (\texttt{sh}), (3) Full relational operators, (4) Positional parameters (\texttt{\$0}, \texttt{\$1}), (5) Common mathematical functions (\texttt{ABS}, \texttt{ROUND}, \texttt{SQRT}), (6) Custom Java/Python UDFs, and (7) Complex nested data structures (\textbf{Tuple}, \textbf{Bag}, \textbf{Map}).
+\end{enumerate}
+
+\subsubsection*{4. Worked Pig Latin Script: Step-by-Step Execution (TB1 Fig.\ 10.1)}
+\begin{lstlisting}
+-- Step 1 (Extract): Load comma-separated student records from HDFS into relation A
+A = LOAD 'student' USING PigStorage(',') AS (rollno:int, name:chararray, gpa:float);
+
+-- Step 2 (Transform - Filter): Keep only students achieving gpa > 4.0
+B = FILTER A BY gpa > 4.0;
+
+-- Step 3 (Transform - Project): Convert qualifying names to uppercase via built-in eval UDF
+C = FOREACH B GENERATE rollno, UPPER(name), gpa;
+
+-- Step 4 (Load / Materialize): Execute DAG and write output into HDFS directory 'myreport'
+STORE C INTO 'myreport';
+\end{lstlisting}
+Note that \texttt{A}, \texttt{B}, and \texttt{C} represent \textbf{relations} (bags of tuples), not mutable in-memory variables, and no MapReduce job launches until \texttt{STORE} triggers evaluation.
+
+\subsubsection*{5. Comparison Table: Pig Data-Flow vs.\ Raw Java MapReduce \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{5.3cm}p{5.4cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Apache Pig (Pig Latin)} & \textbf{Raw Java MapReduce} \\
+\midrule
+Programming Paradigm & High-level procedural data-flow scripting & Low-level imperative Java classes \\
+Code Volume & 5--10 lines for joins/filters/aggregations & 100+ lines of boilerplate Mapper/Reducer/Driver \\
+Built-In Optimizations & Automatic engine optimizer rewrites DAGs & Developer must tune combiners/joins manually \\
+Schema Requirement & Schema-optional; handles inconsistent schemas & Rigid custom parsing in Java code \\
+Best Fit & Rapid ETL pipelines (extract, clean, load) & Fine-grained custom binary/graph algorithms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Always sketch \textbf{Fig.\ 10.1} (Pig Latin Script + Grunt $\rightarrow$ Pig Interpreter's 6 steps $\rightarrow$ MapReduce Jobs $\rightarrow$ Hadoop/HDFS), clearly define all 3 architectural components of Pig's anatomy, list Pig's 7 supported capabilities on Hadoop, and illustrate execution with the 4-line \texttt{LOAD--FILTER--FOREACH--STORE} student script.

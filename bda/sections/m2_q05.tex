@@ -1,0 +1,68 @@
+\subsection{Q05. Anatomy of HDFS File Read and File Write Operations \hfill \pyq{10M | BCS714D Dec-25/Jan-26 Q4a, Jun/Jul-26 Q4b, Makeup Q3a; BAD601 Q4a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Asking a Librarian for Shelf Numbers vs.\ Passing Buckets Down a Line}
+In HDFS, the \textbf{NameNode} is the library catalog desk---it never carries heavy books (data blocks) itself; it only tells you which shelves (DataNodes) hold them. When \textbf{reading}, you ask the catalog desk for block locations, then walk directly to the nearest DataNode shelf to stream bytes via \texttt{FSDataInputStream}. When \textbf{writing}, you register a new file with the catalog desk, receive a list of three DataNodes forming a pipeline, and pass 64\,KB packets down the line like a bucket brigade while waiting for acknowledgments back through an \textbf{Ack Queue}.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+HDFS separates metadata coordination from bulk data transfer so the single NameNode never becomes a network bottleneck (TB1 Sec.\ 5.10.2--5.10.4). During a \textbf{File Read}, the HDFS client queries the NameNode once for block locations and streams blocks directly from the nearest DataNodes using \texttt{FSDataInputStream} / \texttt{DFSInputStream}. During a \textbf{File Write}, the client buffers writes into packets via \texttt{FSDataOutputStream} / \texttt{DFSOutputStream} and streams them through a three-DataNode replication pipeline governed by Hadoop's default \textbf{Rack-Aware Replica Placement Strategy}.
+
+\subsubsection*{2. Architecture Diagrams: File Read, File Write \& Replica Placement}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{m2_fig5_18_fileread.png}
+  \caption{Anatomy of HDFS File Read operation across Client, NameNode, and DataNodes (TB1 Fig.\ 5.18).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{m2_fig5_19_filewrite.png}
+  \caption{Anatomy of HDFS File Write operation showing Data Queue, Ack Queue, and DataNode pipeline (TB1 Fig.\ 5.19).}
+\end{figure}
+
+\subsubsection*{3. Step-by-Step Working: File Read, File Write \& Replica Placement}
+\textbf{Part A --- Anatomy of File Read (6 Steps, TB1 Sec.\ 5.10.2):}
+\begin{enumerate}
+  \item \textbf{Open File:} The client opens the desired file by calling \texttt{open()} on \texttt{DistributedFileSystem}.
+  \item \textbf{Get Block Locations:} \texttt{DistributedFileSystem} makes an RPC call to the NameNode to retrieve the DataNode addresses storing the file's first few blocks, and returns an \texttt{FSDataInputStream} wrapping \texttt{DFSInputStream}.
+  \item \textbf{Connect to Nearest DataNode:} The client calls \texttt{read()} on the stream; \texttt{DFSInputStream} connects to the closest DataNode holding the first block (minimizing network hops).
+  \item \textbf{Stream Block Data:} The client calls \texttt{read()} repeatedly to stream bytes directly from that DataNode to the client JVM.
+  \item \textbf{Switch to Subsequent Blocks:} Upon reaching the end of a block, \texttt{DFSInputStream} closes the connection with that DataNode and locates the best DataNode for the next block (fetching further block locations from the NameNode as needed).
+  \item \textbf{Close Stream:} After reading the entire file, the client calls \texttt{close()} on \texttt{FSDataInputStream}.
+\end{enumerate}
+
+\textbf{Part B --- Anatomy of File Write (7 Steps, TB1 Sec.\ 5.10.3):}
+\begin{enumerate}
+  \item \textbf{Create Request:} The client calls \texttt{create()} on \texttt{DistributedFileSystem}.
+  \item \textbf{NameNode Namespace Check:} \texttt{DistributedFileSystem} makes an RPC to the NameNode, which verifies that the file does not already exist and the client has permissions, then creates a metadata entry without allocating blocks yet and returns \texttt{FSDataOutputStream}.
+  \item \textbf{Packetize into Data Queue:} As the client writes bytes, \texttt{DFSOutputStream} splits data into packets and places them into an internal \textbf{Data Queue}, which is consumed by \texttt{DataStreamer}.
+  \item \textbf{Allocate Pipeline \& Stream Packets:} \texttt{DataStreamer} asks the NameNode to allocate a new block across a pipeline of suitable DataNodes (default $RF = 3$). \texttt{DataStreamer} streams packets to DataNode 1, which stores each packet locally and forwards it to DataNode 2, which forwards it to DataNode 3.
+  \item \textbf{Ack Queue Verification:} \texttt{DFSOutputStream} also maintains an \textbf{Ack Queue} of unacknowledged packets; a packet is removed from the Ack Queue only after \textit{all three} DataNodes in the pipeline acknowledge receipt.
+  \item \textbf{Client Close:} Once finished writing, the client calls \texttt{close()} on \texttt{FSDataOutputStream}.
+  \item \textbf{Flush \& Complete:} All remaining packets in the Data Queue are flushed to the DataNode pipeline and final acknowledgments are awaited before notifying the NameNode that file creation is complete.
+\end{enumerate}
+
+\textbf{Part C --- Default Replica Placement Strategy (TB1 Sec.\ 5.10.4, Fig.\ 5.20):} With $RF = 3$, Hadoop places the \textbf{1st replica} on the same node as the client (or a random node if off-cluster), the \textbf{2nd replica} on a node in a \textbf{different rack}, and the \textbf{3rd replica} on a \textbf{different node in that same remote rack}, balancing write bandwidth with rack-failure tolerance.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\linewidth]{m2_fig5_20_replica.png}
+  \caption{Default Hadoop 3-Replica Placement Strategy across Rack 1 and Rack 2 (TB1 Fig.\ 5.20).}
+\end{figure}
+
+\subsubsection*{4. Comparison Table: HDFS File Read vs.\ File Write \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{HDFS File Read} & \textbf{HDFS File Write} \\
+\midrule
+Entry API Call & \texttt{DistributedFileSystem.open()} & \texttt{DistributedFileSystem.create()} \\
+Stream Object & \texttt{FSDataInputStream} / \texttt{DFSInputStream} & \texttt{FSDataOutputStream} / \texttt{DFSOutputStream} \\
+Internal Buffers & Direct sequential block streaming & \textbf{Data Queue} + \textbf{Ack Queue} via \texttt{DataStreamer} \\
+NameNode Role & Returns ordered DataNode addresses per block & Checks permissions; allocates 3-node pipeline \\
+DataNode Flow & Client pulls from nearest single DataNode & Client pushes to DN1 $\rightarrow$ DN2 $\rightarrow$ DN3 pipeline \\
+Completion & Client calls \texttt{close()} on input stream & Flush packets, await all ACKs, notify NameNode \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Memorize the exact \textbf{6 Read steps} (\texttt{open} $\rightarrow$ \texttt{block locations} $\rightarrow$ \texttt{read nearest} $\rightarrow$ \texttt{repeat next block} $\rightarrow$ \texttt{close}) and \textbf{7 Write steps} (\texttt{create} $\rightarrow$ \texttt{RPC check} $\rightarrow$ \texttt{Data Queue} $\rightarrow$ \texttt{3-DN pipeline} $\rightarrow$ \texttt{Ack Queue} $\rightarrow$ \texttt{close} $\rightarrow$ \texttt{NameNode complete}) alongside Figs.\ 5.18, 5.19, and 5.20.

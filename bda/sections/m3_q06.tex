@@ -1,0 +1,74 @@
+\subsection{Q06. Query Modifiers (\texttt{count}, \texttt{sort}, \texttt{limit}, \texttt{skip}), Cursors \& Indexes \hfill \pyq{10M | BCS714D Dec-25 Q5b; BIS701 Dec-25 Q6a, Q6b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Paginated Book Reading and a Back-of-Book Index}
+Suppose a database search returns 10,000 student cards. Rather than dumping all 10,000 cards onto your desk at once, MongoDB gives you a bookmark called a \textbf{Cursor} that hands out 20 cards per batch (typing \texttt{it} fetches the next batch). You can attach delivery rules before reading: \texttt{count()} tallies the stack, \texttt{sort()} orders alphabetically or numerically, \texttt{skip()} jumps past earlier pages, and \texttt{limit()} caps how many cards you take. To avoid scanning every single card from page 1 when filtering a large collection, MongoDB maintains a B-tree \textbf{Index}---just like a textbook's back-of-book index that jumps straight to the right page, or even answers a query from the index alone (\textbf{Covered Index}).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Scope (TB1 Sec.\ 6.5.7, 6.5.12, 6.5.13)}
+When querying large MongoDB collections, \textbf{query modifiers}, \textbf{cursors}, and \textbf{indexes} control output volume, iteration order, and scan speed:
+\begin{enumerate}
+  \item \textbf{Cursor Modifiers (Sec.\ 6.5.7):} \texttt{count()}, \texttt{limit(n)}, \texttt{skip(n)}, and \texttt{sort(\{field: 1|-1\})} chain onto \texttt{find()} cursors before execution to aggregate totals, paginate results, and enforce ascending (\texttt{1}) or descending (\texttt{-1}) ordering.
+  \item \textbf{Cursors (Sec.\ 6.5.12):} Calling \texttt{find()} returns a pointer (cursor) to the result set rather than materializing every document into client RAM simultaneously. In the interactive shell, iterating an unassigned cursor displays up to 20 documents and pauses with \texttt{Type "it" for more}.
+  \item \textbf{Indexes \& Covered Queries (Sec.\ 6.5.13):} An \textbf{index} is a B-tree data structure (created automatically on \texttt{\_id} and manually via \texttt{ensureIndex()}) that avoids full collection scans (\texttt{BasicCursor}). A \textbf{Covered Index} satisfies all queried and projected fields strictly from the index without touching full documents on disk (\texttt{indexOnly: true}).
+\end{enumerate}
+
+\subsubsection*{2. Detailed Breakdown: Modifiers, Cursor Iteration \& Index Mechanics}
+\begin{enumerate}
+  \item \textbf{\texttt{count(\textit{criteria})}:} Returns the integer count of matching documents (equivalent to SQL \texttt{SELECT COUNT(*)}).
+  \item \textbf{\texttt{limit(n)} \& \texttt{skip(n)}:} \texttt{limit(n)} caps output to the first \texttt{n} documents (like SQL \texttt{LIMIT n} / Oracle \texttt{ROWNUM}); \texttt{skip(n)} discards the first \texttt{n} documents. Combining \texttt{skip(db.Students.count()-2)} displays only the last 2 records.
+  \item \textbf{\texttt{sort(\{key: 1 | -1\})}:} Sorts output ascending (\texttt{1}) or descending (\texttt{-1}). Compound sorting (e.g., \texttt{\{Grade: 1, Hobbies: -1\}}) orders by primary key first and breaks ties on secondary keys.
+  \item \textbf{Explicit Cursor Iteration:} Assigning \texttt{var c = db.alphabets.find()} prevents automatic 20-item exhaustion, allowing scripts to iterate using a \texttt{while (c.hasNext())} loop with \texttt{printjson(c.next())}, or via \texttt{find().forEach(...)}.
+  \item \textbf{Index Creation \& Query Plans:} Calling \texttt{ensureIndex(\{"Category": 1\})} builds an ascending B-tree index named \texttt{Category\_1}. \texttt{getIndexes()} lists index definitions, \texttt{stats()} reports \texttt{indexSizes}, \texttt{.hint()} forces an index, and \texttt{.explain()} reports \texttt{cursor} (\texttt{BtreeCursor}), \texttt{nscanned}, \texttt{nscannedObjects}, and \texttt{indexOnly}.
+\end{enumerate}
+
+\subsubsection*{3. Worked Code: \texttt{Students}, \texttt{alphabets} Cursors \& \texttt{books} Indexes}
+\begin{lstlisting}
+// A. Query Modifiers on "Students" (BCS714D Dec-25 Q5b & TB1 Sec. 6.5.7)
+db.Students.count();                                   // Count all students
+db.Students.count({ Grade: "VII" });                   // Count Grade VII students
+db.Students.find({ Grade: "VII" }).limit(3).pretty();  // First 3 Grade VII students
+db.Students.find().sort({ StudName: 1 }).pretty();     // Sort ascending by StudName
+db.Students.find().sort({ StudName: -1 }).pretty();    // Sort descending by StudName
+db.Students.find().skip(2).limit(3).pretty();          // Paginate: 3rd, 4th, 5th documents
+db.Students.find().skip(db.Students.count() - 2).pretty(); // Retrieve last 2 documents
+
+// B. Cursors on 26-Document "alphabets" Collection (TB1 Sec. 6.5.12)
+var cursor = db.alphabets.find();
+while (cursor.hasNext()) {
+  printjson(cursor.next());
+}
+db.alphabets.find().forEach(function(myrec) {
+  print("Alphabet is: " + myrec.alphabet);
+});
+
+// C. Indexes & Covered Index Query Plan on "books" (TB1 Sec. 6.5.13)
+db.books.ensureIndex({ "Category": 1 });               // Create ascending B-tree index
+db.books.getIndexes();                                 // Inspect "_id_" and "Category_1"
+db.books.stats();                                      // View indexSizes in bytes
+db.books.find({ "Category": "Web Mining" }).hint({ "Category": 1 }).explain();
+// Output fields: cursor: "BtreeCursor Category_1", indexOnly: false, nscanned <= total
+
+// Covered Index Query (excludes _id so MongoDB reads ONLY the B-tree index):
+db.books.find({ "Category": "Web Mining" }, { "Category": 1, _id: 0 })
+        .hint({ "Category": 1 })
+        .explain();                                    // Reports indexOnly: true, nscannedObjects: 0
+\end{lstlisting}
+
+\subsubsection*{4. Summary Table: Modifiers, Cursor Methods \& Index Inspection \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Feature / Method} & \textbf{Purpose} & \textbf{SQL / Performance Counterpart} \\
+\midrule
+\texttt{count(\{cond\})} & Counts matching documents & \texttt{SELECT COUNT(*) WHERE ...} \\
+\texttt{sort(\{f: 1 | -1\})} & Orders ascending (\texttt{1}) or descending (\texttt{-1}) & \texttt{ORDER BY f ASC / DESC} \\
+\texttt{limit(n)} / \texttt{skip(k)} & Bounds page size and offsets start position & \texttt{LIMIT n OFFSET k} / Oracle \texttt{ROWNUM} \\
+\texttt{hasNext()} / \texttt{forEach()} & Iterates cursor batch-by-batch without shell cap & Database cursor loop over large result sets \\
+\texttt{ensureIndex(\{k:1\})} & Builds B-tree index avoiding \texttt{BasicCursor} scan & \texttt{CREATE INDEX idx ON tbl(k)} \\
+\texttt{.hint(...).explain()} & Forces index \& prints \texttt{nscanned}, \texttt{indexOnly} & \texttt{EXPLAIN PLAN} + Index-Only Scan \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Remember exact shell capitalization (\texttt{ensureIndex}, \texttt{hasNext()}, \texttt{forEach()}), write \texttt{1} for ascending and \texttt{-1} for descending in \texttt{sort()}, and highlight how excluding \texttt{\_id: 0} turns an ordinary \texttt{Category\_1} query into a \textbf{Covered Index} (\texttt{indexOnly: true}) that avoids disk document fetches.

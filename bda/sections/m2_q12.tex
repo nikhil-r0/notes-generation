@@ -1,0 +1,48 @@
+\subsection{Q12. Compression in Hadoop MapReduce \hfill \pyq{8M | Syllabus 8.8}}
+
+\begin{intuitionbox}{Plain-English Intuition: Vacuum-Packing Clothes Before Shipping}
+When moving terabytes of MapReduce intermediate or final output across network racks and HDFS disks, raw text files waste both disk capacity and network bandwidth. Enabling a \textbf{Compression Codec} in Hadoop acts like vacuum-packing luggage: files shrink dramatically before writing or network transfer, then automatically unzip when a downstream Mapper or reader opens them.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+\textbf{Compression in Hadoop MapReduce} (TB1 Sec.\ 8.8) is the technique of encoding intermediate map outputs or final reducer output files using lossless algorithms so they occupy fewer bytes without losing data fidelity. In Hadoop, a \textbf{codec} (coder--decoder) is a Java class implementing the \texttt{CompressionCodec} interface (such as \texttt{GzipCodec}) to perform compression and decompression transparently during I/O. Compression delivers two primary benefits: (1) it \textbf{reduces HDFS storage space}, and (2) it \textbf{speeds up data transfer across the network}.
+
+\subsubsection*{2. Detailed Working: Codecs, Stages \& Splittability}
+\begin{enumerate}
+  \item \textbf{Configuring Output Compression in the Driver (TB1 Sec.\ 8.8):} In Hadoop MapReduce, output compression is enabled in the Driver's \texttt{Configuration} / \texttt{JobConf} object using two configuration calls: setting \texttt{mapred.output.compress} to \texttt{true} and binding the concrete codec class (e.g., \texttt{GzipCodec.class}) to \texttt{mapred.output.compression.codec}.
+  \item \textbf{Map-Output vs.\ Reduce-Output Compression:}
+  \begin{itemize}
+    \item \textit{Map-Output Compression:} Compresses intermediate key--value pairs written by Mappers to local disk before the Shuffle phase (\texttt{mapreduce.map.output.compress}), slashing network I/O during shuffle with fast codecs like Snappy or LZO.
+    \item \textit{Reduce-Output Compression:} Compresses the final output files (e.g., \texttt{part-r-00000.gz}) stored in HDFS (\texttt{mapred.output.compress}).
+  \end{itemize}
+  \item \textbf{Codec Selection \& Splittability Trade-off:} \texttt{GzipCodec} achieves high compression ratios but is \textit{not splittable} across HDFS block boundaries (a single Mapper must read an entire \texttt{.gz} file). Formats such as \texttt{BZip2Codec} or indexed \texttt{LZO} are splittable, whereas \texttt{SnappyCodec} prioritizes high compression/decompression speed for intermediate shuffle data.
+\end{enumerate}
+
+\subsubsection*{3. Worked Driver Program Configuration (TB1 Sec.\ 8.8)}
+\begin{lstlisting}
+Configuration conf = new Configuration();
+// Enable compression on final MapReduce output
+conf.setBoolean("mapred.output.compress", true);
+// Specify GzipCodec as the CompressionCodec implementation
+conf.setClass("mapred.output.compression.codec",
+              GzipCodec.class,
+              CompressionCodec.class);
+Job job = Job.getInstance(conf, "CompressedJob");
+\end{lstlisting}
+When the job completes, HDFS writes compressed output parts (for example, \texttt{part-r-00000.gz}) rather than plain-text files, automatically decompressing them whenever downstream MapReduce jobs read the directory via \texttt{TextInputFormat}. For a concrete quantitative example, suppose a MapReduce aggregation produces $100\text{ GB}$ of plain-text output. Enabling \texttt{GzipCodec} (typical $\approx 3.5\times$ text compression ratio) shrinks the stored HDFS footprint to roughly $28.6\text{ GB}$ across all three replicas---saving over $214\text{ GB}$ of raw replicated cluster disk space and proportionally cutting network transfer time during downstream reads. Similarly, enabling Snappy compression on intermediate Map outputs reduces shuffle traffic across rack switches without starving CPU cores.
+
+\subsubsection*{4. Comparison Table: Common Hadoop Codecs \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.8cm}p{2.4cm}p{2.2cm}p{2.2cm}p{4.3cm}@{}}
+\toprule
+\textbf{Codec} & \textbf{Extension} & \textbf{Splittable} & \textbf{Speed vs.\ Ratio} & \textbf{Best Use Case} \\
+\midrule
+\texttt{GzipCodec} & \texttt{.gz} & No & High ratio, moderate speed & Final Reduce output archival (TB1 Sec.\ 8.8) \\
+\texttt{BZip2Codec} & \texttt{.bz2} & Yes & Highest ratio, slow CPU & Cold archival datasets needing splits \\
+\texttt{SnappyCodec} & \texttt{.snappy} & No & Very fast, moderate ratio & Intermediate Map shuffle output \\
+\texttt{DefaultCodec} & \texttt{.deflate} & No & Balanced (zlib) & General-purpose Hadoop compression \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Always write the two exact TB1 Driver lines (\texttt{mapred.output.compress} and \texttt{mapred.output.compression.codec} with \texttt{GzipCodec.class}), state both textbook benefits (storage space + network transfer speed), and include the codec splittability table.

@@ -1,0 +1,64 @@
+\subsection{Q01. Apache Spark: Core Architecture, Features \& In-Memory Execution \hfill \pyq{10M | BCS714D Dec-25 Q9a/9b, Jun/Jul-26 Q9a; BAD601 Q9a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Cooking on the Countertop Instead of Walking Back to the Pantry}
+Traditional Hadoop MapReduce behaves like a cautious chef who carries every chopped ingredient back into a locked pantry (HDFS disk) after each step---reliable, yet painfully slow during 20-step iterative Machine Learning algorithms. \textbf{Apache Spark} lays those ingredients out across a huge stainless-steel kitchen island (\textbf{cluster RAM} via \textbf{RDDs}), retaining intermediate partitions in memory and spilling to disk only when RAM saturates. As a result, Spark runs iterative and interactive workloads up to \textbf{100$\times$ faster} than disk-bound Hadoop MapReduce.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept, Definition \& Three Architectural Pillars (TB2 Sec.\ 5.2--5.2.1.1)}
+\textbf{Apache Spark} is an open-source, fast, general-purpose distributed compute framework engineered for large-scale data analytics, delivering speeds up to \textbf{100 times faster} than Hadoop MapReduce in cluster memory (and significantly faster even on disk). Spark provides an \textbf{expressive, unified programming model} supporting ETL, Batch Analytics, Machine Learning, Real-Time Stream Processing, and Graph Computation across \textbf{Java~8+, Scala, Python, R, and Clojure} (requiring JDK / \texttt{JAVA\_HOME} on Linux, Windows, or macOS). Its core architecture rests on three pillars:
+\begin{enumerate}
+  \item \textbf{Storage Compatibility:} Connects directly to HDFS and Hadoop-compatible distributed stores including \textbf{HBase}, \textbf{Cassandra}, \textbf{Ceph} (unified object/block/file store), and \textbf{Amazon S3} without locking into one proprietary storage engine.
+  \item \textbf{Multi-Language APIs \& Interactive REPL:} Exposes concise, consistent abstractions across Java, Scala, Python (\texttt{PySpark}), and R (\texttt{SparkR}), alongside interactive shells for rapid ad-hoc exploration.
+  \item \textbf{Flexible Cluster Scheduling:} Runs Standalone on dedicated worker machines or deploys seamlessly over \textbf{Hadoop YARN} or \textbf{Apache Mesos} for dynamic CPU/memory resource allocation.
+\end{enumerate}
+
+\subsubsection*{2. Architecture Diagram: Core Features of Apache Spark}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\linewidth]{m5_spark_features.png}
+  \caption{Core architectural features enabling Apache Spark's 100$\times$ in-memory performance and unified execution (TB2 Fig.\ 5.2).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: Six Defining Features of Apache Spark (TB2 Sec.\ 5.2.1.1)}
+\begin{enumerate}
+  \item \textbf{In-Memory + On-Disk Hybrid Execution:} Spark preserves hot intermediate datasets in distributed cluster RAM rather than serializing every MapReduce boundary to HDFS, spilling partitions gracefully to local disk only when memory capacity is exceeded.
+  \item \textbf{Resilient Distributed Datasets (RDDs):} An RDD is an immutable, partitioned collection of objects distributed across worker nodes that automatically reconstructs lost partitions using its transformation \textbf{lineage DAG} without costly full-dataset replication.
+  \item \textbf{Lazy Evaluation \& DAG Optimization:} Transformations (\texttt{map}, \texttt{filter}, \texttt{flatMap}) construct a logical Directed Acyclic Graph (DAG) without executing immediately; Spark pipelines stages together and computes only when an Action (\texttt{count}, \texttt{collect}, \texttt{saveAsTextFile}) triggers execution.
+  \item \textbf{Rich Higher-Order Operators:} Goes far beyond Hadoop's rigid two-stage Map and Reduce paradigm by natively composing 80+ transformations including joins, windowing, grouping, and aggregations.
+  \item \textbf{Unified Real-Time + Batch Engine:} Supports both high-throughput historical batch jobs and low-latency streaming analytics within the same cluster deployment.
+\end{enumerate}
+
+\subsubsection*{4. Worked Code Trace: Lazy In-Memory RDD Caching vs.\ Re-Reading HDFS}
+Consider filtering a 50\,GB server event log repeatedly across interactive analytics queries in PySpark:
+\begin{lstlisting}
+# 1. Transformations are LAZY (no cluster I/O happens yet)
+logs   = sc.textFile("hdfs:///logs/app_events.txt")
+errors = logs.filter(lambda line: "ERROR" in line)
+
+# 2. Mark filtered RDD for distributed in-memory persistence across cluster RAM
+errors.cache()
+
+# 3. First Action triggers full HDFS read & caches errors RDD in RAM
+total_errors = errors.count()
+
+# 4. Subsequent Action reads straight from RAM (~100x faster, zero HDFS reload)
+auth_errors  = errors.filter(lambda line: "AUTH" in line).count()
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Apache Spark vs.\ Hadoop MapReduce \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{5.3cm}p{5.4cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Hadoop MapReduce} & \textbf{Apache Spark} \\
+\midrule
+Execution Medium & Disk-based (writes HDFS between Map \& Reduce) & \textbf{In-memory RAM} via RDDs (spills to disk only if full) \\
+Relative Speed & Baseline batch throughput & Up to \textbf{100$\times$ faster} for iterative/in-memory workloads \\
+Processing Model & Rigid 2-stage Map $\rightarrow$ Reduce batch & General DAG engine (80+ transformations + actions) \\
+Iterative ML / Graph & Slow (re-reads HDFS every iteration) & Fast (\texttt{.cache()}/\texttt{.persist()} keeps data in RAM) \\
+Resource Managers & Hadoop YARN & Spark Standalone, Hadoop YARN, or Apache Mesos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For \texttt{Q9a (10M)} questions on Spark features, sketch \textbf{Fig.\ 5.2}, define \textbf{RDDs} and \textbf{lazy DAG evaluation}, highlight the 3 architectural pillars (Storage, Multi-language APIs, Cluster Managers), demonstrate \texttt{.cache()} in PySpark, and conclude with the Spark vs.\ Hadoop comparison table.

@@ -1,0 +1,95 @@
+\subsection{Q06. HDFS Shell Commands \& File Management Operations \hfill \pyq{10M | BCS714D Dec-25/Jan-26 Q3b, Jun/Jul-26 Q3b, Makeup Q3b; BAD601 Q3c}}
+
+\begin{intuitionbox}{Plain-English Intuition: Unix Shell Commands Prefixed with \texttt{hadoop fs}}
+Managing files inside HDFS feels just like working inside a Linux terminal, except every command begins with \texttt{hadoop fs} (or the modern equivalent \texttt{hdfs dfs}). To remember the six core exam commands in seconds, use the mnemonic \textbf{L--M--P--G--C--R}: \textbf{L}ist (\texttt{-ls}), \textbf{M}ake directory (\texttt{-mkdir}), \textbf{P}ut local to HDFS (\texttt{-put}), \textbf{G}et HDFS to local (\texttt{-get}), \textbf{C}at file content (\texttt{-cat}), and \textbf{R}emove (\texttt{-rm} / \texttt{-rm -r}).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& General Command Syntax (TB1 Sec.\ 5.10.5)}
+The \textbf{HDFS File System Shell} provides a command-line interface to inspect directories, transfer datasets between the local POSIX filesystem and distributed HDFS storage, copy or move files internally, and remove obsolete directories. Its general syntax is:
+\begin{lstlisting}
+hadoop fs -<command> [options] <source_path> [<destination_path>]
+# Equivalent modern HDFS-specific alias:
+hdfs dfs -<command> [options] <source_path> [<destination_path>]
+\end{lstlisting}
+Always leave a space between the command flag (such as \texttt{-ls}, \texttt{-put}, or \texttt{-mkdir}) and the target HDFS path (such as \texttt{/sample}). Note that HDFS paths use forward slashes starting from the cluster root \texttt{/}.
+
+\subsubsection*{2. Core HDFS File Management Commands (TB1 Sec.\ 5.10.5)}
+\begin{enumerate}
+  \item \textbf{Listing Files and Directories (\texttt{-ls}, \texttt{-ls -R}):}
+  \begin{itemize}
+    \item \texttt{hadoop fs -ls /} --- Lists files and directories at the root directory of HDFS, displaying permissions, replication factor, owner, size, and timestamp.
+    \item \texttt{hadoop fs -ls -R /} --- Recursively lists all subdirectories and files under the HDFS root.
+  \end{itemize}
+  \item \textbf{Creating Directories (\texttt{-mkdir}, \texttt{-mkdir -p}):}
+  \begin{itemize}
+    \item \texttt{hadoop fs -mkdir /sample} --- Creates a new directory named \texttt{sample} under the HDFS root. Use \texttt{-mkdir -p /projects/sales-data} to create nested parent directories automatically.
+  \end{itemize}
+  \item \textbf{Uploading from Local Filesystem to HDFS (\texttt{-put}, \texttt{-copyFromLocal}):}
+  \begin{itemize}
+    \item \texttt{hadoop fs -put /root/sample/test.txt /sample/test.txt} --- Copies a file (or multiple local paths) from the local Linux filesystem into HDFS.
+    \item \texttt{hadoop fs -copyFromLocal /root/sample/test.txt /sample/testsample.txt} --- Behaves identically to \texttt{-put}, but strictly restricts the source path to a local file reference.
+  \end{itemize}
+  \item \textbf{Downloading from HDFS to Local Filesystem (\texttt{-get}, \texttt{-copyToLocal}):}
+  \begin{itemize}
+    \item \texttt{hadoop fs -get /sample/test.txt /root/sample/testsample.txt} --- Downloads a file from HDFS to the local disk.
+    \item \texttt{hadoop fs -copyToLocal /sample/test.txt /root/sample/testsample1.txt} --- Identical to \texttt{-get}, enforcing a local destination path.
+  \end{itemize}
+  \item \textbf{Displaying Contents \& Copying Internally (\texttt{-cat}, \texttt{-cp}):}
+  \begin{itemize}
+    \item \texttt{hadoop fs -cat /sample/test.txt} --- Streams and prints the contents of an HDFS file directly onto the terminal console.
+    \item \texttt{hadoop fs -cp /sample/test.txt /sample1/} --- Copies a file from one HDFS directory to another HDFS directory without leaving the cluster.
+  \end{itemize}
+  \item \textbf{Removing Files and Directories (\texttt{-rm}, \texttt{-rm -r}):}
+  \begin{itemize}
+    \item \texttt{hadoop fs -rm /sample/test.txt} --- Deletes a single file from HDFS.
+    \item \texttt{hadoop fs -rm -r /sample} --- Recursively deletes an HDFS directory and all files inside it (legacy Hadoop 1.x also used \texttt{-rmr}).
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{3. Worked VTU PYQ Command Labs (BCS714D Exact Answers)}
+\textbf{Lab A (BCS714D Dec-25/Jan-26 Q3b \& Jun/Jul-26 Q3b):}
+\begin{lstlisting}
+# i) List directories and files at the root of HDFS
+hadoop fs -ls /
+# ii) Create a directory named "sample" in HDFS
+hadoop fs -mkdir /sample
+# iii) Copy a file from local filesystem to HDFS (or HDFS to local)
+hadoop fs -put /home/user/data.txt /sample/data.txt
+hadoop fs -copyToLocal /sample/data.txt /home/user/downloaded.txt
+# iv) Display the contents of an HDFS file on console
+hadoop fs -cat /sample/data.txt
+# v) Remove a directory from HDFS
+hadoop fs -rm -r /sample
+\end{lstlisting}
+
+\textbf{Lab B (BCS714D Jun/Jul-26 Makeup Q3b --- \texttt{/projects/sales-data} Workflow):}
+\begin{lstlisting}
+# i) Create directory "projects" inside HDFS root
+hadoop fs -mkdir /projects
+# ii) Inside /projects, create directory "sales-data"
+hadoop fs -mkdir /projects/sales-data
+# iii) Verify sales-data was created
+hadoop fs -ls /projects
+# iv) Create local file "report.txt" with sample content (Linux shell)
+echo "Q1 Sales Report: 1200 units" > report.txt
+# v) Upload report.txt from local system into /projects/sales-data in HDFS
+hadoop fs -put report.txt /projects/sales-data/
+\end{lstlisting}
+
+\subsubsection*{4. Quick-Reference Summary Table \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{5.5cm}p{5.1cm}@{}}
+\toprule
+\textbf{Operation} & \textbf{Exact Command} & \textbf{Direction / Scope} \\
+\midrule
+List root / recursive & \texttt{hadoop fs -ls /} \,/\, \texttt{-ls -R /} & HDFS metadata inspection \\
+Create directory & \texttt{hadoop fs -mkdir /sample} & HDFS namespace \\
+Local $\rightarrow$ HDFS & \texttt{hadoop fs -put} / \texttt{-copyFromLocal} & Upload to HDFS blocks \\
+HDFS $\rightarrow$ Local & \texttt{hadoop fs -get} / \texttt{-copyToLocal} & Download to local disk \\
+Display file content & \texttt{hadoop fs -cat /sample/test.txt} & Stream HDFS file to stdout \\
+Copy / Delete & \texttt{hadoop fs -cp} \,/\, \texttt{-rm -r /sample} & HDFS-to-HDFS / Recursive delete \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Remember \textbf{L--M--P--G--C--R}, always distinguish \texttt{-put} vs.\ \texttt{-get} (and \texttt{-copyFromLocal} vs.\ \texttt{-copyToLocal}), write a space before every \texttt{/path}, and notice step (iv) in Makeup Q3b creates \texttt{report.txt} on the \textit{local} filesystem before uploading it via \texttt{-put}.

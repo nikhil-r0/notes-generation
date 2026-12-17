@@ -1,0 +1,77 @@
+\subsection{Q05. Hive Views, Subqueries \& User-Defined Functions (UDFs) \hfill \pyq{8M | Core Syllabus (TB1 9.5.8--9.5.9, 9.8)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Saved Query Shortcuts, Nested Assembly Steps, and Custom Kitchen Tools}
+Suppose analysts repeatedly run the same complex column projection on a huge student table. A \textbf{Hive View} saves that query like a read-only shortcut---it stores zero duplicate data on disk and evaluates the underlying query whenever opened. A \textbf{Subquery} nests one query inside another (like splitting sentences into words first via \texttt{explode(split(...))}, then counting each word in the outer query). Finally, when built-in HQL functions cannot handle specialized string formatting or business math, a \textbf{User-Defined Function (UDF)} lets you compile custom Java logic into a JAR and plug it straight into HQL.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definitions (TB1 Sec.\ 9.5.8--9.5.9, 9.8)}
+\begin{enumerate}
+  \item \textbf{Hive Views (Sec.\ 9.5.8):} Introduced in Hive~0.6, a \textbf{view} is a purely logical object defined by an HQL \texttt{SELECT} query. Only the view query definition is saved in the Metastore; querying a view substitutes the stored query dynamically over the base table (simplifying security and hiding join complexity).
+  \item \textbf{Hive Subqueries (Sec.\ 9.5.9):} Through Hive~0.12, subqueries are supported strictly in the \texttt{FROM} clause: the inner subquery must be given an explicit alias (because every relation in \texttt{FROM} requires a name) and unique column aliases so the outer query can select from them cleanly. Starting with Hive~0.13, subqueries are also supported in the \texttt{WHERE} clause.
+  \item \textbf{User-Defined Functions (UDFs, Sec.\ 9.8):} Java classes extending \texttt{org.apache.hadoop.hive.ql.\allowbreak exec.UDF} with an \texttt{evaluate()} method. Compiled into a JAR and loaded into a Hive session using \texttt{ADD JAR} and \texttt{CREATE TEMPORARY FUNCTION}, UDFs run inside HQL expressions just like built-in functions.
+\end{enumerate}
+
+\subsubsection*{2. Step-by-Step Mechanics: Views, \texttt{explode()} Subqueries, Aggregations \& UDFs}
+\begin{enumerate}
+  \item \textbf{View Lifecycle (\texttt{CREATE VIEW} / \texttt{DROP VIEW}):} \texttt{CREATE VIEW STUDENT\_VIEW AS SELECT ...} registers metadata without copying HDFS files. Dropping a view via \texttt{DROP VIEW STUDENT\_VIEW;} removes only the logical definition and leaves underlying base tables untouched.
+  \item \textbf{Subquery WordCount with \texttt{split()} and \texttt{explode()}:} First, \texttt{split(line, ' ')} converts a sentence string into an \texttt{ARRAY} of strings; next, \texttt{explode(...)} transforms each array element into its own separate row inside the aliased subquery \texttt{w}; finally, the outer query runs \texttt{GROUP BY word} and \texttt{COUNT(1)}.
+  \item \textbf{Joins \& Aggregations (Sec.\ 9.5.10--9.5.12):} Complementary query constructs include SQL equi-joins (\texttt{FROM STUDENT a JOIN DEPARTMENT b ON a.rollno = b.rollno}), built-in aggregates (\texttt{avg(gpa)}, \texttt{count(*)}), and post-aggregation group filters (\texttt{GROUP BY rollno, name, gpa HAVING gpa} $> 4.0$).
+  \item \textbf{Building \& Registering a Hive UDF (Sec.\ 9.8):} Write a Java class extending \texttt{UDF} (annotated with \texttt{@Description}), define \texttt{evaluate()}, package it as \texttt{UpperCase.jar}, run \texttt{ADD JAR} to distribute the JAR onto Hive's classpath, bind a temporary SQL alias via \texttt{CREATE TEMPORARY FUNCTION}, and invoke it in \texttt{SELECT}.
+\end{enumerate}
+
+\subsubsection*{3. Worked Code Examples: Views, WordCount Subquery \& Java UDF}
+\begin{lstlisting}
+-- A. Hive Views (TB1 Sec. 9.5.8)
+CREATE VIEW STUDENT_VIEW AS SELECT rollno, name FROM EXT_STUDENT;
+SELECT * FROM STUDENT_VIEW LIMIT 4;   -- Returns first 4 rows dynamically
+DROP VIEW STUDENT_VIEW;               -- Removes view only; EXT_STUDENT stays intact
+
+-- B. Subquery in FROM Clause: WordCount using split() and explode() (TB1 Sec. 9.5.9)
+CREATE TABLE docs (line STRING);
+LOAD DATA LOCAL INPATH '/root/hivedemos/lines.txt' OVERWRITE INTO TABLE docs;
+CREATE TABLE word_count AS
+SELECT word, COUNT(1) AS count
+FROM (SELECT explode(split(line, ' ')) AS word FROM docs) w
+GROUP BY word
+ORDER BY word;
+SELECT * FROM word_count;
+
+-- C. Joins & GROUP BY / HAVING Quick Reference (TB1 Sec. 9.5.10-9.5.12)
+SELECT a.rollno, a.name, a.gpa, b.deptno
+FROM STUDENT a JOIN DEPARTMENT b ON a.rollno = b.rollno;
+SELECT rollno, name, gpa FROM STUDENT GROUP BY rollno, name, gpa HAVING gpa > 4.0;
+
+-- D. Custom Hive UDF in Java (TB1 Sec. 9.8, correcting TB1's MyLowerCase print typo)
+package com.example.hive.udf;
+import org.apache.hadoop.hive.ql.exec.Description;
+import org.apache.hadoop.hive.ql.exec.UDF;
+
+@Description(name = "SimpleUDFExample")
+public final class MyUpperCase extends UDF {
+  public String evaluate(final String word) {
+    return (word == null) ? null : word.toUpperCase();
+  }
+}
+-- After compiling into /root/hivedemos/UpperCase.jar, register and call in Hive CLI:
+ADD JAR /root/hivedemos/UpperCase.jar;
+CREATE TEMPORARY FUNCTION touppercase AS 'com.example.hive.udf.MyUpperCase';
+SELECT touppercase(name) FROM STUDENT;   -- Outputs: JOHN, SMITH, JACK, ALEX...
+\end{lstlisting}
+\textit{Note on Textbook Erratum (TB1 p.\ 263):} The printed Java listing accidentally prints \texttt{MyLowerCase} returning \texttt{word.toLowerCase()} inside the UpperCase example before registering \texttt{UpperCase.jar} / \texttt{MyUpperCase}; the corrected \texttt{MyUpperCase} class above matches the printed \texttt{JOHN, SMITH} output.
+
+\subsubsection*{4. Summary Table: Logical Views vs.\ Subqueries vs.\ UDFs \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Hive Construct} & \textbf{Primary Role} & \textbf{Key Syntax Rule / Constraint} \\
+\midrule
+\textbf{View} (Sec.\ 9.5.8) & Reusable logical \texttt{SELECT} abstraction (no disk copy) & Read-only; introduced in Hive~0.6; dropped via \texttt{DROP VIEW} \\
+\textbf{Subquery} (Sec.\ 9.5.9) & Nested query feeding an outer query & \texttt{FROM} subquery needs alias (\texttt{w}); \texttt{WHERE} added in Hive~0.13 \\
+\textbf{explode()} & Flattens an \texttt{ARRAY} column into separate rows & Often paired with \texttt{split(line, ' ')} for WordCount \\
+\textbf{UDF} (Sec.\ 9.8) & Custom Java transformation per row & Extend \texttt{UDF}, implement \texttt{evaluate()}, \texttt{ADD JAR}, \texttt{CREATE TEMPORARY FUNCTION} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Memorize the mandatory subquery alias rule in Hive~0.12 (\texttt{FROM (...) w}), explain \texttt{explode(split(...))} clearly, contrast logical \texttt{VIEW} creation/dropping with materialized tables, and write all four steps of a Hive UDF (Java \texttt{extends UDF} $\rightarrow$ JAR $\rightarrow$ \texttt{ADD JAR} $\rightarrow$ \texttt{CREATE TEMPORARY FUNCTION}).

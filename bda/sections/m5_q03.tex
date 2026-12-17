@@ -1,0 +1,72 @@
+\subsection{Q03. Data Analysis with Spark: Spark SQL, DataFrames, Python/Pandas \& WordCount \hfill \pyq{10M | BAD601/BDS601 Jun-25 Q9a; BIS701 Dec-25 Q10b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Turning Messy Showroom Logs into SQL Tables and Vectorized Python Pipelines}
+Imagine a nationwide car company tracking sales across 5~models and 16~colors at hundreds of dealerships. Raw data sits scattered across JSON logs, Hive warehouses, Parquet archives, and Cassandra tables. \textbf{Spark SQL} pulls all of them into named-column distributed tables called \textbf{DataFrames} (previously \texttt{SchemaRDD}), optimizes queries via the \textbf{Catalyst optimizer} and \textbf{Tungsten} engine, and lets Python analysts run \textbf{Pandas / NumPy} analytics at C-like speed using \textbf{Apache Arrow Vectorized UDFs (VUDFs)} instead of slow row-by-row serialization.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Spark SQL Architecture (TB2 Sec.\ 5.3--5.3.1)}
+\textbf{Spark SQL} processes structured and semi-structured data inside the Spark Stack through three main components: \textbf{DataFrames} (distributed row collections with named columns, formerly \texttt{SchemaRDD}), \textbf{SQLContext / HiveContext}, and the \textbf{JDBC / ODBC Thrift Server} (\texttt{start-thriftserver.sh} with \texttt{-{}-master} for Java and BI clients like Excel). Under the hood, Spark SQL compiles ad-hoc SQL queries, HiveQL, and Cassandra CQL using the \textbf{Catalyst} query optimizer and \textbf{Tungsten} execution engine, accelerating disk I/O with columnar formats such as \textbf{RCFile}, \textbf{ORC}, and \textbf{Apache Parquet} (\texttt{parquet-format}, \texttt{parquet-mr}, \texttt{parquet-compatibility}).
+
+\subsubsection*{2. Architecture Diagram: 5-Step Data Acquisition to Analytics Flow}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m5_spark_data_flow.png}
+  \caption{End-to-end steps between data acquisition from organized stores and Spark analytical applications (TB2 Fig.\ 5.4).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Analysis Pipeline, Python Libraries \& UDF Tiers (TB2 Sec.\ 5.3.1--5.3.3)}
+\begin{enumerate}
+  \item \textbf{Five Stages of Spark Data Analysis (Sec.\ 5.3):} (1)~\textbf{Data Storage} in HDFS, Hive, Cassandra, or Amazon~S3; (2)~\textbf{Data Pre-processing} (dropping outliers/out-of-range values, filtering redundant noise, cleaning, validation); (3)~\textbf{ETL} (extracting, transforming via \texttt{map}/\texttt{filter}/\texttt{join}/\texttt{groupBy}, loading into stores); (4)~\textbf{Mathematical/Statistical Analysis \& OLAP} (aggregations, top-10 lists, \texttt{SUMIF}/\texttt{COUNTIF}, \texttt{DSUM}/\texttt{DMAX}); and (5)~\textbf{Applications} (descriptive, predictive, and prescriptive decision modeling).
+  \item \textbf{Scientific Python Ecosystem (Sec.\ 5.3.2.1):} Combines \textbf{NumPy} (N-dimensional arrays, linear algebra, vector math), \textbf{SciPy}, \textbf{Pandas} (SQL-style DataFrames, merge/join, split-apply-combine \texttt{GroupBy}), \textbf{Scikit-learn}, \textbf{StatsModels}, and \textbf{Matplotlib}.
+  \item \textbf{Row-at-a-Time Python UDFs (Sec.\ 5.3.2.2):} Registered via \texttt{@udf} or \texttt{hiveContext.\allowbreak register\allowbreak Function()}; passes rows individually between the JVM and Python interpreter, incurring noticeable SerDe overhead on large tables.
+  \item \textbf{Vectorized UDFs --- VUDFs (Sec.\ 5.3.2.3):} Built on \textbf{Apache Arrow} (Spark~2.3+), \texttt{@pandas\_udf} accepts and returns a columnar \texttt{pandas.Series} without per-row SerDe bottlenecks, matching input and output sizes cleanly.
+  \item \textbf{Grouped Vectorized UDFs --- GVUDFs (Sec.\ 5.3.2.4):} Implements the \textbf{split--apply--combine} pattern over \texttt{df.groupby('id').apply(fn)}, accepting and returning full \texttt{pandas.DataFrame} groups defined by a \texttt{StructType} output schema.
+\end{enumerate}
+
+\subsubsection*{4. Worked PySpark Programs: Spark SQL, Pandas VUDF \& RDD WordCount}
+\begin{lstlisting}
+# A. Spark SQL + HiveContext on JSON Data (TB2 Example 5.3)
+from pyspark.sql import HiveContext
+hiveCtx = HiveContext(sc)
+inp = hiveCtx.jsonFile("hdfs:///data/toyTypeProductTbl.json")
+inp.registerTempTable("toyPuzzleProduct")
+res = hiveCtx.sql("SELECT ID, name FROM toyPuzzleProduct ORDER BY ProductCategory")
+
+# B. Row UDF vs Vectorized Pandas UDF (VUDF, TB2 Examples 5.4-5.5)
+from pyspark.sql.functions import udf, pandas_udf
+
+@udf("float")
+def plusTenPercent(v):
+    return v + 0.1 * v
+
+@pandas_udf("float")                       # Columnar Apache Arrow pandas.Series VUDF
+def vectorized_plusTenPercent(v):
+    return v + 0.1 * v
+
+df_out = df.withColumn("v4", vectorized_plusTenPercent(df.v))
+
+# C. Classic PySpark RDD WordCount (BIS701 Dec-25 Q10b)
+lines  = sc.textFile("hdfs:///input/notes.txt")
+counts = (lines.flatMap(lambda line: line.split())
+               .map(lambda word: (word, 1))
+               .reduceByKey(lambda a, b: a + b))
+for w, c in counts.collect():
+    print(w, c)
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Python UDF vs.\ Vectorized VUDF vs.\ Grouped GVUDF}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.1cm}p{3.5cm}p{3.7cm}p{3.7cm}@{}}
+\toprule
+\textbf{Property} & \textbf{Standard UDF} & \textbf{Vectorized UDF (VUDF)} & \textbf{Grouped VUDF (GVUDF)} \\
+\midrule
+Input / Output Type & Scalar row values & \texttt{pandas.Series} $\rightarrow$ \texttt{pandas.Series} & \texttt{pandas.DataFrame} $\rightarrow$ \texttt{pandas.DataFrame} \\
+Apache Arrow Used? & No (row-by-row SerDe) & Yes (zero-copy columnar) & Yes (split--apply--combine) \\
+Grouping Allowed? & No (1-to-1 row map) & No (same output length) & Yes (via \texttt{groupby()} + \texttt{apply()}) \\
+Performance & Slowest on big tables & High vectorized throughput & High per-group analytics \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For the \texttt{Def (2M) + Program (8M)} rubric, draw the 5-step Data Analysis pipeline (Fig.\ 5.4), explain \textbf{Catalyst/Tungsten}, \textbf{DataFrames}, and columnar \textbf{Parquet}, contrast \textbf{UDF vs.\ VUDF (Arrow) vs.\ GVUDF}, and write cleanly indented PySpark \texttt{HiveContext.sql()} and \texttt{flatMap / map / reduceByKey} WordCount code.

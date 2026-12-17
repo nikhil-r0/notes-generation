@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{mathbg}{RGB}{245,251,246}
+\definecolor{intuitbg}{RGB}{255,250,238}
+\definecolor{codebg}{RGB}{248,249,250}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{formulabox}[1]{
+  colback=mathbg, colframe=green!45!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{intuitionbox}[1]{
+  colback=intuitbg, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Big Data Analytics (BCS714D) --- Module 1 Study Notes}\\
+\large Big Data Foundations, Analytics Classification, CAP/BASE, NoSQL \& Hadoop Overview}
+\author{\small Syllabus Scope: TB1 Ch.\ 1 (1.1), Ch.\ 2 (2.1--2.5, 2.7, 2.9--2.11), Ch.\ 3 (3.2, 3.5, 3.8, 3.12--3.14), Ch.\ 4 (4.1--4.2)\\
+\small Prescribed Text: Seema Acharya \& Subhashini Chellappan, \textit{Big Data and Analytics}, Wiley India (2nd Ed.)}
+\date{\vspace{-0.4cm}\small VTU 10-Mark Exam-Ready Edition \quad|\quad \textbf{BCS714D} PYQ Priority \quad|\quad Verified \& Audited}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+\input{../sections/m1_index.tex}
+
+\section{Module 1: Big Data \& Big Data Analytics}
+
+\input{../sections/m1_q01.tex}
+\input{../sections/m1_q02.tex}
+\input{../sections/m1_q03.tex}
+\input{../sections/m1_q04.tex}
+\input{../sections/m1_q05.tex}
+\input{../sections/m1_q06.tex}
+\input{../sections/m1_q07.tex}
+\input{../sections/m1_q08.tex}
+\input{../sections/m1_q09.tex}
+\input{../sections/m1_q10.tex}
+\input{../sections/m1_q11.tex}
+
+\end{document}

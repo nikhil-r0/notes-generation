@@ -1,0 +1,43 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local toolchains & heavy binaries
+.tools/
+
+# Ephemeral scratch OCR caches, page renders & debug logs
+scratch/
+**/scratch/
+tmp/
+*.log
+
+# LaTeX intermediate build artifacts (keep .tex and compiled .pdf)
+*.aux
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# QA contact sheets & page previews
+*contact_sheet*.png
+*_preview.png
+
+# Copyrighted course inputs & local symlinks
+syllabus/
+**/syllabus/
+textbook/
+**/textbook/
+pyqs/
+**/pyqs/
+existing-notes/
+**/existing-notes/
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db

@@ -1,0 +1,49 @@
+\subsection{Q12. Hubs and Authorities (HITS), Web Communities \& Limitations of Link Analysis \hfill \pyq{10M | Core Syllabus (TB2 9.4.5--9.4.7)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Curated Directory Guides vs.\ Authoritative Textbooks}
+On any research topic, two kinds of great pages exist: (1)~\textbf{Authorities}, which hold the deep primary knowledge (e.g., an official university admission portal or specification), and (2)~\textbf{Hubs}, which are helpful curated directory/index pages linking to the best authorities. In Jon Kleinberg's \textbf{HITS} algorithm, hubs and authorities reinforce each other like mutual endorsement: a good hub points to many good authorities, and a good authority is cited by many good hubs. Meanwhile, \textbf{Web Communities} reveal densely linked groups, though all link-based ranking still suffers from metadata tricks, affiliate rings, and rank instability.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Scope (TB2 Sec.\ 9.4.5--9.4.7)}
+Unlike global PageRank, \textbf{HITS (Hypertext-Induced Topic Selection, Kleinberg 1998)} analyzes a query-specific subgraph $S$ for a topic $t$ as a mutually reinforcing bipartite graph of \textbf{Hubs} (high out-degree index pages) and \textbf{Authorities} (reliable content pages). Raw in-degree fails here: as TB2 Fig.\ 9.10 illustrates, page \texttt{auth1} with in-degree $6$ from tiny nodes $(1,1,1,1,1,120)$ sums to $125$, whereas \texttt{auth2} with only $2$ links from stronger parents $(120, 200)$ sums to $220$. Note strictly that syllabus scope ends cleanly after Sec.\ 9.4.7 (excluding Social Network Analytics Sec.\ 9.5).
+
+\subsubsection*{2. Bipartite Diagram: Hubs \& Authorities Mutual Reinforcement}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\linewidth]{m5_hits_bipartite.png}
+  \caption{Bipartite HITS subgraph linking Hub index pages to authoritative content pages (TB2 Figs.\ 9.10--9.11).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: HITS Equations, Web Communities \& Six Limitations}
+\begin{enumerate}
+  \item \textbf{HITS Subgraph Construction (Sec.\ 9.4.5):} (1)~Build a Root Set $R$ (top 200 search results for topic $t$); (2)~Expand into Base Subgraph $S$ by adding pages pointed to by $R$ plus up to 50 pages from reverse-link queries; (3)~Strip same-host navigational links; (4)~Retain query-relevant neighbourhood pointers ($4$--$8$ local links).
+  \item \textbf{HITS Iterative Equations (TB2 Eqs.\ 9.30--9.32):} Initialize $\text{auth}(v) = 1$ and $\text{hub}(v) = 1$ for all $v \in S$. Until scores converge within margin $0.001$ (typically $\sim 20$ iterations), alternate updates and normalize:
+  \[\text{auth}(v) = nc_1 \sum_{u: u \rightarrow v} \text{hub}(u), \qquad \text{hub}(v) = nc_2 \sum_{u: v \rightarrow u} \text{auth}(u),\]
+  where normalization constants scale unit $L_2$ norms ($nc_1 = 1/\sqrt{\sum \text{auth}(v)^2}$ and $nc_2 = 1/\sqrt{\sum \text{hub}(v)^2}$).
+  \item \textbf{Web Communities (Sec.\ 9.4.6):} Groups of websites restricting views/links to members (DIY sites, blogs, bulletin boards, Twitter, Facebook), raising privacy and information-reliability concerns. Graph metrics include \textbf{triangle count}, \textbf{clustering coefficient}, \textbf{$K$-neighbourhood} ($K=1,2,3\dots$ hops), and \textbf{$K$-core} triangles/rectangles, computable via \textbf{Spark GraphX} (BFS, MST, SCC, triangle counts).
+  \item \textbf{Six Limitations of Link, Rank \& Web Graph Analysis (Sec.\ 9.4.7):} (1)~Biased metatags/metadata inflating page rank; (2)~Commercial/advertising bias by search engines; (3)~A top authority acting as a hub for another unrelated topic; (4)~Topic drift and content evolution returning off-topic authorities; (5)~Mutually reinforcing affiliate rings inflating each other's scores; and (6)~Rank instability when adding new nodes shifts weights drastically.
+\end{enumerate}
+
+\subsubsection*{4. Worked Example: 1-Step HITS Update Over Bipartite Graph}
+Consider 3~Hubs ($h_1, h_2, h_3$) pointing to 2~Authorities ($a_1, a_2$) as shown in Fig.\ above: $h_1 \rightarrow \{a_1, a_2\}$, $h_2 \rightarrow \{a_1, a_2\}$, $h_3 \rightarrow \{a_2\}$. Initialize $\text{hub}^{(0)}(h_i) = 1$ and $\text{auth}^{(0)}(a_j) = 1$:
+\begin{itemize}
+  \item \textbf{Authority update ($I$):} $\text{auth}_{\text{raw}}(a_1) = 1 + 1 = 2$ (from $h_1, h_2$); $\text{auth}_{\text{raw}}(a_2) = 1 + 1 + 1 = 3$ (from $h_1, h_2, h_3$). Normalizing by $\sqrt{2^2 + 3^2} = \sqrt{13} \approx 3.606$ gives $\text{auth}(a_1) = 0.555$, $\text{auth}(a_2) = 0.832$.
+  \item \textbf{Hub update ($O$):} $\text{hub}_{\text{raw}}(h_1) = \text{hub}_{\text{raw}}(h_2) = 0.555 + 0.832 = 1.387$, while $\text{hub}_{\text{raw}}(h_3) = 0.832$. After normalization, $h_1$ and $h_2$ rank higher than $h_3$ because they point to \textit{both} authorities.
+\end{itemize}
+
+\subsubsection*{5. Comparison Table: HITS vs.\ PageRank \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{HITS (Kleinberg 1998)} & \textbf{PageRank (Page et al.\ 1998)} \\
+\midrule
+Page Roles Modeled & Distinguishes \textbf{Hubs} \& \textbf{Authorities} & Single authority rank per page only \\
+Graph Scope & Topic-specific query subgraph $S$ ($4$--$8$ local links) & Global entire Web graph \\
+Query Dependence & Query/topic-dependent (runs at query time) & Topic-independent (precomputed offline) \\
+Core Principle & Mutual reinforcement ($\text{auth} \leftrightarrow \text{hub}$) & Parent-weighted rank propagation + teleportation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Contrast \textbf{auth1 (6 weak links)} vs.\ \textbf{auth2 (2 strong links)}, outline the 4 subgraph rules ($R$ top 200, $S$ + max 50 reverse links), write both HITS update equations cleanly, trace the 3-hub/2-authority numeric step, and list all 6 limitations from Sec.\ 9.4.7.

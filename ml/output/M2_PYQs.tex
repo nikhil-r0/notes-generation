@@ -1,0 +1,352 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{ansbg}{RGB}{248,252,248}
+\definecolor{tagbg}{RGB}{255,244,244}
+
+\newtcolorbox{qbox}[1]{
+  colback=tagbg, colframe=pyqcol, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.9pt
+}
+\newtcolorbox{verdictbox}{
+  colback=ansbg, colframe=green!45!black, left=7pt, right=7pt, top=4pt, bottom=4pt, boxrule=0.7pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 2 PYQ Solution Bank}\\
+\large Full Exam-Ready Model Answers (Theory \& Numericals)}
+\author{Tier 1 Primary: \textbf{BIC703} (Dec.2025/Jan.2026 \& June/July 2026)\\
+Tier 2 Supplementary: Syllabus-Valid \textbf{BCS602} Papers (Excludes 21CS54)}
+\date{\vspace{-0.4cm}\small Understanding Data -- 2 (Ch.\ 2) \quad|\quad Basics of Learning Theory (Ch.\ 3)}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+%======================================================================
+\section{Tier 1: Primary BIC703 Exam Questions (Merged \& Priority Ordered)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q1: Candidate Elimination Algorithm \& Version Space [12M / 10M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.4b --- 12M]} Apply the Candidate Elimination algorithm on the 4-instance Job Offer dataset (\texttt{CGPA, Interactiveness, Practical Knowledge, Logical Thinking}) to derive the Version Space.\\
+\textbf{Related 6-Attr Variants:} \pyq{BCS602 June/July 2025 Q.3b --- 10M} \pyq{Make-Up Q.4a --- 10M} (adding Communication Skills \& Interest), \pyq{BCS602 Model Q.4b --- 10M} (EnjoySport).
+\end{qbox}
+
+\textbf{Part A --- Exact BIC703 Dec25/Jan26 Q.4b Trace (4 Attributes):}
+Instances:
+$I_1(+): (\ge 9,\ \text{Yes},\ \text{Excellent},\ \text{Fast})$;\quad
+$I_2(+): (\ge 9,\ \text{Yes},\ \text{Good},\ \text{Fast})$;\quad
+$I_3(-): (\ge 8,\ \text{No},\ \text{Good},\ \text{Fast})$;\quad
+$I_4(+): (\ge 9,\ \text{Yes},\ \text{Good},\ \text{Slow})$.
+
+\begin{enumerate}
+  \item \textbf{Initialize:} $S_0 = \langle \emptyset, \emptyset, \emptyset, \emptyset \rangle$, \quad $G_0 = \{ \langle ?, ?, ?, ? \rangle \}$.
+  \item \textbf{Process $I_1$ (Positive):} Generalize $S_0$ to cover $I_1$:
+  $S_1 = \langle \ge 9, \text{Yes}, \text{Excellent}, \text{Fast} \rangle$, \quad $G_1 = \{ \langle ?, ?, ?, ? \rangle \}$.
+  \item \textbf{Process $I_2$ (Positive):} Attr 3 mismatches (`Excellent` vs.\ `Good` $\to$ `\texttt{?}`):
+  $S_2 = \langle \ge 9, \text{Yes}, ?, \text{Fast} \rangle$, \quad $G_2 = \{ \langle ?, ?, ?, ? \rangle \}$.
+  \item \textbf{Process $I_3$ (Negative):} $G_2$ falsely matches $I_3$, so specialize $G_2$ along attributes where $S_2$ differs from $I_3$ (Attr 1: $\ge 9 \ne \ge 8$; Attr 2: $\text{Yes} \ne \text{No}$; Attr 4 equals Fast so cannot specialize):
+  \[
+    G_3 = \bigl\{ \langle \ge 9, ?, ?, ? \rangle,\ \langle ?, \text{Yes}, ?, ? \rangle \bigr\}, \qquad S_3 = \langle \ge 9, \text{Yes}, ?, \text{Fast} \rangle.
+  \]
+  \item \textbf{Process $I_4$ (Positive):} Both members of $G_3$ cover $I_4$ (kept). In $S_3$, Attr 4 mismatches (`Fast` vs.\ `Slow` $\to$ `\texttt{?}`):
+  \[
+    S_4 = \langle \ge 9, \text{Yes}, ?, ? \rangle, \qquad G_4 = \bigl\{ \langle \ge 9, ?, ?, ? \rangle,\ \langle ?, \text{Yes}, ?, ? \rangle \bigr\}.
+  \]
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m2_version_space_clean.png}
+  \caption{Final Version Space Bounded by $S_4$ and $G_4$ (BIC703 Dec25/Jan26 Q.4b).}
+\end{figure}
+
+\textbf{Part B --- 6-Attribute Job Offer Variant (TB Ex.\ 3.4 / BCS602 Jun25 Q.3b \& Make-Up Q.4a):}
+Adding \texttt{Communication Skills} (Good) and \texttt{Interest} (Yes/No):
+\begin{itemize}
+  \item \textbf{$I_1(+)$:} $S_1 = \langle \ge 9, \text{Yes, Exc, Good, Fast, Yes} \rangle$, $G_1 = \{\langle ?, ?, ?, ?, ?, ? \rangle\}$.
+  \item \textbf{$I_2(+)$:} $S_2 = \langle \ge 9, \text{Yes, ?, Good, Fast, Yes} \rangle$.
+  \item \textbf{$I_3(-)$} $(\ge 8, \text{No, Good, Good, Fast, No})$: Specialize $G_2$ where $S_2 \ne I_3$ (CGPA, Interactiveness, Interest):
+  $G_3 = \{ \langle \ge 9, ?, ?, ?, ?, ? \rangle,\ \langle ?, \text{Yes}, ?, ?, ?, ? \rangle,\ \langle ?, ?, ?, ?, ?, \text{Yes} \rangle \}$.
+  \item \textbf{$I_4(+)$} $(\ge 9, \text{Yes, Good, Good, Slow, No})$: Remove $\langle ?, ?, ?, ?, ?, \text{Yes} \rangle$ from $G_3$ (inconsistent with Interest = No), and generalize $S_3$ on Logical Thinking \& Interest $\implies S_4 = \mathbf{\langle \ge 9, \text{Yes}, ?, \text{Good}, ?, ? \rangle},\ G_4 = \mathbf{\{\langle \ge 9, ?, ?, ?, ?, ? \rangle,\ \langle ?, \text{Yes}, ?, ?, ?, ? \rangle\}}$.
+\end{itemize}
+
+\textbf{Part C --- EnjoySport Candidate Elimination (BCS602 Model Q.4b):}
+$I_1(+)$: (Sunny, Warm, Normal, Strong, Warm, Same); $I_2(+)$: (Sunny, Warm, High, Strong, Warm, Same); $I_3(-)$: (Rainy, Cold, High, Strong, Warm, Change); $I_4(+)$: (Sunny, Warm, High, Strong, Cool, Change):
+\begin{itemize}
+  \item After $I_1, I_2$: $S_2 = \langle \text{Sunny, Warm, ?, Strong, Warm, Same} \rangle$, \quad $G_2 = \{ \langle ?, ?, ?, ?, ?, ? \rangle \}$.
+  \item After $I_3(-)$: $G_3 = \{ \langle \text{Sunny, ?, ?, ?, ?, ?} \rangle,\ \langle \text{?, Warm, ?, ?, ?, ?} \rangle,\ \langle \text{?, ?, ?, ?, ?, Same} \rangle \}$.
+  \item After $I_4(+)$: $\langle \text{?, ?, ?, ?, ?, Same} \rangle$ is pruned and $S_4$ generalizes Water \& Forecast:
+  \[
+    S_4 = \mathbf{\langle \text{Sunny, Warm, ?, Strong, ?, ?} \rangle}, \qquad
+    G_4 = \mathbf{\bigl\{ \langle \text{Sunny, ?, ?, ?, ?, ?} \rangle,\ \langle \text{?, Warm, ?, ?, ?, ?} \rangle \bigr\}}.
+  \]
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Q2: $3\times 3$ Matrix LU Decomposition Numerical [8M / 6M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.4b --- 8M]} Solve the LU decomposition using Gaussian elimination and verify the results for $A = \begin{bmatrix}1 & 2 & 4 \\ 3 & 3 & 2 \\ 3 & 4 & 2\end{bmatrix}$.\\
+\textbf{Tier 2 Variant:} \pyq{BCS602 Dec.2025 Q.4c --- 6M} ($A_2 = [[2,3,1],[4,7,3],[6,18,5]]$).
+\end{qbox}
+
+\textbf{Part A --- BIC703 June/July 2026 Solution ($A = LU$):}
+Start with $L = I_3$ and apply Gaussian elimination downward on $A$ to build upper-triangular $U$, storing row multipliers $\ell_{ij}$ in $L$:
+\begin{enumerate}
+  \item $R_2 \leftarrow R_2 - \mathbf{3} R_1$: $[3,3,2] - 3[1,2,4] = [0, -3, -10]$ ($\ell_{21} = \mathbf{3}$).
+  \item $R_3 \leftarrow R_3 - \mathbf{3} R_1$: $[3,4,2] - 3[1,2,4] = [0, -2, -10]$ ($\ell_{31} = \mathbf{3}$).
+  \item Multiplier $\ell_{32} = \frac{-2}{-3} = \mathbf{\frac{2}{3}}$. Apply $R_3 \leftarrow R_3 - \frac{2}{3}R_2$: $[0, -2, -10] - \frac{2}{3}[0, -3, -10] = [0, 0, \mathbf{-\frac{10}{3}}]$.
+\end{enumerate}
+\[
+  L = \begin{bmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 3 & \frac{2}{3} & 1 \end{bmatrix}, \qquad
+  U = \begin{bmatrix} 1 & 2 & 4 \\ 0 & -3 & -10 \\ 0 & 0 & -\frac{10}{3} \end{bmatrix}.
+\]
+\textbf{Verification:}
+\[
+  LU = \begin{bmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 3 & \frac{2}{3} & 1 \end{bmatrix}
+       \begin{bmatrix} 1 & 2 & 4 \\ 0 & -3 & -10 \\ 0 & 0 & -\frac{10}{3} \end{bmatrix}
+     = \begin{bmatrix} 1 & 2 & 4 \\ 3 & 6-3 & 12-10 \\ 3 & 6-2 & 12-\frac{20}{3}-\frac{10}{3} \end{bmatrix}
+     = \begin{bmatrix} 1 & 2 & 4 \\ 3 & 3 & 2 \\ 3 & 4 & 2 \end{bmatrix} = A.
+\]
+
+\textbf{Part B --- Tier 2 Matrix ($A_2 = [[2,3,1],[4,7,3],[6,18,5]]$):}
+$R_2 \leftarrow R_2 - 2R_1 \implies [0, 1, 1]$ ($\ell_{21}=2$); $R_3 \leftarrow R_3 - 3R_1 \implies [0, 9, 2]$ ($\ell_{31}=3$); $R_3 \leftarrow R_3 - 9R_2 \implies [0, 0, -7]$ ($\ell_{32}=9$).
+Hence $L_2 = \begin{bmatrix}1&0&0\\2&1&0\\3&9&1\end{bmatrix}$ and $U_2 = \begin{bmatrix}2&3&1\\0&1&1\\0&0&-7\end{bmatrix}$ ($L_2 U_2 = A_2$).
+
+%----------------------------------------------------------------------
+\subsection{Q3: Covariance, Pearson Correlation \& Hours/Marks Numericals [12M / 8M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.3b --- 12M]} What is meant by covariance and correlation? Find covariance and correlation for $X = \{1, 2, 3, 4, 5\}$ and $Y = \{1, 4, 9, 16, 25\}$.\\
+\textbf{[BIC703 June/July 2026 Q.4a --- 8M]} For $(2,60),\ (4,70),\ (6,85),\ (8,95)$: compute (i) Means of $X, Y$, (ii) Correlation $r$, (iii) Linear regression equation $Y$ on $X$, and (iv) Prediction for $X = 5$.
+\end{qbox}
+
+\textbf{Part A --- Definitions \& Calculation for $X=\{1,2,3,4,5\},\ Y=\{1,4,9,16,25\}$ [12M]:}
+\textbf{Covariance} $\text{Cov}(X,Y) = \frac{1}{N}\sum_{i=1}^N (x_i-\bar{x})(y_i-\bar{y})$ measures joint linear co-variation (scale-dependent). \textbf{Pearson Correlation ($r$)} $= \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y} \in [-1, +1]$ normalizes covariance to quantify direction and linear strength independently of units.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$x_i$ & $y_i$ & $x_i - 3$ & $y_i - 11$ & $(x_i-3)(y_i-11)$ & $(x_i-3)^2$ & $(y_i-11)^2$ \\
+\midrule
+1 & 1  & $-2$ & $-10$ & $20$ & $4$ & $100$ \\
+2 & 4  & $-1$ & $-7$  & $7$  & $1$ & $49$ \\
+3 & 9  & $0$  & $-2$  & $0$  & $0$ & $4$ \\
+4 & 16 & $+1$ & $+5$  & $5$  & $1$ & $25$ \\
+5 & 25 & $+2$ & $+14$ & $28$ & $4$ & $196$ \\
+\midrule
+$\bar{x}=3$ & $\bar{y}=11$ & $\sum=0$ & $\sum=0$ & $\mathbf{\sum = 60}$ & $\mathbf{\sum = 10}$ & $\mathbf{\sum = 374}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+  \item $\text{Cov}_{\text{pop}}(X,Y) = \frac{60}{5} = \mathbf{12}$ (Sample $\text{Cov} = \frac{60}{4} = \mathbf{15}$).
+  \item $\sigma_X = \sqrt{10/5} = 1.4142$, \quad $\sigma_Y = \sqrt{374/5} = 8.6487$.
+  \item $r = \frac{12}{1.4142 \times 8.6487} = \mathbf{0.9811}$ (strong positive linear association; TB p.\ 47 rounds $\sigma_X \approx 1.41$ to print $0.984$).
+\end{itemize}
+
+\textbf{Part B --- Hours Studied vs.\ Marks Scored [8M]:}
+(1) Means: $\bar{x} = \mathbf{5.0}$ hrs, $\bar{y} = \mathbf{77.5}$ marks.
+(2) Deviations: $\sum(x-\bar{x})^2 = 20$, $\sum(y-\bar{y})^2 = 725$, $\sum(x-\bar{x})(y-\bar{y}) = 120 \implies r = \frac{120}{\sqrt{20 \times 725}} = \frac{120}{\sqrt{14500}} = \mathbf{0.9965}$.
+(3) Regression line: $a_1 = \frac{120}{20} = \mathbf{6.0}$, $a_0 = 77.5 - 6(5.0) = \mathbf{47.5} \implies \hat{y} = \mathbf{47.5 + 6x}$.
+(4) Prediction for $X=5$: $\hat{y}(5) = 47.5 + 6(5) = \mathbf{77.5}$ marks.
+
+%----------------------------------------------------------------------
+\subsection{Q4: Find-S Algorithm, Limitations \& Worked Problems [8M / 10M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.4a --- 8M]} Explain Find-S algorithm and its limitations.\\
+\textbf{Numerical Applications:} \pyq{BCS602 Dec.2025 Q.4a --- 10M} (Elephant 5-row), \pyq{June/July 2025 Q.4b --- 10M} (EnjoySport), \pyq{Make-Up Q.3b --- 10M} (6-attr Job Offer).
+\end{qbox}
+
+\textbf{1. Find-S Procedure (Algorithm 3.1):}
+Initialize hypothesis $h = \langle \emptyset, \dots, \emptyset \rangle$. For each \textit{positive} training example, compare attribute by attribute: keep identical values and replace differing values with wildcard `\texttt{?}'. Completely ignore all \textit{negative} instances.
+
+\textbf{2. Three Core Limitations of Find-S [8M]:}
+(1) Ignores negative examples, making it blind to inconsistencies between $h$ and negative facts; (2) Outputs only a single maximally specific hypothesis even when many consistent hypotheses exist in the version space; (3) Highly vulnerable to noisy or mislabeled positive examples.
+
+\textbf{3. Worked Solution A --- Elephant 5-Row Dataset (BCS602 Dec25 Q.4a):}
+\begin{itemize}
+  \item $I_1$ (Yes): $(\text{No, Short, No, No, No, Black, No, Big}) \implies h_1 = \langle \text{No, Short, No, No, No, Black, No, Big} \rangle$.
+  \item $I_2$ (No): Skipped.
+  \item $I_3$ (Yes): $(\text{No, Short, Yes, No, No, Black, No, Medium}) \implies h_3 = \langle \text{No, Short, ?, No, No, Black, No, ?} \rangle$.
+  \item $I_4$ (No): Skipped.
+  \item $I_5$ (Yes): $(\text{No, Short, Yes, Yes, Yes, Black, No, Big}) \implies h_5 = \mathbf{\langle \text{No, Short, ?, ?, ?, Black, No, ?} \rangle}$.
+\end{itemize}
+
+\textbf{4. Worked Solution B --- EnjoySport (BCS602 Jun25 Q.4b):}
+\begin{itemize}
+  \item $I_1(+)$: $\langle\text{Sunny},\ \text{Warm},\ \text{Normal},\ \text{Strong},\ \text{Warm},\ \text{Same}\rangle$;
+  \item $I_2(+)$: $\langle\text{Sunny},\ \text{Warm},\ ?,\ \text{Strong},\ \text{Warm},\ \text{Same}\rangle$; \quad $I_3(-)$: Ignored;
+  \item $I_4(+)$: $\mathbf{\langle\text{Sunny},\ \text{Warm},\ ?,\ \text{Strong},\ ?,\ ?\rangle}$.
+\end{itemize}
+
+\textbf{5. Worked Solution C --- 6-Attribute Job Offer (BCS/BIS602 Make-Up Q.3b):}
+\begin{itemize}
+  \item $I_1(+)$: $(\ge 9,\ \text{Yes},\ \text{Exc},\ \text{Good},\ \text{Fast},\ \text{Yes})$;
+  \item $I_2(+)$: $(\ge 9,\ \text{Yes},\ \text{Good},\ \text{Good},\ \text{Fast},\ \text{Yes}) \to \langle\ge 9,\ \text{Yes},\ ?,\ \text{Good},\ \text{Fast},\ \text{Yes}\rangle$; \quad $I_3(-)$: Skipped;
+  \item $I_4(+)$: $(\ge 9,\ \text{Yes},\ \text{Good},\ \text{Good},\ \text{Slow},\ \text{No}) \implies h = \mathbf{\langle\ge 9,\ \text{Yes},\ ?,\ \text{Good},\ ?,\ ?\rangle}$.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Q5: Univariate, Bivariate, Multivariate Data \& Feature Engineering [8M + 8M + 4M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec25/Jan26 Q.3a \& Jun26 Q.3a --- 8M]} Distinguish Univariate, Bivariate, and Multivariate data with examples.\\
+\textbf{[BIC703 Jun26 Q.3b \& Q.4c --- 8M+4M]} What is dimensionality reduction? How do feature engineering and dimensionality reduction together improve model training speed and accuracy? \pyq{BCS602 Dec25 Q.1b --- 8M}\\
+\textbf{[BIC703 Jun26 Q.3c --- 4M]} Differentiate between instance-based and model-based learning.
+\end{qbox}
+
+\textbf{1. Univariate vs.\ Bivariate vs.\ Multivariate [8M]:}
+\textit{Univariate} describes 1 feature (Student marks; Histogram, Box plot, Mean/SD); \textit{Bivariate} studies relationships between 2 variables (Temperature vs.\ Sweater sales; Scatter plot, Covariance, Pearson $r$); \textit{Multivariate} examines $\ge 3$ features simultaneously (Mean vector, Covariance matrix, Heatmap, Pairplot, PCA).
+
+\textbf{2. Feature Engineering \& Dimensionality Reduction [8M + 4M]:}
+\textbf{Dimensionality reduction} compresses high-dimensional correlated features into compact orthogonal components (via PCA, LDA, SVD) without losing signal. Together with \textbf{Feature Engineering} (Feature Transformation \& Subset Selection via Forward Selection / Backward Elimination), they defeat the curse of dimensionality, slash training/inference runtime, purge noisy redundant attributes that trigger overfitting, and boost test accuracy.
+
+\textbf{3. Instance-Based vs.\ Model-Based Learning [4M]:}
+\textit{Instance-based learners} ($k$-NN, LWR) store raw samples in memory and defer computation until a test query arrives ($O(1)$ training, $O(N)$ prediction). \textit{Model-based learners} (Linear Regression, Decision Trees, Na\"ive Bayes) learn compact global parameters during training and discard raw points for $O(1)$ prediction.
+
+%======================================================================
+\section{Tier 2: Syllabus-Valid BCS602 Numericals \& Additional Questions}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q6: PCA Algorithm, Numerical Transformation \& Reconstruction Proof [12M / 10M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 Model Q.3a --- 12M; Jun25 Q.3a --- 10M; Dec25 Q.3c --- 6M]} Explain PCA algorithm, apply it on points $(2, 6)$ and $(1, 7)$, and prove exact reconstruction.
+\end{qbox}
+
+\textbf{1. 7-Step PCA Algorithm:} (1) Compute mean $\mathbf{m}$ and center $\mathbf{X}' = \mathbf{X} - \mathbf{m}$; (2) Compute covariance matrix $C$; (3) Find eigenvalues $\lambda$ and eigenvectors of $C$; (4) Sort descending (inspect Scree Plot Fig.\ \ref{fig:m2pyq_scree}); (5) Construct orthogonal projection matrix $A$; (6) Transform $Y = A(\mathbf{X}-\mathbf{m})$; (7) Reconstruct via $\hat{\mathbf{X}} = A^T Y + \mathbf{m}$.
+
+\textbf{2. Step-by-Step Numerical on $\mathbf{x}_1=(2,6)^T,\ \mathbf{x}_2=(1,7)^T$:}
+\begin{itemize}
+  \item Mean vector $\mathbf{m} = (1.5,\ 6.5)^T$; centered vectors $\mathbf{x}_1' = (0.5,-0.5)^T,\ \mathbf{x}_2' = (-0.5,0.5)^T$.
+  \item Covariance matrix $C = \begin{bmatrix}0.25&-0.25\\-0.25&0.25\end{bmatrix}$ ($\lambda_1=0.5,\ \lambda_2=0$; or $\lambda_1=1,\ \lambda_2=0$ using sample $N-1=1$).
+  \item Orthogonal eigenvector matrix $A = \frac{1}{\sqrt{2}}\begin{bmatrix}-1&1\\1&1\end{bmatrix}$.
+  \item Transformed coordinates: $Y = A \mathbf{X}' = \begin{bmatrix}-0.7071 & +0.7071 \\ 0 & 0\end{bmatrix}$.
+  \item Reconstruction proof: $\hat{\mathbf{X}} = A^T Y + \mathbf{m} = \begin{bmatrix}0.5&-0.5\\-0.5&0.5\end{bmatrix} + \begin{bmatrix}1.5&1.5\\6.5&6.5\end{bmatrix} = \mathbf{\begin{bmatrix}2&1\\6&7\end{bmatrix}}$ (exact recovery!).
+\end{itemize}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.46\linewidth]{m2_scree.png}
+  \caption{Scree Plot Showing Principal Component Eigenvalue Drop (TB Fig.\ 2.15).}
+  \label{fig:m2pyq_scree}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Q7: Gaussian Elimination Linear Systems Numericals [10M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS/BIS602 Make-Up Q.3a --- 10M]} Discuss row operations and solve $2x_1+4x_2=6,\ 4x_1+3x_2=7$.\\
+\textbf{[BCS602 Dec.2025 Q.3a --- 10M]} Solve $x+y+z=2,\ x+2y+3z=5,\ 2x+3y+4z=11$.
+\end{qbox}
+
+\textbf{Part A --- Row Operations \& Consistent Solution ($2x_1+4x_2=6,\ 4x_1+3x_2=7$):}
+Elementary row operations: (1) Swap rows, (2) Scale a row by non-zero scalar, (3) Add/subtract multiple of one row to another.
+\begin{align*}
+  \begin{bmatrix} 2&4&6 \\ 4&3&7 \end{bmatrix}
+  &\xrightarrow{R_1/2} \begin{bmatrix} 1&2&3 \\ 4&3&7 \end{bmatrix}
+  \xrightarrow{R_2 - 4R_1} \begin{bmatrix} 1&2&3 \\ 0&-5&-5 \end{bmatrix} \\
+  &\xrightarrow{R_2/(-5)} \begin{bmatrix} 1&2&3 \\ 0&1&1 \end{bmatrix}
+  \xrightarrow{R_1-2R_2} \begin{bmatrix} 1&0&1 \\ 0&1&1 \end{bmatrix}
+  \implies \mathbf{x_1 = 1,\ x_2 = 1}.
+\end{align*}
+
+\textbf{Part B --- Rank-Deficient System (Dec25 Q.3a):}
+Performing $R_2 \leftarrow R_2 - R_1 \implies [0,1,2 \mid 3]$, $R_3 \leftarrow R_3 - 2R_1 \implies [0,1,2 \mid 7]$, and $R_3 \leftarrow R_3 - R_2$ produces $[0, 0, 0 \mid 4]$ ($0z = 4$). Since $\text{rank}(A) = 2 < \text{rank}([A \mid b]) = 3$, the system is \textbf{inconsistent (no solution)}.
+
+%----------------------------------------------------------------------
+\subsection{Q8: Continuous \& Discrete Probability Distributions [8M / 4M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 Model Q.3b --- 8M]} Explain continuous and discrete probability distributions.\\
+\textbf{[BCS602 Dec.2025 Q.4b --- 4M]} Write a short note on Binomial, Poisson, and Bernoulli distributions.
+\end{qbox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{m2_distributions_clean.png}
+  \caption{Continuous (Normal, Exponential) and Discrete (Binomial, Poisson) Distributions.}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Discrete Distributions (PMF):}
+  \begin{itemize}
+    \item \textbf{Bernoulli:} Single binary outcome $1$ (prob.\ $p$) or $0$ (prob.\ $1-p$); $\mu=p,\ \sigma^2=p(1-p)$.
+    \item \textbf{Binomial:} Probability of $k$ successes in $n$ independent Bernoulli trials: $P(X=k) = \binom{n}{k} p^k (1-p)^{n-k}$, $\mu = np$, $\sigma^2 = np(1-p)$.
+    \item \textbf{Poisson:} Count of rare events $k$ in a fixed interval with average rate $\lambda$: $P(X=k) = \frac{e^{-\lambda}\lambda^k}{k!}$, $\mu = \lambda$, $\sigma^2 = \lambda$.
+  \end{itemize}
+  \item \textbf{Continuous Distributions (PDF):}
+  \begin{itemize}
+    \item \textbf{Normal / Gaussian:} Symmetric bell curve $f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\bigl(-\frac{(x-\mu)^2}{2\sigma^2}\bigr)$; Z-score $z=(x-\mu)/\sigma$.
+    \item \textbf{Uniform (Rectangular):} Constant density $\frac{1}{b-a}$ over $[a,b]$.
+    \item \textbf{Exponential:} Waiting time between Poisson arrivals: $f(x)=\lambda e^{-\lambda x}$ ($x\ge 0$).
+  \end{itemize}
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q9: Singular Value Decomposition (SVD) of $[[1,2],[4,9]]$ [10M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 June/July 2025 Q.4a --- 10M]} Find Singular Value Decomposition (SVD) of $A = \begin{bmatrix}1&2\\4&9\end{bmatrix}$.
+\end{qbox}
+
+\textbf{SVD Factorization ($A = U S V^T$):}
+\begin{enumerate}
+  \item Compute $AA^T = \begin{bmatrix}1&2\\4&9\end{bmatrix}\begin{bmatrix}1&4\\2&9\end{bmatrix} = \begin{bmatrix}5&22\\22&97\end{bmatrix}$. Characteristic equation $\det(AA^T-\lambda I) = \lambda^2 - 102\lambda + 1 = 0 \implies \lambda_1 = \mathbf{101.9902},\ \lambda_2 = \mathbf{0.0098}$.
+  \item Solve $(AA^T - \lambda_i I)\mathbf{u}_i = \mathbf{0}$ and normalize ($\mathbf{u}_1 = [0.2268, 1]^T \mapsto [0.2212, 0.9752]^T$, $\mathbf{u}_2 = [-4.4086, 1]^T \mapsto [-0.9752, 0.2212]^T$):
+  \[
+    U = \begin{bmatrix}0.2212 & -0.9752 \\ 0.9752 & 0.2212\end{bmatrix}.
+  \]
+  \item Compute $A^T A = \begin{bmatrix}17&38\\38&85\end{bmatrix}$ and normalize its eigenvectors ($[0.447, 1]^T$ and $[-2.236, 1]^T$):
+  \[
+    V = \begin{bmatrix}0.4082 & -0.9129 \\ 0.9129 & 0.4082\end{bmatrix}.
+  \]
+  \item Form diagonal singular value matrix $\sigma_i = \sqrt{\lambda_i}$:
+  \[
+    S = \begin{bmatrix}\sqrt{101.9902} & 0 \\ 0 & \sqrt{0.0098}\end{bmatrix} = \mathbf{\begin{bmatrix}10.099 & 0 \\ 0 & 0.099\end{bmatrix}}.
+  \]
+  Multiplying $U S V^T$ reconstructs $A = \begin{bmatrix}1&2\\4&9\end{bmatrix}$ cleanly.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q10: Designing a Chess Learning System, Model Selection \& Complexity [10M + 10M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 Model Q.4a --- 10M]} Design a learning system for a Chess game.\\
+\textbf{[BCS/BIS602 Make-Up Q.4b --- 10M]} Discuss the four ML process steps, Model Performance vs.\ Complexity, and approaches for selecting an ML model.
+\end{qbox}
+
+\textbf{Part A --- Designing a Chess Learning System [10M]:}
+(1) \textbf{Training Experience:} Indirect self-play board games (credit assignment from final win/loss) generating broad unexplored states.
+(2) \textbf{Target Function:} Real-valued board evaluation $V(b) \to \mathbb{R}$.
+(3) \textbf{Representation:} Linear combination over chess features $\hat{V}(b) = w_0 + w_1 x_1 + \dots + w_6 x_6$ (piece count, threats, center control).
+(4) \textbf{Function Approximation (LMS):} Adjust weights via $w_i \leftarrow w_i + \mu(V_{\text{train}}(b) - \hat{V}(b))x_i$.
+Implemented via four runtime modules: \textit{Performance System}, \textit{Critic}, \textit{Generalizer}, and \textit{Experiment Generator}.
+
+\textbf{Part B --- ML Process, Performance vs.\ Complexity \& Model Selection [10M]:}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.56\linewidth]{m2_kfold.png}
+  \caption{$k$-Fold Cross-Validation Re-sampling Method (TB Fig.\ 3.4).}
+\end{figure}
+The four ML modelling steps are: (1) Choose algorithm, (2) Train on data, (3) Tune parameters/hyperparameters, and (4) Evaluate. \textbf{Model selection} balances \textit{performance} (low error) against \textit{complexity}: overly simple models suffer \textbf{Underfitting} (high bias), while overly complex models memorize noise causing \textbf{Overfitting} (high test variance). Re-sampling methods (\textbf{Holdout split}, \textbf{$k$-Fold CV}, \textbf{Stratified $k$-Fold CV}, \textbf{LOOCV}), \textbf{ROC/AUC curves}, and \textbf{MDL} scoring ($L(h) + L(D \mid h)$) select the model with strongest out-of-sample generalization.
+
+\end{document}

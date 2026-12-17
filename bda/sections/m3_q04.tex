@@ -1,0 +1,88 @@
+\subsection{Q04. MongoDB CRUD Operations: Insert, Save, Update, Remove, Arrays \& NULL \hfill \pyq{10M | BCS714D Dec-25 Q6b; BCS714D Jun/Jul-26 Q6b; BAD601 Jun-25 Q5a; BIS701 Dec-25 Q5b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Editing a Living Passport vs.\ Replacing a Printed Form}
+Think of a MongoDB collection as a binder of student profiles. \texttt{insert()} slips a brand-new sheet into the binder; \texttt{save()} says ``file this as new if no matching \texttt{\_id} exists, otherwise swap out the whole old sheet for this updated one''; \texttt{update()} opens a specific sheet and edits just one line (using \texttt{\$set} or \texttt{\$unset}) or safely stamps ``insert if missing'' (\texttt{upsert: true}). Meanwhile, \texttt{null} leaves a blank sticky note for an unknown location, and array operators (\texttt{\$push}, \texttt{\$addToSet}, \texttt{\$pull}) manage bulleted lists inside a single document without touching any external join table.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition (TB1 Sec.\ 6.5.1--6.5.8)}
+In MongoDB, \textbf{CRUD} stands for \textbf{Create, Read, Update, and Delete} operations executed directly on BSON documents inside a collection via the MongoDB shell:
+\begin{enumerate}
+  \item \textbf{Create (\texttt{insert()}, \texttt{save()}, or \texttt{update(..., \{upsert:true\})}):} Adds new BSON documents to a collection (implicitly creating the collection if it does not already exist).
+  \item \textbf{Update (\texttt{update()}):} Modifies fields in-place for matching documents using \texttt{\$set}, \texttt{\$unset}, \texttt{multi}, and \texttt{upsert}, or inserts a document when \texttt{upsert: true} finds no match.
+  \item \textbf{Delete (\texttt{remove()}):} Deletes matching documents (or all documents when passed an empty filter \texttt{\{\}}) while retaining collection metadata and indexes.
+  \item \textbf{NULL \& Array Manipulation (Sec.\ 6.5.6 \& 6.5.8):} Explicit \texttt{null} represents unknown/missing attributes, while array operators (\texttt{\$push}, \texttt{\$addToSet}, \texttt{\$pop}, \texttt{\$pull}, \texttt{\$pullAll}, \texttt{\$slice}, \texttt{\$size}, \texttt{\$all}) support set, stack, and list updates natively inside a document.
+\end{enumerate}
+
+\subsubsection*{2. Syntax Reference: Core CRUD \& Array Operators}
+\begin{lstlisting}
+// Insert, Save, Update, and Remove general syntax (TB1 Sec. 6.5)
+db.<collection>.insert(<document or array of documents>);
+db.<collection>.save(<document>); // Insert if _id absent/unmatched; full replace if _id exists
+
+db.<collection>.update(
+  <criteria>,     // e.g., { _id: 4 } or { Age: { $gt: 18 } }
+  <updateAction>, // e.g., { $set: { Location: "Newark" } } or { $unset: { Location: "" } }
+  { upsert: <boolean>, multi: <boolean> }
+);
+
+db.<collection>.remove(<criteria>); // Pass {} to delete all documents (keep collection)
+\end{lstlisting}
+
+\subsubsection*{3. Detailed Breakdown: \texttt{save()}, \texttt{upsert}, \texttt{NULL}, and Array Operators}
+\begin{enumerate}
+  \item \textbf{\texttt{insert()} vs.\ \texttt{save()} Upsert Semantics (Sec.\ 6.5.1--6.5.2):} \texttt{insert()} raises a duplicate-key error if a document with the same \texttt{\_id} already exists. By contrast, \texttt{save()} acts as an automatic insert-or-replace: if \texttt{\_id} is omitted or does not match an existing document, it inserts a new document (auto-generating an \texttt{ObjectId}); if \texttt{\_id} matches an existing document, it overwrites the entire existing document.
+  \item \textbf{Conditional Upserts with \texttt{update()} (Sec.\ 6.5.2):} With \texttt{\{upsert: false\}} (the default), \texttt{update()} modifies nothing if no document matches (\texttt{nUpserted: 0}). Setting \texttt{\{upsert: true\}} instructs MongoDB to insert a new document combining the filter and \texttt{\$set} fields whenever zero documents match (\texttt{nUpserted: 1}). Setting \texttt{\{multi: true\}} updates \textit{all} matching documents rather than only the first match.
+  \item \textbf{Adding \& Removing Fields (Sec.\ 6.5.3--6.5.4):} Rather than replacing an entire document, \texttt{\$set} adds new fields or updates specific keys in place, whereas \texttt{\$unset} deletes a field cleanly from matching documents.
+  \item \textbf{Handling \texttt{NULL} Values (Sec.\ 6.5.6):} Assigning \texttt{null} via \texttt{\$set} preserves a field whose value is currently unknown. Querying \texttt{\{Location: \{\$eq: null\}\}} matches both documents where \texttt{Location} is explicitly \texttt{null} \textit{and} documents that lack the \texttt{Location} field completely; \texttt{\$unset} removes those fields.
+  \item \textbf{Array Querying \& Updating (Sec.\ 6.5.8):} On arrays such as \texttt{fruits: ["banana", "apple", "cherry"]}, queries support exact array matching, element membership, positional dot notation (\texttt{"fruits.1": "grapes"}), \texttt{\$size}, \texttt{\$all}, and projection \texttt{\$slice}. Updates support index replacement (\texttt{"fruits.1"}), positional \texttt{"fruits.\$"}, appending (\texttt{\$push}), duplicate-free insertion (\texttt{\$addToSet}), endpoint removal (\texttt{\$pop: 1} for tail, \texttt{-1} for head), and value removal (\texttt{\$pull}, \texttt{\$pullAll}).
+\end{enumerate}
+
+\subsubsection*{4. Worked Code Examples: \texttt{Students} \& \texttt{food} Collections (TB1 Sec.\ 6.5)}
+\begin{lstlisting}
+// A. Insert, Save, Upsert, Set/Unset, and Remove on "Students"
+db.Students.insert({ _id: 1, StudName: "Michelle Jacintha", Grade: "VII", Hobbies: "Internet Surfing" });
+db.Students.save({ StudName: "Vamsi Bapat", Grade: "VII" }); // Auto-generates _id ObjectId
+
+// Upsert: false returns nUpserted:0 if _id:4 absent; upsert:true inserts _id:4
+db.Students.update({ _id: 4, StudName: "Hersch Gibbs", Grade: "VII" },
+                   { $set: { Hobbies: "Graffiti" } }, { upsert: true });
+db.Students.update({ _id: 4 }, { $set: { Location: "Newark" } });      // Add field
+db.Students.update({ _id: 4 }, { $unset: { Location: "Newark" } });    // Delete field
+
+// B. NULL Handling (Sec. 6.5.6)
+db.Students.update({ _id: 3 }, { $set: { Location: null } });
+db.Students.find({ Location: { $eq: null } });                         // SQL: WHERE Location IS NULL
+db.Students.update({ _id: 3 }, { $unset: { Location: null } });
+db.Students.remove({ StudRollNo: "S101" });                            // Delete matching document
+
+// C. Array Queries & Updates on "food" Collection (Sec. 6.5.8)
+db.food.insert({ _id: 1, fruits: ["banana", "apple", "cherry"] });
+db.food.insert({ _id: 4, fruits: ["banana", "strawberry", "grapes"] });
+db.food.find({ fruits: { $size: 3 } });                                // Arrays of length 3
+db.food.find({ _id: 1 }, { fruits: { $slice: [1, 2] } });              // 2 elements from index 1
+db.food.update({ _id: 4 }, { $addToSet: { fruits: "orange" } });       // Append only if absent
+db.food.update({ _id: 4 }, { $pop: { fruits: 1 } });                   // Remove last element (tail)
+db.food.update({ fruits: "banana" }, { $pull: { fruits: "banana" } }); // Remove value "banana"
+// Workaround to remove array element at index 1 (set to null, then pull null):
+db.food.update({ _id: 4 }, { $unset: { "fruits.1": null } });
+db.food.update({ _id: 4 }, { $pull: { fruits: null } });
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Write Operations \& Array Operators \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.5cm}p{5.2cm}p{5.3cm}@{}}
+\toprule
+\textbf{Method / Operator} & \textbf{Behavior When Key / Value Exists} & \textbf{Behavior When Missing} \\
+\midrule
+\texttt{insert(doc)} & Fails with duplicate \texttt{\_id} error & Inserts new document into collection \\
+\texttt{save(doc)} & Replaces entire existing document & Inserts new document (\texttt{ObjectId} if omitted) \\
+\texttt{update(..., \{upsert:true\})} & Updates matched doc (first, or all if \texttt{multi:true}) & Inserts combined filter + \texttt{\$set} document \\
+\texttt{\$push} vs.\ \texttt{\$addToSet} & \texttt{\$push} appends duplicates; \texttt{\$addToSet} skips & Both append value into target array \\
+\texttt{\$pop: 1} vs.\ \texttt{\$pull} & \texttt{\$pop} drops end (\texttt{1}) or start (\texttt{-1}); \texttt{\$pull} drops value & No change to the array \\
+\texttt{\$set} \texttt{null} vs.\ \texttt{\$unset} & Stores explicit \texttt{null}; \texttt{\$unset} deletes key & Matching via \texttt{\$eq: null} hits both cases \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Clearly contrast \texttt{save()} (full-document replacement vs.\ \texttt{upsert}), explain \texttt{null} querying with \texttt{\{\$eq: null\}}, and write exact \texttt{food} array queries covering \texttt{\$size}, \texttt{\$slice}, \texttt{\$push}, \texttt{\$addToSet}, \texttt{\$pop}, \texttt{\$pull}, and the two-step \texttt{\$unset}/\texttt{\$pull} index deletion trick.

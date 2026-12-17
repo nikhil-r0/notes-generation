@@ -1,0 +1,77 @@
+\subsection{Q01. What is Hive, Features, Main Tasks \& Hive Data Units \hfill \pyq{10M | BCS714D Jun/Jul-26 Q7b; BAD601 Model Q7a, Jun-25 Q7a}}
+
+\begin{intuitionbox}{Plain-English Intuition: SQL Front Desk Over a Giant Hadoop Warehouse}
+Suppose a retail chain like TENTOTEN dumps 12\,TB of daily store logs into HDFS. Writing raw Java MapReduce code just to total sales by region or join two log files is slow and error-prone. \textbf{Apache Hive} puts a familiar SQL front desk on top of Hadoop: analysts type clean SQL-like queries (\textbf{HQL}), and Hive automatically compiles them into MapReduce jobs behind the scenes. To keep petabytes organized, Hive arranges storage like a nested filing hierarchy---\textbf{Databases} (drawers) $\rightarrow$ \textbf{Tables} (folders) $\rightarrow$ \textbf{Partitions} (subfolders by category like \texttt{Country}) $\rightarrow$ \textbf{Buckets} (fixed hash-split files inside folders).
+\end{intuitionbox}
+
+\subsubsection*{1. Concept, Definition \& Main Tasks (TB1 Sec.\ 9.1--9.1.1)}
+\textbf{Apache Hive} is an open-source \textbf{Data Warehousing} tool built on top of Hadoop for processing structured and log datasets at petabyte scale. Originally developed at \textbf{Facebook} (2007) to analyze growing volumes of log data and donated to the Apache Software Foundation (2008), Hive provides an SQL-like declarative interface called \textbf{HQL (Hive Query Language)} and compiles queries into distributed execution jobs. Hive relies on three underlying pillars: \textbf{HDFS} for fault-tolerant storage, \textbf{MapReduce} (or Tez in Hive~0.13+) for execution, and an \textbf{RDBMS} (such as Derby or MySQL) for its metadata catalog.
+
+Apache Hive performs three primary data-warehousing tasks:
+\begin{enumerate}
+  \item \textbf{Summarization:} Computing aggregates, counts, totals, and rollups over massive immutable datasets (such as daily web or store logs).
+  \item \textbf{Querying:} Allowing SQL-literate analysts to run ad-hoc \texttt{SELECT}, \texttt{JOIN}, \texttt{GROUP BY}, and filtering queries without writing Java MapReduce programs.
+  \item \textbf{Analysis:} Supporting Online Analytical Processing (\textbf{OLAP}) workloads over historical batch data using rich built-in functions, custom UDFs, and structured schemas.
+\end{enumerate}
+\textbf{Crucial Caveat (What Hive is NOT):} Hive is \textbf{not} a relational database (RDBMS); it is \textbf{not} designed for Online Transaction Processing (\textbf{OLTP}), real-time low-latency queries, or frequent row-level updates/deletes on mutable records.
+
+\subsubsection*{2. Architecture Hierarchy: Hive Data Units (TB1 Sec.\ 9.1.4)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.46\linewidth]{m4_hive_data_units.png}
+  \caption{Hierarchical organization of Hive Data Units mapping logical namespaces to HDFS directories and files (TB1 Sec.\ 9.1.4).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Features, Workflow \& Data Units (TB1 Sec.\ 9.1.2--9.1.4)}
+\begin{enumerate}
+  \item \textbf{Key Features of Hive (Sec.\ 9.1.2):}
+  \begin{itemize}
+    \item Similar to SQL and easy to code in HQL compared to verbose Java MapReduce.
+    \item Supports rich complex data types including \textbf{structs}, \textbf{lists (arrays)}, and \textbf{maps}, alongside primitive SQL types.
+    \item Supports standard SQL \texttt{WHERE} filters, \texttt{GROUP BY}, and \texttt{ORDER BY} clauses, plus user-defined custom types and User-Defined Functions (\textbf{UDFs}).
+    \item Release evolution (Sec.\ 9.1.1): Hive~0.10 supported batch read-only HiveQL on MapReduce; Hive~0.13 added interactive SQL on Tez and temporary tables; Hive~0.14 introduced ACID transactions and a cost-based optimizer.
+  \end{itemize}
+  \item \textbf{Hive Integration \& Log-Processing Workflow (Sec.\ 9.1.3):} Hourly web/application logs arrive into \textbf{HDFS}, undergo log compression/cleansing via MapReduce or staging jobs, and are then exposed as structured \textbf{Hive Tables} (Table~1, Table~2) for downstream SQL analytics.
+  \item \textbf{The Four Hive Data Units (Sec.\ 9.1.4):}
+  \begin{itemize}
+    \item \textbf{Databases:} Top-level namespaces separating groups of related tables (stored as directories under the Hive warehouse path).
+    \item \textbf{Tables:} Collections of records sharing a common schema, stored as dedicated folders in HDFS containing rows and columns.
+    \item \textbf{Partitions:} Logical subdivisions of a table stored as HDFS \textbf{subdirectories} based on partition column values (e.g., \texttt{Year/Month/Day}). Partitioning works best on \textbf{low-cardinality} columns and supports multi-level ordering.
+    \item \textbf{Buckets (Clusters):} Subdivision using a hash function on a single column (\texttt{CLUSTERED BY (col) INTO N BUCKETS}), stored as fixed \textbf{files} inside a table or partition folder. Bucketing excels on \textbf{high-cardinality} columns where partitioning would create too many tiny folders.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Scenario: Partitioning vs.\ Bucketing at XYZ Corp (TB1 Sec.\ 9.1.4)}
+Suppose \textbf{XYZ Corp} manages 5~million customer records spread across 190+ countries:
+\begin{itemize}
+  \item \textbf{Partitioning by \texttt{Country}:} Creates ~190 subdirectories (e.g., \texttt{/warehouse/customer/country=IN/}). Queries filtering \texttt{WHERE country='IN'} scan only that folder instead of all 5~million rows.
+  \item \textbf{Why Bucketing by \texttt{customer\_id}:} Because \texttt{customer\_id} has 5~million unique values (very high cardinality), partitioning on \texttt{customer\_id} would overload the NameNode with 5~million directories. Instead, \texttt{CLUSTERED BY (customer\_id) INTO 32 BUCKETS} hashes \texttt{customer\_id} modulo~32 into 32 evenly balanced bucket files, enabling fast sampling and map-side bucketed joins.
+\end{itemize}
+\begin{lstlisting}
+-- Example: Creating a partitioned and bucketed Hive table in HQL
+CREATE TABLE customer_data (
+  customer_id INT,
+  cust_name   STRING,
+  city        STRING
+)
+PARTITIONED BY (country STRING)
+CLUSTERED BY (customer_id) INTO 32 BUCKETS;
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Hive vs.\ RDBMS \& Partitioning vs.\ Bucketing}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Hive Partitioning} & \textbf{Hive Bucketing (Clustering)} \\
+\midrule
+HDFS Representation & Separate \textbf{subdirectories} per value & Fixed \textbf{part-files} via hash function \\
+Ideal Column Cardinality & \textbf{Low cardinality} (Country, Year, Dept) & \textbf{High cardinality} (\texttt{customer\_id}, OrderID) \\
+Multi-Column Support & Multi-level hierarchy (\texttt{Year/Month/Day}) & Single clustering column hash \\
+HQL Clause & \texttt{PARTITIONED BY (col TYPE)} & \texttt{CLUSTERED BY (col) INTO N BUCKETS} \\
+Primary Benefit & Partition pruning (skips entire folders) & Even file distribution \& bucketed joins \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Always state Hive's 3 pillars (\textbf{HDFS}, \textbf{MapReduce}, \textbf{RDBMS Metastore}), 3 core tasks (\textbf{Summarization, Querying, Analysis}), the 4 things Hive is \textit{not} (no RDBMS/OLTP/real-time/row updates), and draw the 4-tier Data Units diagram contrasting \textbf{Partitioning} (folders, low cardinality) with \textbf{Bucketing} (hashed files, high cardinality).

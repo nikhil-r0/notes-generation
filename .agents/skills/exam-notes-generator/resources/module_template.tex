@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{mathbg}{RGB}{245,251,246}
+\definecolor{intuitbg}{RGB}{255,250,238}
+\definecolor{codebg}{RGB}{248,249,250}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{formulabox}[1]{
+  colback=mathbg, colframe=green!45!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{intuitionbox}[1]{
+  colback=intuitbg, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{<Course Title> (<Code>) --- Module <M> Study Notes}\\
+\large <Module Subtitle>}
+\author{\small Syllabus Scope: <Textbooks & Chapters>\\
+\small Prescribed Text: <Author, Title>}
+\date{\vspace{-0.4cm}\small Exam-Ready Edition \quad|\quad \textbf{<Code>} PYQ Priority \quad|\quad Verified \& Audited}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\input{../sections/m<M>_index.tex}
+
+\section{Module <M>: <Module Title>}
+
+\input{../sections/m<M>_q01.tex}
+% Add one \input{} per distinct topic / 10M PYQ
+
+\end{document}

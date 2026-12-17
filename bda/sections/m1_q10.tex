@@ -1,0 +1,52 @@
+\subsection{Q10. Hadoop Overview, Advantages/Limitations, Versions (1.0 vs.\ 2.0) \& Ecosystem \hfill \pyq{10M | BCS714D Dec-25 Q2a; BAD601 Model Q2c}}
+
+\begin{intuitionbox}{Plain-English Intuition: A Full Data Factory Built Around HDFS and YARN}
+Think of \textbf{Apache Hadoop} as an industrial data factory. \textbf{HDFS} is the warehouse floor storing raw materials cheaply across commodity racks, while \textbf{MapReduce} and \textbf{Spark} are the parallel assembly lines. In \textbf{Hadoop 1.0}, MapReduce acted as both factory floor manager and sole assembly line (tightly coupled and batch-only). \textbf{Hadoop 2.0} introduced \textbf{YARN} as a dedicated cluster manager so \textbf{Hive}, \textbf{Pig}, \textbf{HBase}, and \textbf{Spark} can share the same cluster simultaneously alongside \textbf{Sqoop}/\textbf{Flume} ingestion docks and \textbf{Oozie}/\textbf{ZooKeeper}/\textbf{Ambari} coordination tools.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept, Definition, Features \& Explicit Limitations (TB1 Sec.\ 4.2--4.2.2)}
+Created by \textbf{Doug Cutting} in 2005 (named after his son's toy elephant) to distribute Apache Nutch, \textbf{Apache Hadoop} is an open-source Java framework modeled on Google's File System (GFS) and MapReduce papers. It executes batch high-throughput workloads across commodity clusters using a \textbf{shared-nothing architecture}. Key features and explicit limitations (TB1 Sec.\ 4.2.1--4.2.2) include:
+\begin{enumerate}
+  \item \textbf{Six Core Advantages (Fig.\ 4.9):} (i) Stores data in \textbf{native format} without schema loss; (ii) \textbf{High scalability} by adding commodity nodes; (iii) \textbf{Cost-effective} (\$/TB); (iv) \textbf{Fault-tolerant} via multi-node block replication; (v) \textbf{Flexibility} across structured/semi-structured/unstructured feeds; and (vi) \textbf{Fast} throughput using ``\textit{move code to data}'' locality.
+  \item \textbf{Explicit Hadoop Limitations (Sec.\ 4.2.1):} Designed for high throughput rather than low-latency OLTP; \textbf{NOT good when work cannot be parallelized} (sequential data dependencies); and \textbf{NOT good for processing massive numbers of small files} (metadata overhead saturates NameNode memory).
+\end{enumerate}
+
+\subsubsection*{2. Hadoop Versions (1.0 vs.\ 2.0) \& Hadoop Ecosystem Architecture (TB1 Sec.\ 4.2.3--4.2.4)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\linewidth]{m1_fig4_11_ecosystem.png}
+  \caption{The Apache Hadoop Ecosystem architecture across ingestion, storage, processing, analysis, and management (TB1 Fig.\ 4.11).}
+\end{figure}
+\begin{itemize}
+  \item \textbf{Hadoop 1.0 vs.\ Hadoop 2.0 (Sec.\ 4.2.3):} Hadoop 1.0 contained only two parts---HDFS storage and MapReduce acting as \textit{both} cluster resource manager and data processing engine---forcing non-MapReduce vendors to either rewrite code or copy data out of HDFS. Hadoop 2.0 decoupled resource negotiation into \textbf{YARN} (Yet Another Resource Negotiator), enabling MapReduce, Spark, Tez, and graph/stream engines to run natively atop shared HDFS.
+  \item \textbf{Three Ecosystem Stages (Sec.\ 4.2.4):} \textbf{Ingestion} (\textbf{Sqoop} for RDBMS bulk import/export; \textbf{Flume} and \textbf{Chukwa} for distributed web-log aggregation into HDFS/HBase) $\rightarrow$ \textbf{Processing} (\textbf{MapReduce} for disk-backed batch key--value pairs; \textbf{Apache Spark} for 10--100$\times$ faster in-memory computing with SQL/Streaming/MLlib/GraphX) $\rightarrow$ \textbf{Analysis \& Coordination} (\textbf{Pig} procedural ETL scripts, \textbf{Hive} SQL data warehousing, \textbf{Impala} millisecond interactive SQL, \textbf{HBase} column-oriented low-latency NoSQL atop HDFS, \textbf{Mahout} ML, \textbf{Oozie} DAG workflow scheduler, \textbf{ZooKeeper} coordination service, and \textbf{Ambari} web cluster manager).
+\end{itemize}
+
+\subsubsection*{3. Comparison Tables: Hive vs.\ RDBMS, HBase vs.\ HDFS \& Hive vs.\ HBase (TB1 Sec.\ 4.2.4)}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.7cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Hadoop / Hive (Table 4.5)} & \textbf{Traditional RDBMS} \\
+\midrule
+Schema & \textbf{Schema-on-Read} (enforced on query) & \textbf{Schema-on-Write} (enforced on load) \\
+Access Pattern & Write-Once-Read-Many (WORM); batch OLAP & Read/Write-Many; low-latency OLTP \\
+Scale \& Data & PB/TB; structured/semi/unstructured; commodity HW & GB/TB; structured only; high-end servers \\
+Integrity & Low (no strict multi-row ACID) & High (strict ACID transactions) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.0cm}p{5.3cm}p{5.4cm}@{}}
+\toprule
+\textbf{Comparison Pair} & \textbf{First Technology} & \textbf{Second Technology} \\
+\midrule
+\textbf{HDFS vs.\ HBase} & Distributed WORM filesystem (modeled on GFS); full/partition table scans via MapReduce & Column-oriented NoSQL database on HDFS (BigTable); real-time random read/write (note: Hive on HBase is 4--5$\times$ slower than Hive on HDFS) \\
+\textbf{Hive vs.\ HBase} & MapReduce-based SQL data warehouse engine built for offline batch analytics & Key--value/column-family NoSQL datastore built for real-time streaming lookups \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Always cite all 6 Hadoop advantages alongside the two textbook limitations (\textbf{not for small files} or \textbf{non-parallelizable work}), contrast \textbf{Hadoop 1.0 vs.\ 2.0 (YARN)}, group \textbf{Fig.\ 4.11} into Ingestion $\rightarrow$ Processing $\rightarrow$ Analysis, and tabulate \textbf{Hive vs.\ RDBMS}, \textbf{HDFS vs.\ HBase}, and \textbf{Hive vs.\ HBase}.

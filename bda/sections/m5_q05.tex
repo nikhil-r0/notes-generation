@@ -1,0 +1,66 @@
+\subsection{Q05. Text Mining Process: Five Phases, Feature Engineering \& TF--IDF \hfill \pyq{10M | BCS714D Dec-25 Q10a, Makeup Q9a; BAD601 Q10a; BIS701 Q10a}}
+
+\begin{intuitionbox}{Plain-English Intuition: A Five-Stage Oil Refinery Turning Raw Text Prose into Numerical Signals}
+You cannot feed raw paragraphs directly into a linear algebra classifier. Instead, the \textbf{Text Mining Process} works like an industrial five-stage refinery: Phase~1 (\textbf{Pre-processing}) scrubs formatting junk and assigns grammar tags; Phase~2 (\textbf{Feature Generation}) strips word endings (\textbf{stemming}), drops filler words (\textbf{stop-words}), and turns documents into \textbf{TF--IDF} numeric vectors; Phase~3 (\textbf{Feature Selection}) prunes noisy columns via \textbf{PCA/N-grams}; Phase~4 (\textbf{Data Mining}) trains classifiers or clusters; and Phase~5 (\textbf{Analyzing Results}) visualizes trends for decision makers.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Overview (TB2 Sec.\ 9.2.1.3--9.2.1.4)}
+Transforming raw, unstructured document collections into predictive or descriptive models requires a disciplined five-phase pipeline (TB2 Sec.\ 9.2.1.4). Each phase progressively reduces syntactic noise while converting variable-length character streams into fixed-dimension mathematical representations suitable for clustering, classification, and trend discovery (commonly implemented in Python with \texttt{nltk} or distributed via Apache Spark MLlib).
+
+\subsubsection*{2. Architecture Diagram: Five-Phase Text Mining Process Pipeline (TB2 Fig.\ 9.2)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m5_text_mining_phases.png}
+  \caption{Five-phase Text Mining process pipeline converting raw documents into evaluated analytical insights (TB2 Fig.\ 9.2).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: The Five Phases of Text Mining (TB2 Sec.\ 9.2.1.4)}
+\begin{enumerate}
+  \item \textbf{Phase 1 --- Text Pre-processing:} Prepares grammatically clean tokens using five operations:
+  \begin{itemize}
+    \item \textit{Text Cleanup:} Removes unwanted headers, HTML tags, URL escape artifacts (\texttt{\%20}), and corrects common typos (\texttt{teh} $\rightarrow$ \texttt{the}).
+    \item \textit{Tokenization:} Splits sentences along whitespace and punctuation boundaries into discrete word tokens.
+    \item \textit{Part-of-Speech (POS) Tagging:} Labels every token with syntactic roles (using the 36 standard Penn Treebank tags such as noun, verb, adjective).
+    \item \textit{Word Sense Disambiguation (WSD):} Resolves context-sensitive words carrying multiple dictionary meanings (e.g., \textit{bank, bear, cell}).
+    \item \textit{Parsing:} Constructs grammatical parse trees showing subject--verb--object dependencies across sentences.
+  \end{itemize}
+  \item \textbf{Phase 2 --- Features Generation:} Converts cleaned tokens into numerical vectors via:
+  \begin{itemize}
+    \item \textit{Bag of Words (BoW):} Represents each document as an unordered multiset of word frequencies.
+    \item \textit{Stemming:} Collapses inflected derivatives down to a common root stem (e.g., \textit{speaking, speaks, speaker} $\rightarrow$ \textit{speak}).
+    \item \textit{Stop-Word Removal:} Filters out high-frequency, low-information function words (\textit{a, an, at, for, in, it, are, the}).
+    \item \textit{Vector Space Model (VSM) + TF--IDF:} Represents every document as a sparse numeric vector weighted by Term Frequency--Inverse Document Frequency so rare, discriminative words outrank ubiquitous ones.
+  \end{itemize}
+  \item \textbf{Phase 3 --- Features Selection:} Compresses high-dimensional text vectors by pruning redundant features via \textbf{Dimensionality Reduction} (PCA, Latent Dirichlet Allocation / LDA), capturing local word order via \textbf{N-grams} (such as 2-gram \textit{``tasty food''} or 3-gram \textit{``Crime Investigation Department''}), and removing outliers.
+  \item \textbf{Phase 4 --- Data Mining Techniques:} Extracts actionable patterns through \textbf{Unsupervised Clustering} (high intra-cluster similarity, low inter-cluster similarity), \textbf{Supervised Classification} (Multinomial Naive Bayes, Support Vector Machines), and evolutionary trend detection.
+  \item \textbf{Phase 5 --- Analyzing Results:} Evaluates precision, recall, and accuracy against business criteria (iterating earlier phases if unsatisfactory), renders visual topic charts, and translates outputs into enterprise actions.
+\end{enumerate}
+
+\subsubsection*{4. Worked Numerical Trace: TF--IDF Weighting (TB2 Eq.\ 9.1 \& Example 9.1)}
+\begin{formulabox}{TF--IDF Mathematical Definition \& Worked Computation}
+\[\text{TF-IDF}(t, d) = \text{TF}(t, d) \times \text{IDF}(t) = \frac{\text{Occurrences of } t \text{ in } d}{\text{Total words in } d} \times \log_{10}\!\left(\frac{N}{\text{Documents containing } t}\right)\]
+\textbf{TB2 Example 9.1:} A document $d$ contains $1{,}000$ total words, and the term \textit{``toys''} appears $16$ times. Across a corpus of $N = 10{,}000{,}000$ documents, exactly $1{,}000$ documents contain \textit{``toys''}.
+\begin{align*}
+\text{TF}(\text{toys}, d) &= \frac{16}{1{,}000} = 0.016, &
+\text{IDF}(\text{toys}) &= \log_{10}\!\left(\frac{10{,}000{,}000}{1{,}000}\right) = \log_{10}(10^4) = 4, \\
+\text{TF-IDF}(\text{toys}, d) &= 0.016 \times 4 = \mathbf{0.064}.
+\end{align*}
+\end{formulabox}
+
+\subsubsection*{5. Summary Table: Text Mining Phases vs.\ Key Methods \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.1cm}p{5.5cm}p{5.4cm}@{}}
+\toprule
+\textbf{Phase} & \textbf{Core Techniques} & \textbf{Concrete Output} \\
+\midrule
+1.\ Pre-processing & Cleanup, Tokenization, POS Tagging, WSD, Parsing & Clean, disambiguated, tagged tokens \\
+2.\ Features Generation & Bag of Words, Stemming, Stop-words, VSM + TF--IDF & Sparse numerical document vector \\
+3.\ Features Selection & Dimensionality reduction (PCA/LDA), 2/3-grams & Compact, non-redundant feature set \\
+4.\ Data Mining & Naive Bayes, SVM classification, $K$-means clustering & Predicted labels (\texttt{spam/ham}) or clusters \\
+5.\ Analyzing Results & Metric evaluation, visual dashboards (\texttt{nltk}) & Interpretable enterprise insights \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For \texttt{Dec-25 Q10a / Makeup Q9a / Model Q10a (10M)}, draw \textbf{TB2 Fig.\ 9.2 (5 Phases)}, walk cleanly through every sub-technique of Phases~1--5 (cleanup, POS, WSD, BoW, stemming, stop-words, N-grams, clustering/classification), and show the \textbf{TF--IDF} formula + exact \texttt{0.064} calculation.

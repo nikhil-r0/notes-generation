@@ -1,0 +1,79 @@
+\subsection{Q03. Hive Data Types, File Formats (TextFile, SequenceFile, RCFile) \& RCFile Implementation \hfill \pyq{10M | BCS714D Jun/Jul-26 Q7a; BAD601 Model Q7b (8M)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Comparing Plain Text Lists, Compressed Bundles, and Hybrid Filing Drawers}
+Suppose a Hive table stores 100~million student grade rows, and an analyst asks for \texttt{SELECT SUM(gpa) FROM student}. In a plain \textbf{TextFile}, Hive must read every single byte of every column (\texttt{rollno}, \texttt{name}, \texttt{gpa}) row by row and parse text delimiters. A \textbf{SequenceFile} packs binary key--value pairs with compression to shrink disk I/O, while an \textbf{RCFile (Record Columnar File)} blends row and column storage: first splitting the table into horizontal \textbf{Row Groups} of rows, then storing each column's values contiguously inside each row group so \texttt{SUM(gpa)} reads \textit{only} the \texttt{gpa} column blocks.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Scope (TB1 Sec.\ 9.3, 9.4, 9.6)}
+Hive enforces schema-on-read using a typed catalog divided into \textbf{Primitive Data Types} (Sec.\ 9.3.1) and \textbf{Collection Data Types} (Sec.\ 9.3.2). Physical encoding on HDFS is governed by \textbf{Hive File Formats} (Sec.\ 9.4): primarily \textbf{TextFile}, \textbf{SequenceFile (Sequential File)}, and \textbf{RCFile (Record Columnar File)} (note: modern Hive production clusters also support ORC and Parquet extensions, though \texttt{TB1} standard syllabus scope focuses strictly on TextFile, SequenceFile, and RCFile).
+
+\subsubsection*{2. Hive Primitive \& Collection Data Types (TB1 Sec.\ 9.3.1--9.3.2)}
+Unlike Apache Pig's schema-optional data model (\texttt{tuple}, \texttt{bag}, \texttt{map}), Hive uses strictly typed SQL-like primitive types alongside three structured collection types:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{5.5cm}p{5.3cm}@{}}
+\toprule
+\textbf{Category / Type} & \textbf{Specification \& Storage Size} & \textbf{Syntax / Example} \\
+\midrule
+\textbf{Numeric Types} & \texttt{TINYINT} (1\,B), \texttt{SMALLINT} (2\,B), \texttt{INT} (4\,B), \texttt{BIGINT} (8\,B), \texttt{FLOAT} (4\,B), \texttt{DOUBLE} (8\,B) & \texttt{rollno INT, gpa FLOAT} \\
+\textbf{String Types} & \texttt{STRING} (unbounded), \texttt{VARCHAR} (Hive 0.12.0+), \texttt{CHAR} (Hive 0.13.0+); single or double quotes & \texttt{name STRING, code CHAR(4)} \\
+\textbf{Miscellaneous} & \texttt{BOOLEAN} (\texttt{true}/\texttt{false}), \texttt{BINARY} (byte array) & \texttt{is\_active BOOLEAN, payload BINARY} \\
+\textbf{STRUCT} & C-like record of named fields; accessed with dot notation & \texttt{struct('John', 'Doe')} $\rightarrow$ \texttt{col.first} \\
+\textbf{MAP} & Key--value dictionary; accessed via \texttt{[]} lookup & \texttt{map('first','John','last','Doe')} \\
+\textbf{ARRAY} & Ordered sequence of same-typed items; 0-based index & \texttt{array('John', 'Doe')} $\rightarrow$ \texttt{arr[0]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{3. Detailed Breakdown: TextFile, SequenceFile \& RCFile Mechanics (TB1 Sec.\ 9.4)}
+\begin{enumerate}
+  \item \textbf{TextFile (Sec.\ 9.4.1):} The default Hive file format where each line corresponds to one record. Default ASCII control delimiters are \texttt{\textasciicircum A} (octal \texttt{001}, separates fields), \texttt{\textasciicircum B} (octal \texttt{002}, separates array/struct items), \texttt{\textasciicircum C} (octal \texttt{003}, separates map key--value pairs), and \texttt{\textbackslash n} (newline between rows). Easily accepts CSV, TSV, JSON, or XML via overridden \texttt{FIELDS TERMINATED BY}.
+  \item \textbf{SequenceFile / Sequential File (Sec.\ 9.4.2):} Stores records as binary key--value flat files natively compatible with Hadoop MapReduce. Supports block-level and record-level compression, cutting disk storage and CPU/I/O overhead compared to raw text files.
+  \item \textbf{RCFile --- Record Columnar File (Sec.\ 9.4.3 \& 9.6):} Designed specifically for analytical placement on cluster nodes so aggregations do not read unneeded columns. Serialization runs in two phases:
+  \begin{itemize}
+    \item \textit{Phase 1 (Horizontal Partitioning):} Divides the table into multiple horizontal \textbf{Row Groups} based on a user-configured row-group size.
+    \item \textit{Phase 2 (Vertical Columnar Partitioning):} Within every Row Group, groups values vertically by column so all values of column $C_1$ sit contiguously before $C_2$, enabling column skipping and high compression.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Numerical Layout \& RCFile Implementation (TB1 Tables 9.1--9.3 \& Sec.\ 9.6)}
+Consider a 5-row, 4-column table (\texttt{C1..C4}: row~1=\texttt{11..14}, row~2=\texttt{21..24}, row~3=\texttt{31..34}, row~4=\texttt{41..44}, row~5=\texttt{51..54}) partitioned with row-group size = 3:
+\begin{itemize}
+  \item \textbf{Row Group 1 (Rows 1--3) Vertical Serialization:} $[11, 21, 31] \mid [12, 22, 32] \mid [13, 23, 33] \mid [14, 24, 34]$.
+  \item \textbf{Row Group 2 (Rows 4--5) Vertical Serialization:} $[41, 51] \mid [42, 52] \mid [43, 53] \mid [44, 54]$.
+\end{itemize}
+Below is the complete HQL workflow to create and query an \texttt{RCFILE} table in Hive (TB1 Sec.\ 9.6):
+\begin{lstlisting}
+-- Step 1: Create destination table using STORED AS RCFILE
+CREATE TABLE STUDENT_RC (
+  rollno INT,
+  name   STRING,
+  gpa    FLOAT
+)
+STORED AS RCFILE;
+
+-- Step 2: Populate from existing text-backed STUDENT table
+INSERT OVERWRITE TABLE STUDENT_RC SELECT * FROM STUDENT;
+-- Stores columnar file under /user/hive/warehouse/data.db/student_rc/000000_0
+
+-- Step 3: Run column-pruned aggregation (reads ONLY gpa column blocks)
+SELECT SUM(gpa) FROM STUDENT_RC;
+-- Output: 38.39999961853027 (Fetched: 1 row(s))
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: TextFile vs.\ SequenceFile vs.\ RCFile \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{3.6cm}p{3.6cm}p{3.9cm}@{}}
+\toprule
+\textbf{Attribute} & \textbf{TextFile} & \textbf{SequenceFile} & \textbf{RCFile} \\
+\midrule
+Storage Layout & Plain text lines (\texttt{\textasciicircum A}, \texttt{\textasciicircum B}, \texttt{\textasciicircum C}) & Binary flat key--value pairs & Hybrid: horizontal row groups + vertical columns \\
+Human Readability & Directly readable (CSV/TSV) & Binary (not human-readable) & Binary columnar blocks \\
+Compression & External gzip (non-splittable) & Built-in record/block compression & High per-column compression ratio \\
+Best Workload & Raw ingestion \& ETL staging & Intermediate MapReduce output & OLAP aggregations (\texttt{SUM}, \texttt{AVG}, wide tables) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Keep Hive data types (\texttt{TINYINT..BIGINT}, \texttt{STRUCT/MAP/ARRAY}) clearly separated from Pig types, memorize default TextFile octal delimiters (\texttt{\textasciicircum A=001}, \texttt{\textasciicircum B=002}, \texttt{\textasciicircum C=003}), sketch the two-step Horizontal Row Group $\rightarrow$ Vertical Column serialization of \textbf{RCFile} (Tables~9.1--9.3), and write the \texttt{STORED AS RCFILE} + \texttt{INSERT OVERWRITE} HQL snippet.

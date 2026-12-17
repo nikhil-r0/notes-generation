@@ -1,0 +1,90 @@
+\subsection{Q11. MapReduce Searching (\texttt{WordSearcher}) \& Student-Name Sorting (\texttt{SortStudNames}) \hfill \pyq{10M | BCS714D Jun/Jul-26 Makeup Q4b (10M)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Turning MapReduce's Built-In Shuffle Into a Search Engine and Sorter}
+Every MapReduce pipeline automatically sorts intermediate keys alphabetically between the Map and Reduce phases. To build distributed \textbf{Keyword Search}, the Mapper reads a target search term from the Hadoop \texttt{Configuration} once inside \texttt{setup()} and only emits matching lines tagged with their filename and line number. To build distributed \textbf{Student-Name Sorting}, the Mapper simply promotes the student's name (\texttt{token[1]}) to be the intermediate \textit{key}---and Hadoop's Shuffle-and-Sort framework delivers all student rows to the Reducer already alphabetized from \texttt{Alex} to \texttt{Smith}!
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Architectural Mechanics (TB1 Sec.\ 8.6--8.7)}
+\begin{enumerate}
+  \item \textbf{Searching in MapReduce (Sec.\ 8.6 --- \texttt{WordSearcher}):} Demonstrates how cluster-wide job parameters are broadcast via \texttt{Configuration} (\texttt{conf.set("keyword", "Jack")}) and read once per Mapper via \texttt{setup(Context)}. Using \texttt{FileSplit}, each Mapper records the source filename and line byte/index position for matching records, while the Reducer simply acts as an identity pass-through (\texttt{job.setNumReduceTasks(1)}).
+  \item \textbf{Sorting in MapReduce (Sec.\ 8.7 --- \texttt{SortStudNames}):} Exploits Hadoop's native secondary sorting guarantees across the Shuffle-and-Sort barrier. By emitting \texttt{(StudentName, "ID-Name")} from the Mapper and consuming \texttt{NullWritable} keys inside the Reducer, output records appear sorted cleanly without writing any manual sorting algorithm.
+\end{enumerate}
+
+\subsubsection*{2. Verified Java Programs: \texttt{WordSearcher} \& \texttt{SortStudNames} (TB1 Sec.\ 8.6--8.7)}
+\begin{lstlisting}
+// Program A: MapReduce Student-Name Sorting (TB1 Sec. 8.7 / BCS714D Makeup Q4b)
+public class SortStudNames {
+  public static class SortMapper extends Mapper<LongWritable, Text, Text, Text> {
+    protected void map(LongWritable key, Text value, Context context)
+        throws IOException, InterruptedException {
+      String[] token = value.toString().split(",");
+      // Set student name (token[1]) as intermediate key so Shuffle-and-Sort orders by Name
+      context.write(new Text(token[1]), new Text(token[0] + "-" + token[1]));
+    }
+  }
+  public static class SortReducer extends Reducer<Text, Text, NullWritable, Text> {
+    public void reduce(Text key, Iterable<Text> values, Context context)
+        throws IOException, InterruptedException {
+      for (Text details : values) {
+        context.write(NullWritable.get(), details);
+      }
+    }
+  }
+  public static void main(String[] args) throws Exception {
+    Job job = Job.getInstance(new Configuration(), "SortStudNames");
+    job.setJarByClass(SortStudNames.class);
+    job.setMapperClass(SortMapper.class);
+    job.setReducerClass(SortReducer.class);
+    job.setMapOutputKeyClass(Text.class);
+    job.setMapOutputValueClass(Text.class);
+    job.setOutputKeyClass(NullWritable.class);
+    job.setOutputValueClass(Text.class);
+    FileInputFormat.addInputPath(job, new Path("/mapreduce/student.csv"));
+    FileOutputFormat.setOutputPath(job, new Path("/mapreduce/output/sorted/"));
+    System.exit(job.waitForCompletion(true) ? 0 : 1);
+  }
+}
+
+// Program B: MapReduce Keyword Search Mapper + Driver Highlight (TB1 Sec. 8.6)
+public class WordSearcher {
+  public static class WordSearchMapper extends Mapper<LongWritable, Text, Text, Text> {
+    private String keyword, fileName;
+    private int pos = 0;
+    protected void setup(Context context) {
+      keyword  = context.getConfiguration().get("keyword");
+      fileName = ((FileSplit) context.getInputSplit()).getPath().getName();
+    }
+    protected void map(LongWritable key, Text value, Context context)
+        throws IOException, InterruptedException {
+      pos++;
+      if (value.toString().contains(keyword)) {
+        context.write(value, new Text(fileName + "," + pos + "," + value.toString().indexOf(keyword)));
+      }
+    }
+  }
+  // Driver sets: conf.set("keyword", "Jack"); job.setNumReduceTasks(1);
+}
+\end{lstlisting}
+
+\subsubsection*{3. Worked Step-by-Step Traces (TB1 \texttt{student.csv} Input)}
+Given \texttt{student.csv}: \texttt{1001,John,45}; \texttt{1002,Jack,39}; \texttt{1003,Alex,44}; \texttt{1004,Smith,38}; \texttt{1005,Bob,33}:
+\begin{enumerate}
+  \item \textbf{Searching Trace (\texttt{keyword = "Jack"}):} Lines 1, 3, 4, 5 do not match. Line~2 matches at character index~5, so \texttt{WordSearchMapper} emits \texttt{("1002,Jack,39", "student.csv,2,5")}, written unchanged by \texttt{WordSearchReducer}.
+  \item \textbf{Student Sorting Trace:} \texttt{SortMapper} emits \texttt{(John, 1001-John)}, \texttt{(Jack, 1002-Jack)}, \texttt{(Alex, 1003-Alex)}, \texttt{(Smith, 1004-Smith)}, \texttt{(Bob, 1005-Bob)}. Shuffle-and-Sort groups keys alphabetically, and \texttt{SortReducer} outputs \texttt{NullWritable} keys leaving clean lines: \texttt{1003-Alex}, \texttt{1005-Bob}, \texttt{1002-Jack}, \texttt{1001-John}, \texttt{1004-Smith}.
+\end{enumerate}
+
+\subsubsection*{4. Comparison Table: \texttt{WordSearcher} vs.\ \texttt{SortStudNames} \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Keyword Search (\texttt{WordSearcher})} & \textbf{Student Sort (\texttt{SortStudNames})} \\
+\midrule
+Mapper Key Output & Matched text line (\texttt{Text}) & Sort field \texttt{token[1]} (\texttt{StudentName}) \\
+Mapper Value Output & \texttt{"fileName,lineNo,charIndex"} & Formatted record \texttt{ID-Name} \\
+Configuration / API & Uses \texttt{setup()} + \texttt{FileSplit} metadata & Uses \texttt{split(",")} + \texttt{NullWritable.get()} \\
+Reducer Behavior & Identity write (\texttt{numReduceTasks = 1}) & Prints sorted values without key prefix \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} For \texttt{Makeup Q4b (10M)} (\textit{``MapReduce program for Sorting student names''}), emphasize why \texttt{token[1]} becomes the Mapper output key, differentiate \texttt{setMapOutputKeyClass(Text.class)} from \texttt{setOutputKeyClass(NullWritable.class)}, and trace \texttt{John/Jack/Alex/Smith/Bob} into sorted order.

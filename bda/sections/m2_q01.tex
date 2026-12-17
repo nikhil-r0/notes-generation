@@ -1,0 +1,43 @@
+\subsection{Q01. Introducing Hadoop, Why Hadoop, Why Not RDBMS \& RDBMS vs.\ Hadoop \hfill \pyq{10M | BAD601 Jun-25 Q3a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Moving Freight with One Racecar vs.\ a Convoy of Trucks}
+A traditional \textbf{RDBMS} is like a precision Formula-1 car built for fast, atomic transactions on clean, structured spreadsheets---requiring an expensive custom engine as loads grow. \textbf{Hadoop} is like a convoy of ordinary commodity cargo trucks: each truck carries a chunk of raw data (structured, logs, images, or video) and processes its own cargo locally in parallel. If one truck breaks down, another truck carrying a backup copy seamlessly takes over, keeping storage cost at a fraction of an RDBMS.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+Every minute, enterprises and social platforms generate millions of transactions, searches, tweets, and multimedia uploads---turning raw data into a strategic ``Treasure Trove'' (TB1 Sec.\ 5.1.1) for product recommendations, early risk indicators, and precise analytics. \textbf{Apache Hadoop} is an open-source distributed storage and processing framework built to handle massive volumes of structured, semi-structured, and unstructured data on inexpensive commodity clusters (TB1 Sec.\ 5.2). In contrast, a \textbf{Relational Database Management System (RDBMS)} stores structured tables in centralized or tightly coupled servers optimized for Online Transaction Processing (OLTP) rather than multi-terabyte unstructured analytics (TB1 Sec.\ 5.3--5.4).
+
+\subsubsection*{2. Core Considerations: Why Hadoop? \& Why Not RDBMS? (TB1 Sec.\ 5.2--5.3)}
+\begin{enumerate}
+  \item \textbf{Low Cost on Commodity Hardware:} Hadoop is open-source and runs on inexpensive, easily obtainable commodity servers rather than proprietary high-end appliances, reducing storage cost to roughly \$\textbf{4,000 per TB} compared to \$\textbf{10,000--14,000 per TB} for RDBMSs.
+  \item \textbf{Distributed Computing Power:} Hadoop distributes files in chunks (e.g., blocks across cluster nodes) and processes each chunk locally in parallel; adding more nodes linearly increases processing power.
+  \item \textbf{Seamless Horizontal Scalability:} Capacity expands simply by adding commodity nodes to the cluster with minimal administrative overhead, avoiding RDBMS scale-up limits.
+  \item \textbf{Storage Flexibility (Schema-on-Read):} Unlike an RDBMS that demands upfront schema design and ETL preprocessing, Hadoop lets enterprises store raw images, videos, logs, and text immediately and decide how to structure them later at read time.
+  \item \textbf{Inherent Data Protection \& Failover:} If a cluster node fails, Hadoop automatically redirects assigned tasks to other healthy nodes and reads from replicated block copies stored across the cluster.
+  \item \textbf{Why Not RDBMS for Big Data? (TB1 Sec.\ 5.3):} RDBMSs are poorly suited for storing and processing huge files such as images and videos, struggle with advanced machine-learning workloads over unstructured data, and exhibit an exponential cost-per-GB investment curve as data scales from Terabytes to Petabytes (TB1 Fig.\ 5.4).
+\end{enumerate}
+
+\subsubsection*{3. Worked Quantitative Scenario: Scaling a 100 TB Analytical Store}
+Suppose an organization must store and analyze 100 TB of mixed web logs, customer photos, and order records:
+\begin{itemize}
+  \item \textit{RDBMS Estimate (TB1 Table 5.1):} At \$10,000--\$14,000 per TB, proprietary storage and high-end servers cost \$\textbf{1.0M--1.4M}, and unstructured images/logs cannot be queried natively without external blob stores.
+  \item \textit{Hadoop Cluster Estimate:} At $\approx$ \$4,000 per TB on commodity nodes, storage drops to roughly \$\textbf{400,000}, while distributed blocks allow MapReduce tasks to scan all 100 TB locally in parallel across nodes.
+\end{itemize}
+
+\subsubsection*{4. Comparison Table: RDBMS vs.\ Hadoop (TB1 Table 5.1) \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.5cm}p{5.6cm}p{5.8cm}@{}}
+\toprule
+\textbf{Parameters} & \textbf{RDBMS} & \textbf{Hadoop} \\
+\midrule
+System & Relational Database Management System & Node-based flat distributed structure \\
+Data & Suitable for structured data & Structured, semi-structured, and unstructured (XML, JSON, text, media) \\
+Processing & OLTP (Online Transaction Processing) & Analytical and Big Data batch processing \\
+Choice & When data needs consistent relationships (ACID) & Big Data processing not requiring rigid inter-table relationships \\
+Processor / HW & Expensive high-end processors and servers & Commodity nodes (standard CPU, NIC, local hard drives) \\
+Cost & Around \$10,000 to \$14,000 per TB of storage & Around \$4,000 per TB of storage \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Structure your 10M answer around TB1's five \textit{Why Hadoop?} pillars (Low cost, Computing power, Scalability, Storage flexibility, Inherent protection), state the three \textit{Why Not RDBMS?} reasons, and reproduce the 6-row TB1 Table 5.1 comparison cleanly.

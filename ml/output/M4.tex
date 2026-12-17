@@ -1,0 +1,580 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{mathbg}{RGB}{245,251,246}
+\definecolor{intuitbg}{RGB}{255,250,238}
+
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{formulabox}[1]{
+  colback=mathbg, colframe=green!45!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{intuitionbox}[1]{
+  colback=intuitbg, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 4 Comprehensive Study Notes}\\
+\large Bayesian Learning \& Artificial Neural Networks}
+\author{Syllabus Scope: Chapter 8 (8.1--8.4), Chapter 10 (10.1--10.5, 10.9--10.11)\\
+Prescribed Text: S.\ Sridhar \& M.\ Vijayalakshmi, \textit{Machine Learning}, Oxford University Press (2021)}
+\date{\vspace{-0.4cm}\small Learn-From-Scratch Edition \quad|\quad \textbf{BIC703} PYQ Priority \quad|\quad Python-Verified}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+\begin{intuitionbox}{How to Study Module 4 for VTU BIC703}
+Module 4 pairs probabilistic statistical inference (Ch.\ 8) with brain-inspired neural learning (Ch.\ 10). In the exam, \texttt{Q.7} covers Bayesian Learning and \texttt{Q.8} covers Artificial Neural Networks:
+\begin{enumerate}
+  \item \textbf{Chapter 8 --- Bayesian Learning (8.1--8.4):} Probability-based learning, Bayes Theorem, MAP ($h_{\text{MAP}}$) \& ML ($h_{\text{ML}}$) hypotheses, Minimum Description Length (MDL), Na\"ive Bayes (categorical + Laplace smoothing), Brute Force Bayes, Bayes Optimal Classifier, Gibbs Algorithm, and Gaussian Na\"ive Bayes for continuous features.
+  \item \textbf{Chapter 10 --- Artificial Neural Networks (10.1--10.5, 10.9--10.11):} Biological vs.\ McCulloch-Pitts neuron, ANN directed-graph structure, all 9 Linear \& Non-Linear Activation Functions, Types of ANN (FFNN, FCNN, MLP, Feedback/RNN), Perceptron Model \& Learning Algorithm (AND-gate epoch trace), XOR Linear Non-Separability, Delta Rule \& Gradient Descent, Applications, Advantages/Disadvantages, and Real-Time Challenges.
+\end{enumerate}
+\textbf{BIC703 High-Yield Strategy:} Expect one 10M Bayes/Na\"ive Bayes numerical (\textit{Job Offer}, \textit{Volleyball}, \textit{Stolen Car}, \textit{Fruit}, or \textit{Continuous CGPA}) AND one 10M ANN question covering \textit{Types of ANN}, \textit{Activation Functions}, or \textit{Perceptron AND-Gate training}.
+\end{intuitionbox}
+
+%======================================================================
+\section{Bayesian Learning (Chapter 8: 8.1--8.4)}
+%======================================================================
+
+\subsection{Probability-Based Learning \& Bayes Theorem Fundamentals [8.1--8.2]}
+\pyq{BIC703 Jun26 Q.7a / 8M, Q.7b / 8M} \pyq{BCS602 Jun25 Q.8a / 10M, Make-Up Q.7b / 10M}
+
+\begin{intuitionbox}{Intuition: Updating Your Belief When New Evidence Arrives}
+Suppose only $1\%$ of people carry a rare virus (\textbf{prior belief} $= 0.01$). Today a screening test that is $95\%$ sensitive turns up positive (\textbf{new evidence}). Should you declare $95\%$ certainty the person is infected? No! Because $99\%$ of people are healthy, even a small $5\%$ false-positive rate among the huge healthy crowd generates many false alarms. \textbf{Bayes Theorem} blends prior knowledge mathematically with test likelihood to yield the true updated probability!
+\end{intuitionbox}
+
+\textbf{Deterministic vs.\ Probabilistic Models [8.1]:}
+A \textbf{deterministic model} ignores uncertainty and outputs a single fixed label every run for the same input. A \textbf{probabilistic model} quantifies noise, missing values, and uncertainty using \textit{subjective probability} (personal prior belief updated by empirical evidence), computing a probability distribution across candidate predictions. Two fundamental Bayesian algorithms are Na\"ive Bayes and Bayesian Belief Networks (BBN).
+
+\textbf{Four Core Probability Quantities [8.2]:}
+\begin{itemize}
+  \item \textbf{Prior Probability $P(h)$:} Initial belief that hypothesis $h$ holds \textit{before} observing any training or test evidence $E$.
+  \item \textbf{Likelihood Probability $P(E \mid h)$:} Relative frequency / conditional probability of observing evidence $E$ assuming hypothesis $h$ is true.
+  \item \textbf{Marginal / Evidence Probability $P(E)$:} Total prior probability of observing $E$ across all mutually exclusive hypotheses ($P(E) = \sum_i P(E \mid h_i)P(h_i)$). Serves as a normalization constant ensuring posteriors sum to $1$.
+  \item \textbf{Posterior Probability $P(h \mid E)$:} Updated probability of hypothesis $h$ \textit{after} observing evidence $E$.
+\end{itemize}
+
+\begin{formulabox}{Bayes Theorem Formula (Eq.\ 8.1)}
+\[
+  P(h \mid E) = \frac{P(E \mid h)\,P(h)}{P(E)} \qquad \text{or} \qquad
+  \text{Posterior Probability} = \frac{\text{Likelihood} \times \text{Prior Probability}}{\text{Evidence}}.
+\]
+\end{formulabox}
+
+\textbf{Correctness Verification (TB pp.\ 236--237):}
+Consider two events $A$ and $B$ over an 8-trial sample space $S$: $P(A) = 5/8,\ P(B) = 4/8$, overlap count $= 2$, so conditional counts give $P(A \mid B) = 2/4 = \mathbf{0.5}$ and $P(B \mid A) = 2/5 = 0.4$. Evaluating Bayes Theorem independently produces the exact same answer:
+\[
+  P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)} = \frac{(2/5)(5/8)}{4/8} = \frac{2/8}{4/8} = \frac{2}{4} = \mathbf{0.5}.
+\]
+
+\subsubsection*{Worked Example 8.1: Boys' Volleyball Tournament (TB p.\ 237 vs.\ BIC703 Jun26 Q.7a)}
+\begin{itemize}
+  \item \textbf{Textbook Ex.\ 8.1 Formulation:} Given $P(\text{Playing}) = 0.90$, $P(\text{Sick} \mid \text{Playing}) = 0.20$, and overall $P(\text{Sick}) = 0.40$:
+  \[
+    P(\text{Playing} \mid \text{Sick}) = \frac{P(\text{Sick} \mid \text{Playing})\cdot P(\text{Playing})}{P(\text{Sick})} = \frac{0.20 \times 0.90}{0.40} = \frac{0.18}{0.40} = \mathbf{0.45} \; (45\%).
+  \]
+  \item \textbf{Exam QP Variant \pyq{BIC703 Jun26 Q.7a / 8M}:} 50 players total: $P(A) = 60\% = 0.60$, $P(B) = 40\% = 0.40$, $P(\text{Sick} \mid A) = 10\% = 0.10$, $P(\text{Sick} \mid B) = 5\% = 0.05$. First compute total probability of sickness:
+  \[
+    P(\text{Sick}) = (0.10)(0.60) + (0.05)(0.40) = 0.06 + 0.02 = \mathbf{0.08}.
+  \]
+  Then apply Bayes Theorem to find $P(A \mid \text{Sick})$:
+  \[
+    P(A \mid \text{Sick}) = \frac{P(\text{Sick} \mid A)\,P(A)}{P(\text{Sick})} = \frac{0.10 \times 0.60}{0.08} = \frac{0.06}{0.08} = \mathbf{0.75} \; (75\%).
+  \]
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{MAP Rule ($h_{\text{MAP}}$), ML Rule ($h_{\text{ML}}$) \& MDL Principle [8.2]}
+\pyq{BIC703 Jun26 Q.7c / 4M} \pyq{BCS602 Model Q.7a / 8M, Jun25 Q.8a / 10M, Make-Up Q.7b / 10M}
+
+\begin{intuitionbox}{Intuition: Picking the Single Most Believable Suspect}
+A detective comparing 5 suspects computes Bayes posterior probability for every suspect. Notice the denominator $P(\text{Evidence})$ is identical for all 5 suspects! Skipping division by $P(E)$ gives the \textbf{MAP rule} (winner considering both prior alibi \& clues). And if all 5 suspects start with equal prior odds, prior cancels too---giving the \textbf{Maximum Likelihood (ML) rule}!
+\end{intuitionbox}
+
+\begin{formulabox}{MAP \& ML Hypotheses (Eqs.\ 8.2--8.3)}
+\begin{enumerate}
+  \item \textbf{Maximum A Posteriori (MAP) Hypothesis ($h_{\text{MAP}}$):} Selects the hypothesis maximizing posterior probability. Since $P(E)$ is constant across $h \in H$, it drops cleanly:
+  \[
+    h_{\text{MAP}} = \arg\max_{h \in H} P(h \mid E) = \arg\max_{h \in H} \frac{P(E \mid h)\,P(h)}{P(E)} = \arg\max_{h \in H} P(E \mid h)\,P(h).
+  \]
+  \item \textbf{Maximum Likelihood (ML) Hypothesis ($h_{\text{ML}}$):} When every candidate hypothesis is assumed equally likely a priori ($P(h_1) = P(h_2) = \dots$), $P(h)$ also drops out:
+  \[
+    h_{\text{ML}} = \arg\max_{h \in H} P(E \mid h).
+  \]
+\end{enumerate}
+\end{formulabox}
+
+\textbf{Minimum Description Length (MDL) Principle (TB p.\ 237):}
+A formal Bayesian version of \textbf{Occam's Razor} (\textit{``prefer the simplest model explaining the data''}). Converting $h_{\text{MAP}} = \arg\max_h P(D \mid h)P(h)$ into $-\log_2$ minimization yields total bit-encoding cost:
+\[
+  h_{\text{MDL}} = \arg\min_{h \in H} \Bigl( L_{C_1}(h) + L_{C_2}(D \mid h) \Bigr),
+\]
+where $L_{C_1}(h) = -\log_2 P(h)$ measures bits needed to encode model complexity $h$, and $L_{C_2}(D \mid h) = -\log_2 P(D \mid h)$ measures bits needed to encode misclassified residuals. Simple accurate trees beat bloated memorizing trees.
+
+%----------------------------------------------------------------------
+\subsection{Na\"ive Bayes Classification Algorithm \& Job Offer Numerical [8.3.1a]}
+\pyq{BIC703 Dec25/Jan26 Q.7b / 10M}
+
+\begin{intuitionbox}{Intuition: Dividing an Exponential Joint Table Into Simple Product Rules}
+Consider 4 features (\texttt{CGPA}, \texttt{Interactiveness}, \texttt{PK}, \texttt{Comm}). Tracking the exact joint frequency of every 4-way combination requires massive training tables, and unseen combinations produce zeros. \textbf{Na\"ive Bayes} makes one clean ``na\"ive'' simplification: given the target class (e.g.\ `Job Offer = Yes`), treat all features as \textbf{conditionally independent}! Then computing joint probability becomes simple multiplication!
+\end{intuitionbox}
+
+\begin{formulabox}{Na\"ive Bayes Classifier Decision Rule}
+For test instance $E = (x_1, x_2, \dots, x_n)$ and candidate classes $c_k \in C$:
+\[
+  P(c_k \mid x_1, \dots, x_n) \propto P(c_k) \prod_{j=1}^{n} P(x_j \mid c_k), \qquad
+  \hat{y} = \arg\max_{c_k \in C} \; P(c_k) \prod_{j=1}^{n} P(x_j \mid c_k).
+\]
+\end{formulabox}
+
+\begin{algobox}{Algorithm 8.1: Na\"ive Bayes Classification Procedure}
+\begin{enumerate}
+  \item \textbf{Compute Priors:} Count frequency of each class $c_k$ and calculate $P(c_k) = \frac{\text{Count}(c_k)}{N}$.
+  \item \textbf{Construct Frequency \& Likelihood Tables:} For each attribute $A_j$ and value $x_j$, build counts and compute $P(x_j \mid c_k) = \frac{\text{Count}(A_j = x_j \text{ and } Y = c_k)}{\text{Count}(c_k)}$.
+  \item \textbf{Apply Bayes Rule:} Compute $P(c_k) \prod_j P(x_j \mid c_k)$ for every class $c_k$ on the given test instance.
+  \item \textbf{Classify via MAP Rule:} Output the class having the highest posterior value.
+\end{enumerate}
+\end{algobox}
+
+\subsubsection*{Worked Example 8.2: Student Job Offer Prediction (TB pp.\ 238--242) \pyq{BIC703 Dec25/Jan26 Q.7b / 10M}}
+\textbf{Dataset ($N = 10$, TB Table 8.1):} From the 10-row student performance dataset, 7 rows have \texttt{Job Offer = Yes} and 3 rows have \texttt{Job Offer = No}. Predict the class for test student $E = (\text{CGPA}\ge 9,\ \text{Interactiveness}=\text{Yes},\ \text{Practical Knowledge}=\text{Average},\ \text{Communication Skills}=\text{Good})$.
+
+\textbf{Step 1 --- Prior Probabilities:} $P(\text{Yes}) = 7/10 = 0.7$, \quad $P(\text{No}) = 3/10 = 0.3$.
+
+\textbf{Step 2 --- Frequency \& Conditional Likelihood Tables (TB Tables 8.3--8.10):}
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Attribute} & \textbf{Value} & \textbf{Count(Yes)} & \textbf{Count(No)} & \textbf{$P(v \mid \text{Yes})$} & \textbf{$P(v \mid \text{No})$} \\
+\midrule
+\textbf{CGPA} & $\ge 9$ & 3 & 1 & $3/7$ & $1/3$ \\
+              & $\ge 8$ & 4 & 0 & $4/7$ & $0/3$ \\
+              & $< 8$   & 0 & 2 & $0/7$ & $2/3$ \\
+\midrule
+\textbf{Interactiveness} & Yes & 5 & 1 & $5/7$ & $1/3$ \\
+                         & No  & 2 & 2 & $2/7$ & $2/3$ \\
+\midrule
+\textbf{Practical Knowledge} & Very good & 2 & 0 & $2/7$ & $0/3$ \\
+                             & Average   & 1 & 2 & $1/7$ & $2/3$ \\
+                             & Good      & 4 & 1 & $4/7$ & $1/3$ \\
+\midrule
+\textbf{Communication Skills} & Good     & 4 & 1 & $4/7$ & $1/3$ \\
+                              & Moderate & 3 & 0 & $3/7$ & $0/3$ \\
+                              & Poor     & 0 & 2 & $0/7$ & $2/3$ \\
+\bottomrule
+\end{tabular}
+\caption{Complete Frequency \& Conditional Likelihood Table (Job Offer Dataset)}
+\end{table}
+
+\textbf{Step 3 --- Posterior Computation for $E = (\ge 9, \text{Yes}, \text{Average}, \text{Good})$:}
+\begin{align*}
+  P(\text{Yes} \mid E) &\propto P(\ge 9\mid \text{Yes})\,P(\text{Yes}\mid \text{Yes})\,P(\text{Avg}\mid \text{Yes})\,P(\text{Good}\mid \text{Yes})\,P(\text{Yes}) \\
+  &= \frac{3}{7}\times\frac{5}{7}\times\frac{1}{7}\times\frac{4}{7}\times\frac{7}{10} = \frac{60}{3430} = \mathbf{0.0175}. \\
+  P(\text{No} \mid E) &\propto P(\ge 9\mid \text{No})\,P(\text{Yes}\mid \text{No})\,P(\text{Avg}\mid \text{No})\,P(\text{Good}\mid \text{No})\,P(\text{No}) \\
+  &= \frac{1}{3}\times\frac{1}{3}\times\frac{2}{3}\times\frac{1}{3}\times\frac{3}{10} = \frac{2}{270} = \mathbf{0.0074}.
+\end{align*}
+\textbf{Step 4 --- Verdict:} Since $0.0175 > 0.0074$, test student $E$ gets \textbf{Job Offer = Yes}.
+
+%----------------------------------------------------------------------
+\subsection{Zero-Probability Error, Laplace Correction \& Extra NB Numericals [8.3.1b]}
+\pyq{BCS602 Jun25 Q.7a / 10M, Dec25 Q.7b / 12M}
+
+\begin{intuitionbox}{Intuition: Preventing One Missing Word From Multiplying Everything to Zero}
+Imagine a spam filter sees $99$ shouting scam clues in an email, plus one polite word ``Regard'' that happened never to appear in past spam emails. If $P(\text{``Regard''} \mid \text{Spam}) = 0$, multiplying $0 \times \text{everything else} = 0$ completely blinds the filter! Adding a tiny pseudocount ($+1$, \textbf{Laplace Correction}) prevents zero from wiping out all evidence.
+\end{intuitionbox}
+
+\textbf{Zero-Probability Error Demonstration (TB pp.\ 242--243):}
+Evaluate test student $E_2 = (\text{CGPA}\ge 8,\ \text{Interactiveness}=\text{Yes},\ \text{PK}=\text{Average},\ \text{Comm}=\text{Good})$:
+\begin{itemize}
+  \item $P(\text{Yes} \mid E_2) \propto \frac{4}{7}\times\frac{5}{7}\times\frac{1}{7}\times\frac{4}{7}\times\frac{7}{10} = \mathbf{0.02332}$.
+  \item $P(\text{No} \mid E_2) \propto \mathbf{\frac{0}{3}} \times \frac{1}{3}\times\frac{2}{3}\times\frac{1}{3}\times\frac{3}{10} = \mathbf{0}$! Because `Count(CGPA>=8, No) = 0`, the entire product collapses to zero.
+\end{itemize}
+
+\textbf{Laplace Correction (Additive Smoothing):}
+Scale dataset to $1000$ instances ($700\text{ Yes},\ 300\text{ No}$) and add $+1$ to each cell count of the attribute value pairs (adding $+3$ for 3 CGPA levels $\implies 303$ denominator for `No` and $1003$ total):
+\[
+  P(\text{CGPA}\ge 8 \mid \text{No})_{\text{Laplace}} = \frac{0+1}{300+3} = \frac{1}{303} = 0.0033,
+\]
+\[
+  P(\text{Yes} \mid E_2)_{\text{Laplace}} = \frac{400}{700}\times\frac{500}{700}\times\frac{100}{700}\times\frac{400}{700}\times\frac{700}{1003} = \mathbf{0.02325},
+\]
+\[
+  P(\text{No} \mid E_2)_{\text{Laplace}} = \frac{1}{303}\times\frac{100}{300}\times\frac{200}{300}\times\frac{100}{300}\times\frac{303}{1003} = \mathbf{0.00007385}.
+\]
+Now `No` receives a tiny realistic non-zero probability without distorting overall inference!
+
+\textbf{Worked Example 8.2B --- Stolen Car Dataset \pyq{BCS602 Jun25 Q.7a / 10M}:}
+Classify $E = (\text{Red, SUV, Domestic})$ given 10 cars ($5$ YES, $5$ NO $\implies P(\text{Y})=P(\text{N})=0.5$):
+Likelihoods: $P(\text{Red}\mid\text{Y}) = 3/5,\ P(\text{SUV}\mid\text{Y}) = 1/5,\ P(\text{Domestic}\mid\text{Y}) = 2/5$; $P(\text{Red}\mid\text{N}) = 2/5,\ P(\text{SUV}\mid\text{N}) = 3/5,\ P(\text{Domestic}\mid\text{N}) = 3/5$.
+\[
+  P(\text{YES} \mid E) \propto \frac{3}{5}\cdot\frac{1}{5}\cdot\frac{2}{5}\cdot 0.5 = \mathbf{0.0240}, \qquad
+  P(\text{NO} \mid E) \propto \frac{2}{5}\cdot\frac{3}{5}\cdot\frac{3}{5}\cdot 0.5 = \mathbf{0.0720}.
+\]
+Since $0.0720 > 0.0240 \implies$ Predicted Class = \textbf{NO (Not Stolen)}.
+
+\textbf{Advantages, Disadvantages \& Applications of Na\"ive Bayes:}
+\textit{Pros:} Ultra-fast training \& prediction (single frequency count pass); handles continuous \& discrete features; works strongly on small datasets \& huge text vocabularies.
+\textit{Cons:} Conditional independence fails when features correlate strongly (e.g.\ house area \& rooms); suffers zero-probability collapse without Laplace smoothing.
+\textit{Apps:} Spam detection, sentiment analysis, document classification, face/medical screening.
+
+%----------------------------------------------------------------------
+\subsection{Brute Force Bayes, Bayes Optimal Classifier \& Gibbs Algorithm [8.3.2--8.3.4]}
+\pyq{BCS602 Dec25 Q.7a / 8M}
+
+\begin{intuitionbox}{Intuition: Combining a Committee of Experts Instead of Trusting Only Top \#1}
+Suppose Hypothesis $h_1$ says ``Healthy'' with $30\%$ posterior probability, while three weaker hypotheses $h_2, h_3, h_4$ say ``Sick'' with $10\%, 20\%, 10\%$ ($40\%$ combined!). Picking just the \#1 single winner ($h_{\text{MAP}}$) predicts Healthy ($30\%$), whereas combining the entire weighted committee (\textbf{Bayes Optimal Classifier}) predicts Sick ($40\%$)!
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Brute Force Bayes Algorithm [8.3.2]:} Computes posterior probability $P(h \mid D) = \frac{P(D \mid h)P(h)}{P(D)}$ exhaustively for every single $h \in H$ and returns $h_{\text{MAP}}$. \textit{Drawback:} Computationally intractable when hypothesis space $H$ is huge.
+  \item \textbf{Bayes Optimal Classifier [8.3.3] (Eq.\ 8.4):} Combines predictions of \textit{all} hypotheses weighted by their posterior probabilities—yielding the mathematically optimal minimum expected error rate over $H$:
+  \[
+    \hat{y}_{\text{BayesOpt}} = \arg\max_{c_j \in C} \sum_{h_i \in H} P(c_j \mid h_i)\,P(h_i \mid T).
+  \]
+  \textbf{Worked Example 8.3 (COVID+/- Classification --- TB pp.\ 243--244):}
+  Given $h_1(0.3)\!\to\!\text{COVID-}$; $h_2(0.1), h_3(0.2), h_4(0.1)\!\to\!\text{COVID+}$:
+  \begin{itemize}
+    \item $h_{\text{MAP}}$ selects $h_1$ ($0.3$) $\implies$ predicts \textbf{COVID Negative}.
+    \item \textbf{Bayes Optimal Classifier:}
+    $\sum P(\text{COVID-}\mid h_i)P(h_i\mid T) = 0.3(1) = \mathbf{0.3}$, whereas
+    $\sum P(\text{COVID+}\mid h_i)P(h_i\mid T) = 0.1 + 0.2 + 0.1 = \mathbf{0.4} \implies$ predicts \textbf{COVID Positive}!
+  \end{itemize}
+  \item \textbf{Gibbs Algorithm [8.3.4]:} Rather than summing all of $H$, Gibbs draws one hypothesis $h$ \textit{randomly} according to posterior $P(h \mid T)$ and applies it. Theoretical error rate is guaranteed to be \textbf{at most twice} that of the Bayes Optimal Classifier.
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.0cm}p{4.3cm}p{4.3cm}p{3.6cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Prediction / Selection Rule} & \textbf{Core Advantage} & \textbf{Key Limitation} \\
+\midrule
+\textbf{ML ($h_{\text{ML}}$)} & $\arg\max_h P(D \mid h)$ (flat priors) & Simplest; no prior needed & Ignores base rates \\
+\textbf{MAP ($h_{\text{MAP}}$)} & $\arg\max_h P(D \mid h)P(h)$ & Uses prior beliefs cleanly & Trusts only single top $h$ \\
+\textbf{Bayes Optimal} & $\arg\max_c \sum_h P(c \mid h)P(h \mid D)$ & Theoretical best accuracy & Must sum across all $h \in H$ \\
+\textbf{Gibbs} & Sample $h \sim P(h \mid D)$ & Fast sampling approximation & Error up to $2\times$ Bayes Opt \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of Bayesian Classification Methods}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Na\"ive Bayes for Continuous Attributes (Gaussian Na\"ive Bayes) [8.4]}
+\pyq{BCS602 Model Q.7b / 12M}
+
+\begin{intuitionbox}{Intuition: Scoring Exact Continuous CGPA Numbers Without Creating Artificial Bins}
+In discrete Na\"ive Bayes we counted exact matches like \texttt{CGPA >= 9}. When raw continuous numbers like \texttt{CGPA = 8.5} appear, counting exact occurrences fails because no training row might have exactly \texttt{8.50}! Instead, \textbf{Gaussian Na\"ive Bayes} fits a smooth bell curve ($\mu_c, \sigma_c$) inside each class and reads off the Gaussian density at \texttt{8.5}!
+\end{intuitionbox}
+
+Two standard strategies exist for continuous attributes in Na\"ive Bayes: (1) Discretize into ranges, or (2) Apply \textbf{Gaussian Na\"ive Bayes} (Eqs.\ 8.5--8.6):
+\[
+  P(X_i = x_i \mid C_j) = g(x_i, \mu_{ij}, \sigma_{ij}) = \frac{1}{\sigma_{ij}\sqrt{2\pi}} \exp\!\left(-\frac{(x_i - \mu_{ij})^2}{2\sigma_{ij}^2}\right).
+\]
+
+\subsubsection*{Worked Example 8.4: Continuous CGPA + Interactiveness (TB pp.\ 244--247)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccccccccc@{}}
+\toprule
+\textbf{S.No.} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+\textbf{CGPA} & 9.5 & 8.2 & 9.3 & 7.6 & 8.4 & 9.1 & 7.5 & 9.6 & 8.6 & 8.3 \\
+\textbf{Interactiveness} & Yes & No & No & No & Yes & Yes & Yes & No & Yes & Yes \\
+\textbf{Job Offer} & Yes & Yes & No & No & Yes & Yes & No & Yes & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Training Dataset with Continuous CGPA Attribute (TB Table 8.13)}
+\end{table}
+Predict whether test student $(\text{CGPA}=8.5,\ \text{Interactiveness}=\text{Yes})$ gets a job offer:
+\begin{enumerate}
+  \item \textbf{Priors:} $P(\text{Yes}) = 7/10 = 0.7$, \quad $P(\text{No}) = 3/10 = 0.3$.
+  \item \textbf{Class Mean \& Sample SD ($\text{ddof}=1$) of Continuous CGPA:}
+  \begin{itemize}
+    \item Class \textbf{Yes} ($n=7$: $\{9.5, 8.2, 8.4, 9.1, 9.6, 8.6, 8.3\}$):\\
+    $\mu_{\text{Yes}} = \frac{61.7}{7} = \mathbf{8.8143}$, \quad
+    $\sigma_{\text{Yes}} = \sqrt{\frac{\sum(x_i-8.8143)^2}{6}} = \sqrt{\frac{2.0286}{6}} = \mathbf{0.5815}$.
+    \item Class \textbf{No} ($n=3$: $\{9.3, 7.6, 7.5\}$):\\
+    $\mu_{\text{No}} = \frac{24.4}{3} = \mathbf{8.1333}$, \quad
+    $\sigma_{\text{No}} = \sqrt{\frac{2.0467}{2}} = \sqrt{1.0233} = \mathbf{1.0116}$.
+  \end{itemize}
+  \item \textbf{Gaussian Likelihood at $\text{CGPA} = 8.5$:}
+  \begin{align*}
+    P(\text{CGPA}=8.5 \mid \text{Yes}) &= \frac{1}{0.5815\sqrt{2\pi}} \exp\!\left(-\frac{(8.5 - 8.8143)^2}{2(0.5815)^2}\right) = \mathbf{0.5929}, \\
+    P(\text{CGPA}=8.5 \mid \text{No}) &= \frac{1}{1.0116\sqrt{2\pi}} \exp\!\left(-\frac{(8.5 - 8.1333)^2}{2(1.0116)^2}\right) = \mathbf{0.3693} \quad (\text{TB prints } 0.369).
+  \end{align*}
+  \item \textbf{Discrete Interactiveness \& Posterior Products:}
+  $P(\text{Yes} \mid \text{Yes}) = 5/7$, \quad $P(\text{Yes} \mid \text{No}) = 1/3$:
+  \[
+    P(\text{Yes} \mid \text{Test}) \propto 0.5929 \times \frac{5}{7} \times \frac{7}{10} = \mathbf{0.2964}, \qquad
+    P(\text{No} \mid \text{Test}) \propto 0.3693 \times \frac{1}{3} \times \frac{3}{10} = \mathbf{0.0369}.
+  \]
+\end{enumerate}
+Since $0.2964 > 0.0369$, the candidate is predicted to get a \textbf{Job Offer = Yes}.
+\textit{(Erratum Note: TB Eq.\ 8.6 and p.\ 246 omit the minus sign in $\exp(-(x-\mu)^2/(2\sigma^2))$ while computing numeric values correctly.)}
+
+%======================================================================
+\section{Artificial Neural Networks (Chapter 10: 10.1--10.5, 10.9--10.11)}
+%======================================================================
+
+\subsection{Biological Neurons, Artificial Neurons \& McCulloch-Pitts Model [10.1--10.3.1]}
+\pyq{BCS602 Jun25 Q.7b / 10M, Make-Up Q.7a / 10M, Dec25 Q.8a / 8M}
+
+\begin{intuitionbox}{Intuition: Borrowing the Brain's Parallel Electrical Wiring}
+A single biological brain cell isn't fast or smart alone—it listens to tiny pulses arriving on its input branches (\textit{dendrites}). Whenever total excitement crosses a trigger threshold, it fires an electrical pulse down its cable (\textit{axon}) across adjustable gaps (\textit{synapses}). Connecting billions of simple units creates human vision and speech; Artificial Neural Networks mimic that exact layered threshold design mathematically!
+\end{intuitionbox}
+
+\textbf{Human Nervous System \& Biological Neuron Components [10.1--10.2]:}
+The nervous system divides into the Central Nervous System (CNS) and Peripheral Nervous System (PNS), composed of \textbf{sensory neurons} (senses $\to$ CNS), \textbf{motor neurons} (CNS $\to$ muscles/glands), and \textbf{interneurons} (interconnect CNS neurons). Each biological neuron has four key structures:
+(1) \textbf{Dendrites} (tree-like input receivers), (2) \textbf{Soma / Cell Body} (integrates incoming potentials), (3) \textbf{Axon} (output fiber), and (4) \textbf{Synapse} (chemical junction controlling connection weight/strength).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m4_neurons_clean.png}
+  \caption{Left: Biological Neuron Structure (TB Fig.\ 10.1). Right: McCulloch-Pitts Mathematical Model (TB Figs.\ 10.3/10.5).}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Biological Neuron} & \textbf{Artificial Neuron} \\
+\midrule
+Basic Elements & Dendrites, Soma, Axon, Synapse & Inputs $x_i$, Weights $w_i$, Summation $\Sigma$, Activation $f(\cdot)$ \\
+Speed \& Scale & Slower chemical firing ($\sim$ms), massive $\sim 10^{11}$ neurons & Ultra-fast electronic switches ($\sim$ns), GPU-parallel layers \\
+Fault Tolerance & Highly fault tolerant; graceful degradation & Stored in weight matrices; sensitive unless regularized \\
+Learning Rule & Biological synaptic plasticity & Mathematical weight \& bias adjustment over epochs \\
+\bottomrule
+\end{tabular}
+\caption{Biological Neuron vs.\ Artificial Neuron Comparison}
+\end{table}
+
+\textbf{McCulloch--Pitts Artificial Neuron Model (1943) [10.3.1] (Eqs.\ 10.1--10.3):}
+Receives binary/numeric inputs $x_1, \dots, x_n$ multiplied by weights $w_1, \dots, w_n$, computes their weighted sum (\texttt{Net-sum}), and fires $1$ if $\text{Net-sum} \ge \theta$ else $0$:
+\[
+  \text{Net-sum} = \sum_{i=1}^{n} x_i w_i, \qquad
+  Y = f(\text{Net-sum}) = \begin{cases} 1 & \text{if } \sum x_i w_i \ge \theta \\ 0 & \text{if } \sum x_i w_i < \theta \end{cases}.
+\]
+\textit{Limitation:} Weights and threshold $\theta$ must be hand-crafted manually (cannot learn automatically from training data) and support only linearly separable logic gates (e.g.\ AND with $w_1=1, w_2=1, \theta=2$; OR with $w_1=1, w_2=1, \theta=1$).
+
+%----------------------------------------------------------------------
+\subsection{Artificial Neural Network (ANN) Structure [10.3.2]}
+\pyq{BCS602 Jun25 Q.7b / 10M, Make-Up Q.8b / 10M, Dec25 Q.8b / 12M}
+
+\begin{intuitionbox}{Intuition: Organizing Neurons Into an Assembly Line of Feature Layers}
+One neuron can only draw one straight cut. Arranging neurons into stacked layers transforms raw pixel values (Input Layer) into edges and shapes (Hidden Layers) before finally naming an object (Output Layer)!
+\end{intuitionbox}
+
+An \textbf{Artificial Neural Network (ANN)} is modeled mathematically as a weighted \textbf{directed graph} $G = (V, E)$, where each node (vertex $v \in V$) is an artificial processing unit (neuron) and each directed edge $e_{ij} \in E$ carries a trainable numeric weight $w_{ij}$ scaling how strongly neuron $i$'s output influences neuron $j$. Neurons are organized sequentially into three functional layer groups:
+\begin{enumerate}
+  \item \textbf{Input Layer:} Receives raw numerical feature vectors $\mathbf{x} = (x_1, x_2, \dots, x_n)$ directly from the dataset and broadcasts each coordinate forward without applying any weight multiplication or non-linear activation. One input node corresponds to each feature column (plus an optional constant bias node $x_0 = 1$).
+  \item \textbf{Hidden Layer(s):} Zero, one, or many intermediate computational layers sandwiched between inputs and outputs. Every neuron $j$ in hidden layer $l$ computes a linear weighted sum plus bias, $z_j^{(l)} = \sum_i w_{ij}^{(l)} h_i^{(l-1)} + b_j^{(l)}$, passes it through a non-linear activation $h_j^{(l)} = f(z_j^{(l)})$, and acts as an automated feature extractor---early layers capture simple combinations while deeper layers capture higher-level patterns.
+  \item \textbf{Output Layer:} Aggregates the final hidden representations to emit the task output: a single continuous scalar for regression, a thresholded/sigmoidal label in $(0,1)$ for binary classification, or a $K$-element Softmax probability vector for multi-class problems.
+\end{enumerate}
+\textbf{Architectural Parameters:} Total network capacity depends on \textit{width} (neurons per layer), \textit{depth} (number of hidden layers---networks with $\ge 2$ hidden layers form Deep Neural Networks), and \textit{connectivity} (acyclic feedforward graphs vs.\ cyclic recurrent feedback loops). During training, every weight $w_{ij}$ and bias $b_j$ is iteratively adjusted via error backpropagation so forward inference transforms raw inputs into accurate predictions in milliseconds.
+
+%----------------------------------------------------------------------
+\subsection{Activation Functions in ANN [10.3.3]}
+\pyq{BIC703 Jun26 Q.8a / 8M} \pyq{BCS602 Model Q.8b / 10M, Jun25 Q.8b / 10M, Make-Up Q.8a / 10M, Dec25 Q.8b / 12M}
+
+\begin{intuitionbox}{Intuition: Why Stacking Linear Layers Without Activation Curves Is Useless}
+If every neuron simply computes $y = w x + b$, stacking 10 hidden layers reduces algebraically to $y = W_{\text{eff}} x + b_{\text{eff}}$—still just one flat straight line! Adding a non-linear \textbf{Activation Function} bends each neuron's response, enabling multi-layer ANNs to carve curved boundaries, audio waveforms, and complex image classes.
+\end{intuitionbox}
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{4.3cm}p{2.0cm}p{4.8cm}@{}}
+\toprule
+\textbf{Activation Function} & \textbf{Equation (TB Eqs.\ 10.4--10.12)} & \textbf{Output Range} & \textbf{Key Property \& Usage} \\
+\midrule
+1.\ Identity (Linear) & $f(x) = c\,x$ (or $x$) & $(-\infty, +\infty)$ & Linear proportionality; regression output node \\
+2.\ Binary Step & $f(x) = \begin{cases}1 & x \ge \theta\\ 0 & x < \theta\end{cases}$ & $\{0, 1\}$ & Hard threshold; classic Perceptron binary classifier \\
+3.\ Bipolar Step & $f(x) = \begin{cases}+1 & x \ge \theta\\ -1 & x < \theta\end{cases}$ & $\{-1, +1\}$ & Symmetric binary switching \\
+4.\ Sigmoidal / Logistic & $\sigma(x) = \frac{1}{1 + e^{-x}}$ & $(0, 1)$ & Smooth S-curve probability; vanishing gradient at extremes \\
+5.\ Bipolar Sigmoid & $\sigma(x) = \frac{1 - e^{-x}}{1 + e^{-x}}$ & $(-1, +1)$ & Zero-centered smooth S-curve \\
+6.\ Ramp & $f(x) = \begin{cases}1 & x>1\\ x & 0\le x\le 1\\ 0 & x<0\end{cases}$ & $[0, 1]$ & Bounded piecewise linear clipping \\
+7.\ Tanh & $\tanh(x) = \frac{2}{1 + e^{-2x}} - 1$ & $(-1, +1)$ & Zero-centered scaled sigmoid; faster convergence than $\sigma$ \\
+8.\ ReLU & $r(x) = \max(0, x) = \begin{cases}x & x \ge 0\\ 0 & x < 0\end{cases}$ & $[0, +\infty)$ & Deep Learning default; sparse \& avoids vanishing gradients \\
+9.\ Softmax & $s(x_i) = \frac{e^{x_i}}{\sum_{j=0}^{k} e^{x_j}}$ & $(0, 1),\ \sum=1$ & Multi-class classification probability output layer \\
+\bottomrule
+\end{tabular}
+\caption{All Nine Linear \& Non-Linear ANN Activation Functions (TB Section 10.3.3)}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m4_activations.png}
+  \caption{Visual Curves of Linear and Non-Linear ANN Activation Functions.}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Types of Artificial Neural Networks [10.5]}
+\pyq{BIC703 Dec25/Jan26 Q.8a / 10M, Jun26 Q.8b / 8M} \pyq{BCS602 Model Q.8a / 10M, Make-Up Q.8b / 10M, Dec25 Q.8a / 8M}
+
+\begin{intuitionbox}{Intuition: Different Network Wiring Layouts for Different Data Shapes}
+Just as bridges use suspension cables for wide rivers and arch beams for narrow gorges, neural networks wire layers differently depending on the problem: one-way highways for tabular classification (\textbf{FFNN/FCNN/MLP}) vs.\ cyclic loops with memory for time-series and sentences (\textbf{Feedback/RNN})!
+\end{intuitionbox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{m4_ann_types_clean.png}
+  \caption{Four Main ANN Architectures: FFNN, FCNN, MLP, and Feedback / Recurrent NN.}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Feed Forward Neural Network (FFNN) [10.5.1]:} Information flows strictly in \textbf{one forward direction} (Input $\to$ Output) without feedback cycles or loops. Single-layer FFNNs (no hidden layer) are fast and simple for linearly separable classification, while multi-layer FFNNs model non-linear shapes.
+  \item \textbf{Fully Connected Neural Network (FCNN) [10.5.2]:} Every node in layer $\ell$ connects to \textit{every} node in layer $\ell+1$. Dense connectivity learns global feature interactions across all coordinates.
+  \item \textbf{Multi-Layer Perceptron (MLP) [10.5.3]:} Contains an input layer, \textbf{one or more hidden layers}, and an output layer trained via \textbf{bidirectional flow}: forward pass computes outputs, while error gradients propagate \textbf{backward (Backpropagation)} to update weights. Solves complex non-linear patterns (XOR, speech, image recognition), though slower than single-layer FFNN.
+  \item \textbf{Feedback / Recurrent Neural Network (RNN) [10.5.4]:} Adds backward feedback loops feeding node outputs into earlier or same-layer nodes, giving the network dynamic internal ``memory'' for time series, weather/stock forecasting, and sequential text.
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{2.5cm}p{2.7cm}p{2.8cm}p{4.1cm}@{}}
+\toprule
+\textbf{ANN Type} & \textbf{Data Flow} & \textbf{Hidden Layers} & \textbf{Feedback Loops} & \textbf{Typical Applications} \\
+\midrule
+\textbf{FFNN (Single)} & Unidirectional & $0$ (single-layer) & None & Linear binary gates (AND/OR), baseline classifiers \\
+\textbf{FCNN} & Unidirectional & $\ge 1$ (all-to-all) & None & Tabular classification, dense feature layers \\
+\textbf{MLP} & Fwd + Backprop & $\ge 1$ & Error gradient only & Non-linear tasks (XOR, medical diagnosis, vision) \\
+\textbf{Feedback / RNN} & Bidirectional & $\ge 1$ & Cyclic output loops & Time-series, speech, sequential text modeling \\
+\bottomrule
+\end{tabular}
+\caption{Side-by-Side Comparison of the Four ANN Types}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Perceptron Model, Learning Algorithm \& Boolean AND Gate [10.4]}
+\pyq{BIC703 Dec25/Jan26 Q.7a / 10M, Q.8b / 10M, Jun26 Q.8c / 4M} \pyq{BCS602 Dec25 Q.8a / 8M}
+
+\begin{intuitionbox}{Intuition: Adjusting Weights Whenever You Guess Wrong}
+Unlike McCulloch-Pitts' hard-coded weights, Frank Rosenblatt's \textbf{Perceptron (1958)} learns from its mistakes! Whenever predicted output $Y_{\text{est}}$ matches $Y_{\text{desired}}$, weights stay untouched. Whenever it makes an error ($e = Y_{\text{des}} - Y_{\text{est}} = \pm 1$), weights step slightly toward the right direction ($\Delta w_i = \alpha \cdot e \cdot x_i$) until every point falls on the right side of the line!
+\end{intuitionbox}
+
+\textbf{Mathematical Formulation (Eqs.\ 10.13--10.15):}
+\[
+  \text{Net-sum} = \sum_{i=1}^{n} x_i w_i, \qquad f(x) = \text{Net-sum} - \theta \quad (\text{or } +\text{bias}), \qquad
+  Y_{\text{est}} = \begin{cases} 1 & \text{if } f(x) \ge 0 \\ 0 & \text{if } f(x) < 0 \end{cases}.
+\]
+
+\begin{algobox}{Algorithm 10.1: Perceptron Weight Learning Algorithm}
+Initialize $w_1, \dots, w_n$ and bias/threshold $\theta$ in $[-0.5, 0.5]$, with learning rate $\alpha \in (0,1]$. For each epoch until all training samples produce zero error:
+\begin{enumerate}
+  \item Compute weighted sum minus threshold: $\text{Net} = \sum_{i=1}^n x_i w_i - \theta$.
+  \item Apply step activation: $Y_{\text{est}} = 1$ if $\text{Net} \ge 0$, else $0$.
+  \item Compute error: $e(t) = Y_{\text{desired}} - Y_{\text{est}}$.
+  \item Update every weight when $e(t) \ne 0$: $\Delta w_i = \alpha \cdot e(t) \cdot x_i$, \quad $w_i \leftarrow w_i + \Delta w_i$.
+\end{enumerate}
+\end{algobox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m4_perceptron_xor.png}
+  \caption{Left: Perceptron Model for AND Gate (TB Fig.\ 10.6). Right: XOR Linear Non-Separability (TB Table 10.6).}
+\end{figure}
+
+\subsubsection*{Worked Example 10.1: Perceptron Boolean AND Training (TB pp.\ 285--287) \pyq{BIC703 Dec25/Jan26 Q.8b / 10M}}
+\textbf{Two Cases Tested in Exams:} Starting from $w_1 = 0.3,\ \alpha = 0.2,\ \theta = 0.4$:
+(A) Textbook Ex.\ 10.1 sets $w_2 = -0.2$, taking \textbf{4 Epochs} to converge to $(0.3, 0.2)$;
+(B) `BIC703 Dec25 Q.8b` prints $w_2 = +0.2$, which already outputs $(-0.4, -0.2, -0.1, +0.1) \mapsto (0,0,0,1)$ cleanly in \textbf{Epoch 1}!
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccccccl@{}}
+\toprule
+\textbf{Epoch} & $(x_1, x_2)$ & $Y_{\text{des}}$ & $\text{Net} = x_1 w_1 + x_2 w_2 - 0.4$ & $Y_{\text{est}}$ & $e$ & \textbf{Weight Update} & \textbf{New $(w_1, w_2)$} \\
+\midrule
+1 & $(0,0)$ & 0 & $0(0.3)+0(-0.2)-0.4 = -0.4$ & 0 & $0$ & None & $(0.3,\ -0.2)$ \\
+  & $(0,1)$ & 0 & $0(0.3)+1(-0.2)-0.4 = -0.6$ & 0 & $0$ & None & $(0.3,\ -0.2)$ \\
+  & $(1,0)$ & 0 & $1(0.3)+0(-0.2)-0.4 = -0.1$ & 0 & $0$ & None & $(0.3,\ -0.2)$ \\
+  & $(1,1)$ & 1 & $1(0.3)+1(-0.2)-0.4 = -0.3$ & 0 & $+1$ & $w_1{+=}0.2,\ w_2{+=}0.2$ & $\mathbf{(0.5,\ 0.0)}$ \\
+\midrule
+2 & $(0,0..0,1)$ & 0,0 & $-0.4,\ -0.4$ & 0,0 & $0$ & None & $(0.5,\ 0.0)$ \\
+  & $(1,0)$ & 0 & $0.5 - 0.4 = +0.1$ & 1 & $-1$ & $w_1{+=}0.2(-1)(1) = -0.2$ & $\mathbf{(0.3,\ 0.0)}$ \\
+  & $(1,1)$ & 1 & $0.3 + 0 - 0.4 = -0.1$ & 0 & $+1$ & $w_1{+=}0.2,\ w_2{+=}0.2$ & $\mathbf{(0.5,\ 0.2)}$ \\
+\midrule
+3 & $(0,0..0,1)$ & 0,0 & $-0.4,\ -0.2$ & 0,0 & $0$ & None & $(0.5,\ 0.2)$ \\
+  & $(1,0)$ & 0 & $0.5 - 0.4 = +0.1$ & 1 & $-1$ & $w_1{+=}-0.2$ & $\mathbf{(0.3,\ 0.2)}$ \\
+  & $(1,1)$ & 1 & $0.3 + 0.2 - 0.4 = +0.1$ & 1 & $0$ & None & $(0.3,\ 0.2)$ \\
+\midrule
+4 & $(0,0..1,1)$ & 0,0,0,1 & $-0.4,\ -0.2,\ -0.1,\ +0.1$ & 0,0,0,1 & All $0$ & \textbf{Converged!} & $\mathbf{(0.3,\ 0.2)}$ \\
+\bottomrule
+\end{tabular}
+\caption{Python-Verified 4-Epoch Trace for Textbook Example 10.1 ($w_2 = -0.2$)}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{The XOR Problem, Delta Rule \& Gradient Descent [10.4.1--10.4.2]}
+
+\begin{intuitionbox}{Intuition: Why One Straight Line Can Never Separate Opposite Corners}
+Plot the four XOR inputs on paper: $(0,0)$ and $(1,1)$ are red circles ($0$); $(0,1)$ and $(1,0)$ are green squares ($1$). Try separating red from green with a single ruler line—impossible! You need two cuts working together (a hidden layer in an MLP) trained by smooth calculus (\textbf{Delta Rule / Gradient Descent})!
+\end{intuitionbox}
+
+\textbf{1. The XOR Problem (Minsky \& Papert, 1969) [10.4.1]:}
+In Boolean XOR ($x_1 \oplus x_2$), inputs $(0,0)$ and $(1,1)$ map to output $0$, while $(0,1)$ and $(1,0)$ map to output $1$. On the 2D feature plane, these diagonally opposite pairs are \textbf{not linearly separable}: no single straight threshold line $w_1 x_1 + w_2 x_2 = \theta$ can place both $(0,1),(1,0)$ on one side and both $(0,0),(1,1)$ on the other. Adding just \textbf{one hidden layer of two neurons} resolves XOR cleanly: neuron $H_1$ learns OR ($x_1 \lor x_2$), neuron $H_2$ learns NAND ($\neg(x_1 \land x_2)$), and the output neuron combines them via AND ($H_1 \land H_2 = x_1 \oplus x_2$). Overcoming this limitation sparked Multi-Layer Perceptrons (MLPs) trained via Backpropagation (Werbos 1974; Rumelhart \& McClelland 1986).
+
+\textbf{2. Delta Learning Rule (Widrow-Hoff / Adaline Rule) \& Gradient Descent [10.4.2]:}
+Replacing the non-differentiable step function with a continuous linear or sigmoid unit gives an unthresholded estimate $O_{\text{estimated}, d} = \mathbf{w} \cdot \mathbf{x}_d$ and defines a smooth \textbf{squared-error cost function} (Eq.\ 10.16):
+\[
+  E(\mathbf{w}) = \frac{1}{2} \sum_{d \in T} \left(O_{\text{desired}, d} - O_{\text{estimated}, d}\right)^2.
+\]
+\textbf{Gradient Descent} iteratively walks downhill along the negative gradient of $E(\mathbf{w})$ scaled by learning rate $\eta$:
+\[
+  \Delta w_i = -\eta \frac{\partial E}{\partial w_i} = \eta \sum_{d \in T} \left(O_{\text{desired}, d} - O_{\text{estimated}, d}\right) x_{i,d}.
+\]
+Even when training samples contain label noise or are not linearly separable, Gradient Descent converges cleanly to the minimum-squared-error hypothesis (either in batch mode summing over all $d \in T$, or stochastic/incremental mode per sample) and forms the calculus backbone of MLP Backpropagation.
+
+%----------------------------------------------------------------------
+\subsection{Applications, Advantages, Disadvantages \& Challenges of ANN [10.9--10.11]}
+
+\begin{intuitionbox}{Intuition: Understanding Neural Networks' Superpowers and Blind Spots}
+ANNs act like master pattern detectives when given huge noisy datasets like speech or chest X-rays—yet unlike Decision Trees, they behave like opaque ``black boxes'' that require GPU farms and big data before beating simpler classical methods!
+\end{intuitionbox}
+
+\textbf{Popular Applications of ANN [10.9]:}
+(1) \textit{Real-time applications:} Face recognition, emotion detection, self-driving navigation, vehicle scheduling;
+(2) \textit{Business:} Stock trading, sales forecasting, churn modeling;
+(3) \textit{Banking \& Finance:} Credit scoring, loan default, fraud evaluation, real-estate appraisal;
+(4) \textit{Education \& Healthcare:} Student performance prediction, X-ray/MRI disease classification, drug discovery;
+(5) \textit{Engineering:} Robotics control, aerospace, telecommunications, manufacturing quality checks.
+
+\textbf{Advantages \& Disadvantages [10.10]:}
+\begin{itemize}
+  \item \textbf{Advantages:} (1) Models complex non-linear processes automatically; (2) Learns hierarchical visual, speech, and text features without manual feature engineering; (3) Fast parallel matrix inference once trained; (4) Fault-tolerant on incomplete or noisy real-world inputs; (5) Scales effectively on massive datasets outperforming classical linear models.
+  \item \textbf{Disadvantages:} (1) Demands parallel GPUs/CPUs \& long multi-epoch training; (2) \textbf{Black-box opacity} makes inner-layer weight decisions hard to interpret in medicine/finance; (3) Requires careful architecture \& hyperparameter tuning; (4) Overfits easily on small tabular datasets; (5) Computationally expensive compared to Na\"ive Bayes or Logistic Regression.
+\end{itemize}
+
+\textbf{Real-Time ANN Challenges [10.11]:}
+Training large networks faces three practical bottlenecks: (1) \textbf{Overfitting / Underfitting} when training samples are too few or unrepresentative of deployment inputs; (2) \textbf{Hyperparameter Sensitivity}, because finding optimal hidden depth, width, learning rate $\eta$, activation choices, and epoch count lacks a closed-form formula and relies on expensive validation search; and (3) \textbf{Vanishing Gradients \& Local Minima}, where deep sigmoid chains shrink error gradients before reaching early layers (mitigated by ReLU and adaptive optimizers).
+
+\end{document}

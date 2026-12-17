@@ -1,0 +1,62 @@
+\subsection{Q08. MapReduce Programming Model, Daemons \& Execution Pipeline \hfill \pyq{10M | Syllabus 8.1, 5.11}}
+
+\begin{intuitionbox}{Plain-English Intuition: Sending Chefs to Separate Kitchens, Then Merging Dishes}
+Rather than hauling ten tons of groceries into one central kitchen, \textbf{MapReduce} sends identical recipe cards (\textit{code}) directly to the neighborhood pantries where the ingredients already sit (\textbf{data locality}). Every local worker (\textbf{Mapper}) chops and labels its local share into key--value pairs; the framework automatically groups and sorts matching labels together (\textbf{Shuffle \& Sort}); and final assembly workers (\textbf{Reducer}) combine each label's pile into the final report.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+\textbf{MapReduce} is a distributed, parallel programming model and execution framework in Apache Hadoop designed to process massive datasets stored in HDFS across commodity clusters (TB1 Sec.\ 5.11, Sec.\ 8.1). Every MapReduce job splits input files into independent chunks (\textbf{InputSplits}) processed concurrently by \textbf{Map tasks} (loading, parsing, transforming, and filtering into intermediate key--value pairs) and subsequently aggregated by \textbf{Reduce tasks}. Crucially, Hadoop schedules Map tasks onto the exact DataNodes holding the input blocks (\textbf{data locality}), moving lightweight computation code instead of multi-gigabyte data over the network.
+
+\subsubsection*{2. Architecture Diagrams: Daemons \& 8-Phase Pipeline}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{m2_fig5_22_jt_tt.png}
+  \caption{Classic Hadoop 1.x Master--Slave MapReduce Daemons: JobTracker and TaskTrackers (TB1 Fig.\ 5.22).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m2_fig5_24_mr_arch.png}
+  \caption{End-to-end MapReduce execution pipeline from HDFS InputSplits to HDFS Output (TB1 Sec.\ 8.1).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: MapReduce Daemons \& 7-Step Execution}
+\textbf{Classic MapReduce Daemons (TB1 Sec.\ 5.11.1):}
+\begin{itemize}
+  \item \textbf{JobTracker (Master Daemon):} One per cluster; accepts job submissions (\texttt{JAR}/configuration), builds the execution plan, schedules tasks onto TaskTrackers near data blocks, monitors heartbeats, and reschedules failed tasks (replaced in Hadoop 2.x by ResourceManager + per-app ApplicationMaster).
+  \item \textbf{TaskTracker (Slave Daemon):} One per worker node; spawns separate JVMs to run assigned Map and Reduce tasks in parallel and sends periodic heartbeats to the JobTracker.
+\end{itemize}
+
+\textbf{Step-by-Step MapReduce Execution (TB1 Sec.\ 5.11.2 \& Sec.\ 8.1):}
+\begin{enumerate}
+  \item \textbf{Input Splitting \& RecordReader:} Input data in HDFS is divided into logical \texttt{InputSplits}. \texttt{RecordReader} translates the byte-oriented split into record-oriented \texttt{(key, value)} pairs (byte offset $\rightarrow$ text line).
+  \item \textbf{Map Phase:} Each Map task runs \texttt{map()} locally on its DataNode, filtering/transforming records into intermediate \texttt{(key, value)} pairs.
+  \item \textbf{Combiner \& Partitioner:} An optional local \texttt{Combiner} pre-aggregates Mapper output; the \texttt{Partitioner} shards keys into one partition per Reducer on local disk.
+  \item \textbf{Shuffle \& Sort:} Once Map tasks finish, Reducers pull their assigned partitions over HTTP and merge-sort them by key so identical keys are grouped into \texttt{(key, [values...])}.
+  \item \textbf{Reduce \& OutputFormat:} \texttt{reduce()} processes one key group at a time to aggregate or filter values, and \texttt{OutputFormat} (\texttt{RecordWriter}) writes final pairs to HDFS (\texttt{part-r-00000}).
+\end{enumerate}
+
+\subsubsection*{4. Worked Execution Trace: Word Count on 3 Lines}
+Given input file \texttt{lines.txt} across 2 splits:
+\begin{itemize}
+  \item \textit{Split 1:} \texttt{"Welcome to Hadoop"} $\longrightarrow$ Map emits \texttt{(Welcome,1), (to,1), (Hadoop,1)}.
+  \item \textit{Split 2:} \texttt{"Introduction to Hadoop"} $\longrightarrow$ Map emits \texttt{(Introduction,1), (to,1), (Hadoop,1)}.
+  \item \textit{Shuffle \& Sort:} Groups by key $\longrightarrow$ \texttt{(Hadoop,[1,1]), (Introduction,[1]), (to,[1,1]), (Welcome,[1])}.
+  \item \textit{Reduce Output:} \texttt{Hadoop 2}, \texttt{Introduction 1}, \texttt{to 2}, \texttt{Welcome 1}.
+\end{itemize}
+
+\subsubsection*{5. Comparison Table: Map Phase vs.\ Reduce Phase \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Map Phase (Map Task)} & \textbf{Reduce Phase (Reduce Task)} \\
+\midrule
+Sub-Phases (TB1 8.1) & RecordReader, Mapper, Combiner, Partitioner & Shuffle, Sort, Reducer, OutputFormat \\
+Execution Location & DataNode holding the InputSplit (data locality) & Any cluster node assigned by JobTracker/YARN \\
+Input \& Output & Reads HDFS splits $\rightarrow$ writes local disk partitions & Pulls local partitions $\rightarrow$ writes final HDFS files \\
+Fault Tolerance & Re-executed by master on another replica & Re-executed if node crashes before output commit \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} List all \textbf{4 Map sub-phases} and \textbf{4 Reduce sub-phases} from TB1 Sec.\ 8.1, define \textbf{Data Locality}, contrast JobTracker vs.\ TaskTracker (Fig.\ 5.22), and trace a 3-line WordCount dataset through Shuffle \& Sort.

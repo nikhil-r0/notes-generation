@@ -1,0 +1,74 @@
+\subsection{Q09. Bulk Import/Export (\texttt{mongoimport} / \texttt{mongoexport}) \& JavaScript Programming \hfill \pyq{10M | BCS714D Jun/Jul-26 Q6a, Makeup Q6a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Command-Line Data Docks and Reusable Stored Functions Inside the Shell}
+When onboarding existing enterprise tables from Excel or Oracle CSV exports into MongoDB---or dumping analytics collections back to flat spreadsheets---typing individual \texttt{insert()} statements is impractical. \textbf{\texttt{mongoimport}} and \textbf{\texttt{mongoexport}} serve as fast OS command-line loading docks that move CSV, TSV, and JSON files straight into or out of collections. Meanwhile, MongoDB's JavaScript engine (\textbf{TB1 Sec.\ 6.5.11}) lets developers store reusable JavaScript helper functions (such as recursive \texttt{factorial}) inside the special \texttt{system.js} collection and invoke them anywhere in the shell.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definitions (TB1 Sec.\ 6.5.11, 6.5.14--6.5.15)}
+\begin{enumerate}
+  \item \textbf{\texttt{mongoimport} Utility (Sec.\ 6.5.14):} An external command-prompt binary (executed from the OS terminal, not inside the \texttt{mongo} shell) that bulk-loads CSV (Comma-Separated Values), TSV (Tab-Separated Values), or JSON files into a MongoDB collection.
+  \item \textbf{\texttt{mongoexport} Utility (Sec.\ 6.5.15):} The companion command-prompt utility that exports documents from any MongoDB collection into structured CSV or JSON text files using explicit field lists.
+  \item \textbf{JavaScript Programming in MongoDB (Sec.\ 6.5.11):} MongoDB stores JavaScript functions persistently inside the database's built-in \texttt{system.js} collection (with function name as \texttt{\_id} and function body as \texttt{value}), executed dynamically via \texttt{db.eval()}.
+\end{enumerate}
+
+\subsubsection*{2. Detailed Breakdown: Essential CLI Flags \& Stored JavaScript Lifecycle}
+\begin{enumerate}
+  \item \textbf{\texttt{mongoimport} Command Flags (Sec.\ 6.5.14):} Uses \texttt{-{}-db} (target database name), \texttt{-{}-collection} (target collection name), \texttt{-{}-type} (\texttt{csv}, \texttt{tsv}, or \texttt{json}), \texttt{-{}-headerline} (interprets row~1 of a CSV/TSV as field names), and \texttt{-{}-file} (input path). Double-quoted fields such as \texttt{"A Simpson"} parse as single strings, and missing CSV columns are stored as empty strings \texttt{""}.
+  \item \textbf{\texttt{mongoexport} Command Flags (Sec.\ 6.5.15):} Uses \texttt{-{}-db}, \texttt{-{}-collection}, \texttt{-{}-csv} (or \texttt{-{}-type=csv} in newer releases), \texttt{-{}-fieldFile} (path to a plain text file listing one case-sensitive field name per line), and \texttt{-{}-out} (destination output file).
+  \item \textbf{Stored JavaScript Execution Workflow (Sec.\ 6.5.11):} Inspect \texttt{db.system.js.find()} $\rightarrow$ insert function document \texttt{\{\_id: "fnName", value: function(...) \{...\}\}} $\rightarrow$ execute on server via \texttt{db.eval("fnName(arg)")}.
+\end{enumerate}
+
+\subsubsection*{3. Worked CLI Examples \& JavaScript Factorial Program (TB1 Sec.\ 6.5.11, 6.5.14--6.5.15)}
+\begin{lstlisting}
+# A. mongoimport: Bulk-load D:\sample.txt (CSV) into test.SampleJSON (Sec. 6.5.14)
+# Contents of sample.txt:
+# _id,FName,LName
+# 1,Samuel,Jones
+# 2,Virat,Kumar
+# 3,Raul,"A Simpson"
+# 4,,"Andrew Simon"
+mongoimport --db test --collection SampleJSON --type csv --headerline --file d:\sample.txt
+# Result: connected to: 127.0.0.1 -> imported 4 objects
+# db.SampleJSON.find().pretty() shows _id:4 has { "_id" : 4, "FName" : "", "LName" : "Andrew Simon" }
+
+# B. mongoexport: Export CustID, AccBal, AccType from test.Customers to D:\output.txt (Sec. 6.5.15)
+# Contents of d:\fields.txt (exact case-sensitive field names, one per line):
+# CustID
+# AccBal
+# AccType
+mongoexport --db test --collection Customers --csv --fieldFile d:\fields.txt --out d:\output.txt
+# Result: exported 4 records -> "C123",500.0,"S" ; "C123",900.0,"S" ; "C111",1200.0,"S" ; ...
+\end{lstlisting}
+\begin{lstlisting}
+// C. JavaScript Programming in MongoDB: Recursive Factorial via system.js (TB1 Sec. 6.5.11)
+db.system.js.find();   // Verify existing stored functions
+
+db.system.js.insert({
+  _id: "factorial",
+  value: function(n) {
+    if (n == 1) return 1;
+    else return n * factorial(n - 1);
+  }
+});
+// Output: WriteResult({ "nInserted" : 1 })
+
+db.eval("factorial(3)");  // Returns: 6
+db.eval("factorial(5)");  // Returns: 120
+db.eval("factorial(1)");  // Returns: 1
+\end{lstlisting}
+
+\subsubsection*{4. Summary Table: CLI Flags \& Shell JS Mechanics \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{6.2cm}@{}}
+\toprule
+\textbf{Tool / Feature} & \textbf{Key Options / Collection} & \textbf{Input / Output Behavior} \\
+\midrule
+\texttt{mongoimport} & \texttt{-{}-db, -{}-collection, -{}-type, -{}-headerline, -{}-file} & Bulk-loads CSV/TSV/JSON from OS prompt into collection \\
+\texttt{mongoexport} & \texttt{-{}-db, -{}-collection, -{}-csv, -{}-fieldFile, -{}-out} & Extracts selected fields (one per line in \texttt{fields.txt}) \\
+MongoDB JS (\texttt{6.5.11}) & \texttt{system.js} + \texttt{db.eval()} & Persists server-side JS helpers (e.g., \texttt{factorial(5) = 120}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Remember that \texttt{mongoimport} and \texttt{mongoexport} run in the \textbf{OS command prompt} (not inside the \texttt{mongo} shell), double-check every double-dash flag (\texttt{-{}-db, -{}-collection, -{}-headerline, -{}-fieldFile, -{}-out}), note empty CSV cells become \texttt{""}, and cite \texttt{db.system.js.insert()} + \texttt{db.eval()} for Sec.\ 6.5.11 JavaScript programming.

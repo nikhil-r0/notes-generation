@@ -1,0 +1,61 @@
+\subsection{Q08. CAP Theorem (Brewer's Theorem) \& BASE Properties \hfill \pyq{10M | BCS714D Jun/Jul-26 Q2a; BAD601 Q2a, Jun-25 Q2b; BIS701 Q2a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Two Helpdesk Administrators Who Stop Talking}
+Imagine a training institute with two administrators, Amey and Joey, maintaining duplicate copies of the same schedule (TB1 Sec.\ 3.12.7). If the coordinator updates Joey's schedule and you call Amey, you get stale data unless both sync immediately (\textbf{Consistency}). If Amey is on leave and Joey refuses to answer calls until Amey returns to sync, the desk stops responding (\textbf{Availability}). And if Amey and Joey have an argument and stop talking to each other (\textbf{Network Partition}), the coordinator must pick either Consistency (halt calls until they reconcile) or Availability (keep answering even if one copy lags). At most \textbf{two of C, A, P} can be guaranteed simultaneously.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+Proposed by computer scientist Eric Brewer, the \textbf{CAP Theorem} (TB1 Sec.\ 3.12.7) states that in any distributed computing environment (a collection of interconnected nodes sharing data), it is impossible to simultaneously guarantee all three properties: \textbf{Consistency (C)}, \textbf{Availability (A)}, and \textbf{Partition Tolerance (P)}---at best, a system can satisfy any two and must sacrifice the third. Because network partitions are unavoidable in distributed clusters, NoSQL systems choose either \textbf{CP} or \textbf{AP} (often adopting \textbf{BASE}: \textit{Basically Available, Soft State, Eventual Consistency}, TB1 Sec.\ 3.13) to achieve high availability.
+
+\subsubsection*{2. CAP Theorem \& Database Classification Diagrams}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\linewidth]{m1_fig3_14_cap.png}
+  \caption{Brewer's CAP Theorem triad: Consistency, Availability, and Partition Tolerance (TB1 Fig.\ 3.14).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m1_fig3_15_cap_dbs.png}
+  \caption{Classification of RDBMS and NoSQL databases under CAP combinations (TB1 Fig.\ 3.15).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: CAP Guarantees \& BASE Model}
+\begin{enumerate}
+  \item \textbf{Consistency (C):} Guarantees that \textit{every read fetches the most recent write} (or an error). Once an update commits, all nodes immediately reflect the exact same value.
+  \item \textbf{Availability (A):} Guarantees that \textit{every non-failing node returns a response} for reads and writes within a reasonable time, without guaranteeing that it contains the latest write.
+  \item \textbf{Partition Tolerance (P):} Guarantees that the distributed cluster \textit{continues to function} even when network failures split nodes into isolated partitions that drop or delay messages.
+  \item \textbf{Three CAP Combinations (TB1 Fig.\ 3.15):}
+  \begin{itemize}
+    \item \textit{CA (Consistency + Availability):} Atomic commits and constant availability assuming no network partitions. Examples: \textbf{Traditional RDBMS (PostgreSQL, MySQL)}.
+    \item \textit{CP (Consistency + Partition Tolerance):} Preserves strict consistency across partitions by rejecting/stalling writes on minority partitions. Examples: \textbf{HBase, MongoDB, Redis, MemcacheDB, BigTable-like systems}.
+    \item \textit{AP (Availability + Partition Tolerance):} Remains writable and readable everywhere during partitions using eventual consistency. Examples: \textbf{Riak, Cassandra, CouchDB, Dynamo-like systems}.
+  \end{itemize}
+  \item \textbf{BASE Properties \& Conflict Resolution (TB1 Sec.\ 3.13):} Used in distributed computing to achieve high availability. If no new updates arrive for a data item over a stipulated period, all prior updates percolate across replicas so every read eventually returns the latest value---a state called \textbf{replica convergence}. Conflicts are repaired via three mechanisms:
+  \begin{itemize}
+    \item \textit{Read Repair:} Correction is triggered during a read when replicas disagree (slows down reads).
+    \item \textit{Write Repair:} Correction is triggered during a write upon detecting discrepancy (slows down writes).
+    \item \textit{Asynchronous Repair:} Background anti-entropy sync outside the read/write request path.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Decision Scenario: Choosing C vs.\ A}
+\begin{itemize}
+  \item \textit{When to Choose Consistency over Availability (CP):} Financial ledgers or seat-reservation systems requiring atomic reads/writes---e.g., if a balance changes from $\text{Rs.\ }5{,}000 \to 3{,}000$, no branch ATM may serve the stale $\text{Rs.\ }5{,}000$ value.
+  \item \textit{When to Choose Availability over Consistency (AP/BASE):} E-commerce shopping carts or social media ``Likes'' where business rules tolerate brief synchronization lag (a cart stays responsive even if one data center link drops, converging seconds later).
+\end{itemize}
+
+\subsubsection*{5. Comparison Table: CAP Combinations \& ACID vs.\ BASE}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.2cm}p{2.2cm}p{2.2cm}p{2.5cm}p{4.6cm}@{}}
+\toprule
+\textbf{Choice} & \textbf{Consistency} & \textbf{Availability} & \textbf{Partition Tol.} & \textbf{Textbook Systems (TB1 Fig.\ 3.15)} \\
+\midrule
+CA & Yes & Yes & No & Traditional RDBMS (PostgreSQL, MySQL) \\
+CP & Yes & Sacrificed & Yes & HBase, MongoDB, Redis, MemcacheDB \\
+AP & Eventual & Yes & Yes & Riak, Cassandra, CouchDB, Dynamo \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Draw both the CAP triangle (Fig.\ 3.14) and the DB mapping (Fig.\ 3.15), cite the Amey--Joey training-desk analogy or banking vs.\ shopping-cart trade-off, and state all three BASE conflict-resolution methods (\textit{Read Repair}, \textit{Write Repair}, \textit{Asynchronous Repair}).

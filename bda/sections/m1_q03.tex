@@ -1,0 +1,62 @@
+\subsection{Q03. Evolution, Definition \& Characteristics of Big Data (3Vs / 5Vs) \hfill \pyq{10M | BCS714D Jun/Jul-26 Q1a; BAD601 Jun-25 Q1b; BIS701 Q1a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Why a Kitchen Sink Cannot Handle a Monsoon}
+In the 1970s, data arrived like a trickle into mainframes; in the 1980s--1990s, relational databases handled predictable business tables cleanly. Once smartphones, the World Wide Web, social media, and IoT sensors exploded in the 2000s, data turned into a monsoon---massive in size (\textbf{Volume}), arriving continuously (\textbf{Velocity}), and mixed across text, video, and logs (\textbf{Variety}). \textbf{Big Data} is any dataset too large, fast, or varied for traditional single-server databases to store and process cost-effectively.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+The term \textbf{Big Data} describes datasets whose scale, speed, and structural diversity exceed the capacity of conventional relational database tools to capture, store, manage, and analyze within acceptable time limits. According to the \textbf{Gartner IT Glossary} (TB1 Sec.\ 2.3): \textit{``Big data is high-volume, high-velocity, and high-variety information assets that demand cost-effective, innovative forms of information processing for enhanced insight and decision making.''} As summarized in TB1 Fig.\ 2.2, Big Data can be viewed in three complementary ways: datasets spanning terabytes to zettabytes/yottabytes, anything beyond current human and technical infrastructure, and a moving frontier where \textit{``today's BIG may be tomorrow's NORMAL.''}
+
+\subsubsection*{2. Evolution of Big Data (TB1 Sec.\ 2.2, Table 2.1)}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{3.6cm}p{3.8cm}p{4.0cm}@{}}
+\toprule
+\textbf{Era} & \textbf{Data Generation \& Format} & \textbf{Storage Paradigm} & \textbf{Data Utilization} \\
+\midrule
+1970s and Before & Primitive and structured & Mainframes (basic file/hierarchical storage) & Data-driven accounting \& batch record-keeping \\
+1980s--1990s & Complex and structured & Relational databases (RDBMS) & Data-intensive operational OLTP applications \\
+2000s and Beyond & Complex, unstructured, semi-structured, multimedia (WWW \& IoT) & Distributed file systems (HDFS) \& NoSQL stores & Real-time analytics, predictive insights, enhanced business value \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{3. Characteristics of Big Data: The 3Vs \& Extended Vs (TB1 Sec.\ 2.5--2.6)}
+Proposed by Gartner analyst \textbf{Doug Laney} in 2001 (\textit{3D Data Management}), Big Data is primarily defined by three core V's, followed by three non-definitional supporting characteristics:
+\begin{enumerate}
+  \item \textbf{Volume (Scale of Data):} Refers to the sheer size of data growing exponentially from bits and bytes to Terabytes ($10^{12}$), Petabytes ($10^{15}$), Exabytes ($10^{18}$), Zettabytes ($10^{21}$), and Yottabytes ($10^{24}$). Sources span \textit{internal sources} (RDBMS, NoSQL, scanned archives), \textit{external sources} (public web, Wikipedia, weather/census feeds), and \textit{hybrid sources} (machine/clickstream logs, social media, ERP/CRM apps, audio/video media, CSV/PDF docs).
+  \item \textbf{Velocity (Speed of Generation \& Processing):} Measures how rapidly data is created and how quickly it must be ingested and analyzed. Enterprise workflows have shifted along the spectrum: $\text{Batch} \to \text{Periodic} \to \text{Near Real-Time} \to \text{Real-Time Processing}$ (e.g., fraud detection, live sensor telemetry).
+  \item \textbf{Variety (Diversity of Formats):} Covers the wide range of data types and sources across \textit{Structured} (OLTP/RDBMS tables), \textit{Semi-Structured} (HTML, XML, JSON), and \textit{Unstructured} (free-form text, emails, photos, audio, video, social media feeds).
+  \item \textbf{Additional Characteristics (TB1 Sec.\ 2.6 --- Non-Definitional Traits):}
+  \begin{itemize}
+    \item \textit{Veracity \& Validity:} Veracity measures biases, noise, and abnormality (``Is the data meaningful to the problem?''), whereas Validity checks accuracy and correctness.
+    \item \textit{Volatility:} Concerns retention lifetime (``How long is this data valid and worth storing?'')---some data drives multi-year strategy while sensor alerts expire in minutes.
+    \item \textit{Variability:} Captures inconsistent, bursty data flows with periodic spikes (e.g., an e-commerce ``Big Sale Day'' or festival season vs.\ off-peak slumps).
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Breakdown: Gartner's 3-Part Definition \& Scale Conversion}
+TB1 Fig.\ 2.3 dissects Gartner's definition into a three-stage value pipeline ($\text{Data} \to \text{Information} \to \text{Actionable Intelligence} \to \text{Better Decisions} \to \text{Enhanced Business Value}$):
+\begin{itemize}
+  \item \textit{Part I (Asset Input):} High-volume, high-velocity, high-variety raw assets (e.g., an e-commerce site logging $10^7$ clickstream events/hour across JSON logs and product images).
+  \item \textit{Part II (Innovative Processing):} Cost-effective, distributed techniques (Hadoop/Spark/NoSQL) replacing expensive vertical RDBMS scale-up.
+  \item \textit{Part III (Business Outcome):} Enhanced insight and faster decision-making for competitive advantage.
+  \item \textit{Storage Scale Reference (TB1 Table 2.2):} $1\,\text{KB} = 1024\,\text{B}$, $1\,\text{MB} = 1024^2\,\text{B}$, $1\,\text{GB} = 1024^3\,\text{B}$, $1\,\text{TB} = 1024^4\,\text{B}$, $1\,\text{PB} = 1024^5\,\text{B}$, $1\,\text{EB} = 1024^6\,\text{B}$, $1\,\text{ZB} = 1024^7\,\text{B}$, $1\,\text{YB} = 1024^8\,\text{B}$.
+\end{itemize}
+
+\subsubsection*{5. Data vs.\ Big Data Comparison \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Attribute} & \textbf{Traditional Data} & \textbf{Big Data} \\
+\midrule
+Volume Scale & Megabytes to Gigabytes (GB) & Terabytes to Petabytes / Zettabytes \\
+Data Type / Variety & Primarily structured (rows \& columns) & Structured + Semi-Structured + Unstructured \\
+Processing Velocity & Offline batch / periodic reporting & Batch + Near real-time + Streaming \\
+Storage & Centralized RDBMS / Data Warehouse & Distributed systems (HDFS, NoSQL clusters) \\
+Schema Model & Rigid schema-on-write & Flexible / schema-on-read \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway (\texttt{BIS701} Scheme: 5M 3Vs + 5M Challenges/Evolution):} Quote Gartner's 3-part definition and Doug Laney (2001), tabulate the 3 eras (\texttt{1970s}, \texttt{1980s--90s}, \texttt{2000s+}), explain Volume/Velocity/Variety with internal/external sources, and briefly add Veracity, Volatility, and Variability.

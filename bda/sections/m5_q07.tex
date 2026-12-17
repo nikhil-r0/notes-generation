@@ -1,0 +1,49 @@
+\subsection{Q07. Support Vector Machines (SVM) for Text Classification \& Kernel Trick \hfill \pyq{8M | Core Syllabus Coverage (TB2 Sec.\ 9.2.3)}}
+
+\begin{intuitionbox}{Plain-English Intuition: Drawing the Widest Possible Street Between Two Crowds}
+Imagine blue houses on the left side of a neighborhood and red houses on the right. You could paint dozens of narrow footpaths that separate them, yet a house built near a narrow footpath might easily fall on the wrong side tomorrow. A \textbf{Support Vector Machine (SVM)} instead builds the \textbf{widest possible dividing highway} (\textbf{maximum-margin hyperplane}) between the two sides. Only the closest houses parked right along the curb edges---the \textbf{Support Vectors}---govern where the highway center line sits; houses far inside each neighborhood have zero influence on the boundary.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Mathematical Formulation (TB2 Sec.\ 9.2.3, Figs.\ 9.4--9.5, Ex.\ 9.4)}
+A \textbf{Support Vector Machine (SVM)} is a discriminative supervised learning algorithm widely regarded as one of the highest-accuracy classifiers for sparse, high-dimensional text vectors. Every document is embedded as a numeric vector $\mathbf{x}_i \in \mathbb{R}^d$ (from TF--IDF or Bag-of-Words) paired with a binary label $y_i \in \{+1, -1\}$.
+In $d$-dimensional space, a \textbf{separating hyperplane} is a flat affine subspace of dimension $d - 1$ (a line in 2D, a plane in 3D) defined by weight vector $\mathbf{w}$ and bias $b$:
+\[\mathbf{w} \cdot \mathbf{x} + b = 0.\]
+All training points satisfy the functional margin constraint $y_i(\mathbf{w} \cdot \mathbf{x}_i + b) \ge +1$, and the perpendicular geometric distance between the two boundary curbs $\mathbf{w} \cdot \mathbf{x} + b = +1$ and $\mathbf{w} \cdot \mathbf{x} + b = -1$ is the \textbf{margin} $\frac{2}{\|\mathbf{w}\|}$. Maximizing margin width reduces equivalently to minimizing $\frac{1}{2}\|\mathbf{w}\|^2$ subject to $y_i(\mathbf{w} \cdot \mathbf{x}_i + b) \ge +1$.
+
+\subsubsection*{2. Architecture Diagram: Maximum-Margin Hyperplane \& Support Vectors}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.74\linewidth]{m5_svm_hyperplane.png}
+  \caption{Two-class SVM separation illustrating support vectors along the $+1/-1$ gutters and maximum-margin hyperplane (TB2 Figs.\ 9.4--9.5).}
+\end{figure}
+
+\subsubsection*{3. Detailed Mechanics: Support Vectors, Non-Linear Data \& the Kernel Trick (TB2 Sec.\ 9.2.3)}
+\begin{enumerate}
+  \item \textbf{Choosing the Optimal Maximum-Margin Classifier:} Although infinitely many hyperplanes can separate two linearly separable clusters, lines hugging either cluster closely suffer poor generalization on unseen test documents. Maximizing $2/\|\mathbf{w}\|$ guarantees maximum tolerance against noisy perturbations.
+  \item \textbf{Role of Support Vectors:} The solution vector $\mathbf{w}$ depends exclusively on the small subset of training vectors lying directly on the margin boundaries ($y_i(\mathbf{w}\cdot\mathbf{x}_i+b) = 1$). Adding or deleting far-away interior documents leaves the decision hyperplane completely unchanged.
+  \item \textbf{Non-Linearly Separable Text \& Kernel Trick (TB2 Ex.\ 9.4):} Real-world sentiment or topic corpora are often tangled non-linearly in raw input space. SVMs apply a feature mapping $\phi: \mathbb{R}^d \rightarrow \mathcal{H}$ into a higher-dimensional space where data becomes linearly separable, without explicitly computing high-dimensional coordinates---instead evaluating dot products via a \textbf{Kernel Function}:
+  \[K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i) \cdot \phi(\mathbf{x}_j).\]
+  Common text kernels include \textbf{Linear Kernel} $K(\mathbf{x}_i,\mathbf{x}_j)=\mathbf{x}_i\cdot\mathbf{x}_j$ (fast and effective in high-$d$ TF--IDF space), \textbf{Polynomial Kernel} $(\gamma\,\mathbf{x}_i\cdot\mathbf{x}_j + r)^p$, and \textbf{RBF / Gaussian Kernel} $\exp(-\gamma\|\mathbf{x}_i-\mathbf{x}_j\|^2)$.
+\end{enumerate}
+
+\subsubsection*{4. Worked Vector Decision Trace: Classifying an Unseen Document}
+Suppose a trained linear text SVM learns $\mathbf{w} = (0.8, -0.6)$ over TF--IDF scores for $(t_1=\text{``invoice''}, t_2=\text{``discount''})$ with $b = -0.1$. Given an incoming email $\mathbf{x} = (0.5, 0.2)$:
+\[f(\mathbf{x}) = \mathbf{w}\cdot\mathbf{x} + b = (0.8)(0.5) + (-0.6)(0.2) - 0.1 = 0.40 - 0.12 - 0.10 = +0.18 > 0 \implies y = +1 \text{ (Finance)}.\]
+Since the margin width is $2/\|\mathbf{w}\| = 2 / \sqrt{0.8^2 + (-0.6)^2} = 2 / 1.0 = \mathbf{2.0}$, any test point within distance $1.0$ of the hyperplane sits inside the street margin.
+
+\subsubsection*{5. Comparison Table: Linear SVM vs.\ Kernel SVM vs.\ Naive Bayes \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{5.3cm}p{5.5cm}@{}}
+\toprule
+\textbf{Criterion} & \textbf{Linear SVM} & \textbf{Non-Linear Kernel SVM (RBF/Poly)} \\
+\midrule
+Decision Surface & Flat hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ & Curved boundary mapped via $\phi(\mathbf{x})$ \\
+Key Hyperparameters & Soft-margin penalty $C$ & Penalty $C$ + kernel width $\gamma$ / degree $p$ \\
+High-$d$ Sparse Text & Excels directly (most text is near-linear) & Higher training compute on millions of rows \\
+Overfitting Risk & Low when margin $2/\|\mathbf{w}\|$ is maximized & Controlled via regularization $C$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Sketch the 2-class \textbf{Maximum-Margin Hyperplane} diagram (\textbf{TB2 Figs.\ 9.4--9.5}) labeling the $\pm 1$ dashed margins, $2/\|\mathbf{w}\|$ street width, and \textbf{Support Vectors}; state the optimization condition $y_i(\mathbf{w}\cdot\mathbf{x}_i+b)\ge +1$; and explain the \textbf{Kernel Trick} $K(\mathbf{x}_i,\mathbf{x}_j)=\phi(\mathbf{x}_i)\cdot\phi(\mathbf{x}_j)$ for non-linearly separable data.

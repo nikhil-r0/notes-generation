@@ -1,0 +1,58 @@
+\subsection{Q06. Big Data Analytics: Definition, Classification \& Growth (1.0--3.0) \hfill \pyq{10M | BCS714D Dec-25/Jan-26 Q1a, Jun/Jul-26 Q2b, Makeup Q2a; BAD601 Q1b}}
+
+\begin{intuitionbox}{Plain-English Intuition: From Rear-View Mirror to Self-Driving Navigation}
+Think of driving a car with three dashboards. \textbf{Analytics 1.0 (Descriptive)} is the rear-view mirror telling you what happened and why. \textbf{Analytics 2.0 (Predictive)} is the radar warning you what is likely to happen ahead. \textbf{Analytics 3.0 (Prescriptive)} is the navigation assistant combining live traffic and vehicle history to tell you the exact turn to take right now (\textbf{D-P-P}: Descriptive $\to$ Predictive $\to$ Prescriptive). Across business maturity, the \textbf{First School of Thought} also groups analytics by how deeply it is embedded: Basic, Operationalized, Advanced, and Monetized.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition (TB1 Sec.\ 3.2, Fig.\ 3.3)}
+\textbf{Big Data Analytics} is the technology-enabled process of examining massive, high-variety datasets (whose volume and diversity exceed traditional database software) to uncover hidden patterns, correlations, and trends for faster, real-time decision-making and competitive advantage. Rather than moving terabytes across the network, Big Data Analytics \textbf{moves processing code to the data} and depends on a tight three-way handshake between \textbf{IT professionals}, \textbf{business users}, and \textbf{data scientists}. Crucially (TB1 Fig.\ 3.4), Big Data Analytics is \textit{not} merely about volume, is \textit{not} restricted to tech giants like Google or Amazon, and is \textit{not} meant to replace RDBMS or Data Warehouses---it coexists with them.
+
+\subsubsection*{2. Growth of Analytics Diagram}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m1_fig3_6_analytics.png}
+  \caption{Evolution from Descriptive (Hindsight) and Diagnostic (Insight) to Predictive and Prescriptive Analytics (Foresight) (TB1 Fig.\ 3.6).}
+\end{figure}
+
+\subsubsection*{3. Detailed Classification: Two Schools of Thought (TB1 Sec.\ 3.5)}
+\begin{enumerate}
+  \item \textbf{First School of Thought (TB1 Sec.\ 3.5.1 --- Functional Maturity):}
+  \begin{enumerate}
+    \item \textbf{Basic Analytics:} Slicing and dicing historical data using standard reporting and basic charts to gain foundational business insights (e.g., monthly regional sales summaries).
+    \item \textbf{Operationalized Analytics:} Analytics woven directly into an enterprise's day-to-day business processes so insights trigger automated operational actions (e.g., an e-commerce checkout automatically suggesting add-on items).
+    \item \textbf{Advanced Analytics:} Forecasting future outcomes using statistical, predictive, and prescriptive modeling (e.g., predicting next-quarter customer churn).
+    \item \textbf{Monetized Analytics:} Deploying analytics directly to generate new business revenue streams (e.g., selling real-time anonymized foot-traffic insights or targeted ad-placement auctions).
+  \end{enumerate}
+
+  \item \textbf{Second School of Thought (TB1 Sec.\ 3.5.2 --- Analytics 1.0, 2.0, and 3.0):}
+  \begin{enumerate}
+    \item \textbf{Analytics 1.0 (Mid-1950s to 2009 --- Traditional BI Era):} Uses \textit{descriptive statistics} on small, structured internal data (ERP, CRM, legacy apps) stored in enterprise Data Warehouses/Data Marts on RDBMS platforms. Answers \textit{``What happened?''} and \textit{``Why did it happen?''}
+    \item \textbf{Analytics 2.0 (2005 to 2012 --- Big Data Era):} Adds \textit{predictive statistics} alongside descriptive reporting, ingesting high-velocity, mostly unstructured external Big Data onto Hadoop clusters, MPP database appliances, and SQL-to-Hadoop systems. Answers \textit{``What will happen?''} and \textit{``Why will it happen?''}
+    \item \textbf{Analytics 3.0 (2012 to Present --- Hybrid Agile Era):} Blends traditional internal enterprise data with external Big Data, combining \textit{descriptive, predictive, and prescriptive statistics} powered by in-memory analytics, in-database processing, and machine learning. Answers \textit{``What will happen?''}, \textit{``When will it happen?''}, \textit{``Why will it happen?''}, and \textit{``What action should be taken to leverage it?''}
+  \end{enumerate}
+\end{enumerate}
+
+\subsubsection*{4. Worked Progression Example: Retail Inventory Optimization}
+Consider how the same retail chain applies each analytical stage to holiday stockouts:
+\begin{itemize}
+  \item \textit{Analytics 1.0 (Descriptive/Basic):} Quarterly warehouse report shows winter jacket stockouts cost \$1.2M last December (\textit{Hindsight}).
+  \item \textit{Analytics 2.0 (Predictive/Advanced):} Hadoop combines weather forecasts and social media buzz to predict a 35\% demand surge in northern stores next month (\textit{Foresight}).
+  \item \textit{Analytics 3.0 (Prescriptive/Operationalized):} In-memory ML recommends rerouting 4,000 units automatically from southern depots and triggers dynamic reorder POs in ERP (\textit{Action}).
+\end{itemize}
+
+\subsubsection*{5. Comparison Table (TB1 Table 3.1) \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.4cm}p{3.8cm}p{4.0cm}p{4.2cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Analytics 1.0} & \textbf{Analytics 2.0} & \textbf{Analytics 3.0} \\
+\midrule
+Era & Mid-1950s to 2009 & 2005 to 2012 & 2012 to Present \\
+Statistics Type & Descriptive & Descriptive + Predictive & Descriptive + Predictive + Prescriptive \\
+Key Questions & What happened? Why? & What will happen? Why? & What, when, why, and what action to take? \\
+Data Profile & Small, structured, internal (ERP/CRM) & Mainly unstructured, external Big Data & Blend of internal + external traditional \& Big Data \\
+Technology Stack & RDBMS, Data Warehouses, Data Marts & Database appliances, Hadoop clusters, SQL-to-Hadoop & In-memory analytics, in-database processing, agile ML \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Always cover \textbf{both} schools of thought (\texttt{3.5.1} Basic/Operationalized/Advanced/Monetized and \texttt{3.5.2} Analytics 1.0/2.0/3.0), draw Fig.\ 3.6 (\textit{Hindsight} $\rightarrow$ \textit{Insight} $\rightarrow$ \textit{Foresight}), and include the 5-row comparison table.

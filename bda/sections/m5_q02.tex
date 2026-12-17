@@ -1,0 +1,63 @@
+\subsection{Q02. Five-Layer Spark Software Stack \& Unified Execution Libraries \hfill \pyq{10M | BCS714D Jun/Jul-26 Q9b; BAD601 Model Q9b; BIS701 Q9a}}
+
+\begin{intuitionbox}{Plain-English Intuition: A Five-Floor Tech Campus Sharing One High-Speed Power Plant}
+Think of the \textbf{Apache Spark Software Stack} as a five-story engineering building sitting atop a distributed storage and cluster power grid. The basement (Layers~1--2) supplies cluster hardware scheduling (\textbf{YARN/Mesos}) and distributed files (\textbf{HDFS/HBase/Cassandra/S3}); Floor~3 houses the \textbf{Spark Core} engine managing RDDs and task scheduling; Floor~4 provides five specialized domain wings---\textbf{Spark SQL}, \textbf{Spark Streaming}, \textbf{MLlib}, \textbf{GraphX}, and \textbf{SparkR/Arrow}; and the Penthouse (Floor~5) runs user business applications seamlessly across any of those engines.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition (TB2 Sec.\ 5.2.1.2)}
+The \textbf{Spark Software Stack} is a modular, tightly integrated five-layer architecture engineered around \textbf{Spark Core} so that SQL analytics, micro-batch stream processing, machine learning, and graph computation share one common distributed execution runtime and \textbf{Resilient Distributed Dataset (RDD)} / \textbf{DataSet} memory abstraction. Instead of stitching fragile, disconnected point tools together (such as Hive + Storm + Giraph + Mahout with repeated HDFS serialization between them), organizations deploy one unified Spark ecosystem over shared cluster storage.
+
+\subsubsection*{2. Architecture Diagram: Five-Layer Spark Software Stack (TB2 Fig.\ 5.3)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{m5_spark_stack.png}
+  \caption{Five-layer Spark Software Stack unifying Applications, Support Libraries, Spark Core, Storage, and Cluster Management (TB2 Fig.\ 5.3).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: All Five Layers \& Six Support Libraries (TB2 Sec.\ 5.2.1.2)}
+\begin{enumerate}
+  \item \textbf{Layer 1 --- Cluster Resource Managers \& Host Operating Systems:} At the base, Spark negotiates CPU cores and executor RAM across distributed nodes via \textbf{Apache Hadoop YARN}, \textbf{Apache Mesos}, or Spark's built-in \textbf{Standalone Cluster Manager} (running on Linux, Windows, or macOS).
+  \item \textbf{Layer 2 --- Distributed Storage Systems:} Spark is storage-agnostic and ingests/writes datasets natively across \textbf{HDFS}, \textbf{Apache HBase}, \textbf{Apache Cassandra}, \textbf{Ceph} (unified object/block/file store), and \textbf{Amazon S3 Object Storage}.
+  \item \textbf{Layer 3 --- Spark Core Execution Engine:} The heart of the stack handling distributed task dispatching, memory management, fault recovery via RDD lineage graphs, I/O serialization, and the core \textbf{RDD} programming API for Java, Scala, Python, and R.
+  \item \textbf{Layer 4 --- Applications Support Stack (Six Unified Libraries):}
+  \begin{itemize}
+    \item \textbf{Spark SQL:} Executes ANSI SQL and HiveQL queries against structured files, JDBC/ODBC endpoints, Parquet, Hive Metastore tables, and \textbf{DataFrames}.
+    \item \textbf{Spark Streaming:} Processes real-time live feeds (Kafka, Flume, TCP sockets) as micro-batches using discretized RDD sequences called \textbf{DStreams}.
+    \item \textbf{Spark MLlib:} Distributed Machine Learning library offering classification (Naive Bayes, SVM, Logistic Regression), regression, $K$-means clustering, ALS collaborative filtering, and PCA/SVD.
+    \item \textbf{Spark GraphX:} Resilient distributed property graph engine supporting vertices, directed edges, and algorithms such as \texttt{PageRank}, \texttt{connectedComponents}, \texttt{subgraph}, and \texttt{aggregateMessages}.
+    \item \textbf{SparkR \& Apache Arrow:} \textbf{SparkR} exposes a lightweight R DataFrame front end for statistical computing, while \textbf{Apache Arrow} supplies a standardized columnar in-memory format for fast cross-language Pandas/Python UDF data transfer.
+  \end{itemize}
+  \item \textbf{Layer 5 --- End-User Applications Layer:} Custom domain workloads (ETL pipelines, fraud detectors, recommendation engines, real-time dashboards) mixing SQL, MLlib, and GraphX calls inside one driver program.
+\end{enumerate}
+
+\subsubsection*{4. Worked Unified Pipeline Example: Mixing Spark SQL, MLlib \& Streaming}
+\begin{lstlisting}
+# Driver combines Spark SQL (Layer 4) + MLlib on top of Spark Core (Layer 3) & HDFS (Layer 2)
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.classification import LogisticRegression
+
+spark = SparkSession.builder.appName("UnifiedStackDemo").getOrCreate()
+df    = spark.read.parquet("hdfs:///data/clickstream.parquet")        # Spark SQL + HDFS
+clean = df.filter("session_secs > 10").select("pages", "clicks", "bought")
+vec   = VectorAssembler(inputCols=["pages", "clicks"], outputCol="features").transform(clean)
+model = LogisticRegression(labelCol="bought").fit(vec)                # Spark MLlib on Core
+\end{lstlisting}
+
+\subsubsection*{5. Summary Table: Five Stack Layers vs.\ Key Components \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.4cm}p{4.3cm}p{7.3cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Name} & \textbf{Primary Role \& Key Technologies} \\
+\midrule
+Layer 5 & Applications & User ETL, ML, BI, and real-time analytics apps \\
+Layer 4 & Spark Support Libraries & \textbf{Spark SQL}, \textbf{Streaming (DStreams)}, \textbf{MLlib}, \textbf{GraphX}, \textbf{SparkR}, \textbf{Arrow} \\
+Layer 3 & Spark Core & RDD / DataSet engine, DAG scheduler, fault recovery, RAM spill \\
+Layer 2 & Distributed Storage & \textbf{HDFS}, \textbf{HBase}, \textbf{Cassandra}, \textbf{Ceph}, \textbf{Amazon S3} \\
+Layer 1 & Cluster / OS Management & \textbf{Hadoop YARN}, \textbf{Apache Mesos}, Standalone cluster \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For standalone \texttt{Q9b (10M)} questions (\textit{``Discuss Spark Software Stack / 5-Layer Architecture''}), always draw the clean 5-layer diagram (\textbf{TB2 Fig.\ 5.3}), explain all 5 layers bottom-to-top, and write a dedicated bold bullet for every one of the 6 Layer-4 components (\textbf{SQL, Streaming/DStreams, MLlib, GraphX, SparkR, Arrow}).

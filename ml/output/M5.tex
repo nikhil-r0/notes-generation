@@ -1,0 +1,675 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{mathbg}{RGB}{245,251,246}
+\definecolor{intuitbg}{RGB}{255,250,238}
+
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{formulabox}[1]{
+  colback=mathbg, colframe=green!45!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{intuitionbox}[1]{
+  colback=intuitbg, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 5 Comprehensive Study Notes}\\
+\large Clustering Algorithms \& Reinforcement Learning}
+\author{Syllabus Scope: Chapter 13 (13.1--13.7), Chapter 14 (14.1--14.10)\\
+Prescribed Text: S.\ Sridhar \& M.\ Vijayalakshmi, \textit{Machine Learning}, Oxford University Press (2021)}
+\date{\vspace{-0.4cm}\small Learn-From-Scratch Edition \quad|\quad \textbf{BIC703} PYQ Priority \quad|\quad Python-Verified}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+\begin{intuitionbox}{How to Study Module 5 for VTU BIC703}
+Module 5 brings together two major pillars tested equally in \texttt{Q.9} and \texttt{Q.10}:
+\begin{enumerate}
+  \item \textbf{Clustering Algorithms (Ch.\ 13: 13.1--13.7):} Unsupervised grouping of unlabeled data via Clustering vs.\ Classification, Cluster Evaluation, Proximity Measures (Euclidean, Manhattan, Chebyshev, SMC/Jaccard, Cosine), Hierarchical Linkage \& Dendrograms, Mean-Shift, Partitional $k$-Means + SSE + Elbow Curve, Density-Based DBSCAN, and Grid-Based CLIQUE.
+  \item \textbf{Reinforcement Learning (Ch.\ 14: 14.1--14.10):} Trial-and-error sequential decision making across RL Components, RL vs.\ Supervised/Unsupervised ML, Markov Property \& MDP transition matrices, Multi-Arm Bandit ($\epsilon$-greedy), Model-Based Value/Policy Iteration, Monte Carlo vs.\ TD(0), and Q-Learning vs.\ SARSA.
+\end{enumerate}
+\textbf{BIC703 High-Yield Strategy:} Expect one complete clustering numerical (Single Linkage Ex.\ 13.4, $k$-Means 5-pt/7-pt, Mean-Shift, or Chebyshev/Manhattan Distance) AND one structured RL theory/comparison answer (RL Components, Markov Property/MDP, RL vs.\ Supervised, or Q-Learning vs.\ SARSA).
+\end{intuitionbox}
+
+%======================================================================
+\section{Clustering Algorithms (Chapter 13: 13.1--13.7)}
+%======================================================================
+
+\subsection{Introduction, Clustering vs.\ Classification, Challenges \& Applications [13.1]}
+\pyq{BIC703 Dec25/Jan26 Q.9a / 6M, Jun26 Q.9c / 4M} \pyq{BCS602 Make-Up Q.9a / 10M, Dec25 Q.9a / 6M}
+
+\begin{intuitionbox}{Intuition: Sorting Books Without Genre Stickers}
+Imagine walking into a library storeroom filled with 10,000 unlabeled books. Nobody gives you a catalog or category stickers. Instead, you inspect each book's thickness, illustrations, and vocabulary, placing similar books onto neighboring shelves. That is \textbf{Clustering}: discovering natural hidden groups (\textit{clusters}) inside \textbf{unlabeled} data so items in the same group have \textit{high intra-cluster similarity} while items across different groups have \textit{low inter-cluster similarity}.
+\end{intuitionbox}
+
+\textbf{Formal Definition \& Significance:}
+Cluster analysis is an \textbf{unsupervised learning} technique that partitions a collection of unlabeled objects into meaningful disjoint groups or nested hierarchies based solely on pairwise similarity or dissimilarity (distance). Every flat cluster is commonly summarized by a representative prototype called its \textbf{centroid} (mean vector). Clustering is significant because real-world data rarely arrives pre-labeled, and manual annotation is expensive; clustering immediately uncovers customer segments, anomalies, and natural data taxonomies.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Clustering (Unsupervised)} & \textbf{Classification (Supervised)} \\
+\midrule
+Training Data & Unlabeled instances (no target column $y$) & Labeled instances $(x_i, y_i)$ with known classes \\
+Supervision & Trial-and-error without teacher/supervisor & Guided by predefined target class labels \\
+Prior Knowledge & No prior knowledge of cluster definitions & Domain knowledge defines every target class \\
+Dynamic Nature & Cluster boundaries \& meanings remain dynamic & Once trained, class label semantics stay fixed \\
+Output Structure & Clusters or nested dendrogram hierarchy & Discrete categorical label for unseen input \\
+Representative Algos & $k$-Means, Hierarchical, DBSCAN, Mean-Shift, CLIQUE & Decision Trees, Na\"ive Bayes, $k$-NN, SVM, Logistic Regression \\
+\bottomrule
+\end{tabular}
+\caption{Clustering vs.\ Classification (TB Table 13.1)}
+\end{table}
+
+\textbf{Key Applications of Clustering [13.1]:}
+(1) \textit{Customer \& Market Segmentation} (grouping buyers by purchasing patterns for targeted campaigns); (2) \textit{Anomaly \& Fraud Detection} (spotting credit-card transactions falling far outside normal clusters); (3) \textit{Document Clustering \& Topic Search} (organizing news articles and web results); (4) \textit{Bioinformatics \& Medicine} (grouping genes with correlated expression or stratifying patient subtypes); (5) \textit{Image Segmentation \& Compression} (quantizing similar pixel colors into $k$ representative centroids).
+
+\textbf{Advantages \& Core Challenges (TB Table 13.2):}
+\begin{itemize}
+  \item \textbf{Advantages:} Operates without costly manual labeling; reveals hidden non-obvious patterns; acts as a preprocessing/compression step for downstream classifiers; tolerates missing values in many distance implementations.
+  \item \textbf{Challenges:} (1) \textit{Parameter \& seed sensitivity} ($k$-Means requires guessing $k$ upfront and varies with initial centroids); (2) \textit{Curse of dimensionality} causes distances between points to equalize in high-dimensional space; (3) \textit{Mixed scales \& units} (e.g.\ salary vs.\ age) skew Euclidean metrics unless normalized; (4) \textit{Arbitrary cluster shapes} break spherical centroid methods; (5) \textit{Computational cost} ($O(n^2)$ pairwise matrices scale poorly to millions of points).
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Cluster Evaluation \& Validation Measures [13.7 / 13.1]}
+\pyq{BIC703 Jun26 Q.9b / 8M}
+
+\begin{intuitionbox}{Intuition: Judging Groups When Nobody Holds an Answer Key}
+Suppose $k$-Means groups 500 shoppers into $k=3$ clusters, while DBSCAN groups them into 5 clusters plus 12 outliers. Because clustering has no ground-truth label key, how do you know whether those clusters reflect real patterns or merely random noise? \textbf{Cluster Evaluation} provides mathematical rulers---either measuring internal tightness vs.\ separation, or checking agreement whenever external reference labels exist!
+\end{intuitionbox}
+
+\textbf{Why Cluster Evaluation Is Necessary:}
+Every clustering algorithm always outputs \textit{some} grouping even on purely uniform random data. Objective validation prevents overfitting noise, determines the optimal cluster count $k$, compares competing algorithms ($k$-Means vs.\ Hierarchical vs.\ DBSCAN), and guards against meaningless degenerate splits.
+
+\begin{formulabox}{Internal vs.\ External Cluster Validation Metrics}
+\begin{enumerate}
+  \item \textbf{Internal Evaluation Measures (Unsupervised --- No Labels Required):}
+  \begin{itemize}
+    \item \textbf{Sum of Squared Errors (SSE / Cohesion):} Measures total within-cluster scatter around centroids $\mathbf{c}_j$:
+    \[
+      \text{SSE} = \sum_{j=1}^{k} \sum_{\mathbf{x} \in C_j} \|\mathbf{x} - \mathbf{c}_j\|^2.
+    \]
+    Smaller SSE indicates tighter, more cohesive clusters (used in the Elbow Method).
+    \item \textbf{Silhouette Coefficient $s(i)$:} Balances \textit{cohesion} $a(i)$ (average distance from point $i$ to points inside its own cluster) against \textit{separation} $b(i)$ (minimum average distance from point $i$ to points in the nearest neighboring cluster):
+    \[
+      s(i) = \frac{b(i) - a(i)}{\max\bigl(a(i),\ b(i)\bigr)} \in [-1,\ +1].
+    \]
+    Values near $+1$ indicate well-separated clusters; $0$ marks boundary overlap; negative values suggest misassignment.
+    \item \textbf{Dunn Index \& Davies-Bouldin Index:} Dunn rewards large minimum inter-cluster separation divided by maximum cluster diameter (maximize Dunn); Davies-Bouldin measures intra-cluster spread relative to centroid separation (minimize DB).
+  \end{itemize}
+  \item \textbf{External Evaluation Measures (Supervised Ground-Truth Reference Known):}
+  \begin{itemize}
+    \item \textbf{Purity:} Assign each cluster $C_j$ to its most frequent ground-truth class $L_m$ and sum correctly matched fractions: $\text{Purity} = \frac{1}{N} \sum_{j=1}^k \max_m |C_j \cap L_m|$.
+    \item \textbf{Rand Index (RI) \& Normalized Mutual Information (NMI):} Check pairwise agreement of whether two objects fall in the same or different clusters across predicted vs.\ true partitions ($\text{RI} \in [0, 1]$, higher is better).
+  \end{itemize}
+\end{enumerate}
+\end{formulabox}
+
+%----------------------------------------------------------------------
+\subsection{Proximity Measures (Distance \& Similarity Metrics) [13.2]}
+\pyq{BIC703 Dec25/Jan26 Q.10c / 8M} \pyq{BCS602 Jun25 Q.10a / 4M, Dec25 Q.9b / 6M}
+
+\begin{intuitionbox}{Intuition: Different Rulers for Straight Flights, City Grids, Chessboards \& Text}
+How far apart are two houses? A drone flies diagonally in a straight line (\textbf{Euclidean}), a taxi follows perpendicular North-South and East-West streets (\textbf{Manhattan}), while a chessboard King steps in any straight or diagonal direction counting only its largest axis move (\textbf{Chebyshev}). Choosing the right proximity metric matches the geometry of your features!
+\end{intuitionbox}
+
+\textbf{Metric Axioms:} A dissimilarity function $D(\mathbf{x}_i, \mathbf{x}_j)$ is a valid mathematical \textbf{distance metric} if it satisfies four properties: (1) Non-negativity $D_{ij} \ge 0$, (2) Identity $D_{ii} = 0$ ($D_{ij}=0 \iff \mathbf{x}_i = \mathbf{x}_j$), (3) Symmetry $D_{ij} = D_{ji}$, and (4) Triangle Inequality $D_{ik} \le D_{ij} + D_{jk}$.
+
+\begin{formulabox}{Proximity Measures Across Quantitative, Binary, Ordinal \& Vector Data (Eqs.\ 13.1--13.9)}
+Let $\mathbf{x}_i, \mathbf{x}_j \in \mathbb{R}^n$ be quantitative vectors:
+\begin{enumerate}
+  \item \textbf{Euclidean Distance ($L_2$ norm):} $D(\mathbf{x}_i, \mathbf{x}_j) = \sqrt{\sum_{k=1}^{n} (x_{ik} - x_{jk})^2}$.
+  \item \textbf{Manhattan / City Block / Taxicab Distance ($L_1$ norm):} $D(\mathbf{x}_i, \mathbf{x}_j) = \sum_{k=1}^{n} |x_{ik} - x_{jk}|$.
+  \item \textbf{Chebyshev / Maximum Value Distance ($L_\infty$ norm):} $D(\mathbf{x}_i, \mathbf{x}_j) = \max_{k=1..n} |x_{ik} - x_{jk}|$.
+  \item \textbf{Minkowski Distance ($L_r$ generalized norm):} $D(\mathbf{x}_i, \mathbf{x}_j) = \left(\sum_{k=1}^{n} |x_{ik} - x_{jk}|^r\right)^{1/r}$ ($r=1 \to$ Manhattan, $r=2 \to$ Euclidean, $r\to\infty \to$ Chebyshev).
+  \item \textbf{Simple Matching Coefficient (SMC) \& Jaccard Coefficient (Binary):}
+  Given binary contingency counts $a$ ($0$-$0$ mutual absences), $b$ ($0$-$1$), $c$ ($1$-$0$), $d$ ($1$-$1$ mutual presences):
+  \[
+    \text{SMC} = \frac{a + d}{a + b + c + d}, \qquad \text{Jaccard } J = \frac{d}{b + c + d}.
+  \]
+  \textit{Textbook Erratum Warning (TB Table 13.3, p.\ 366):} Textbook Table 13.3 swaps labels $a$ and $d$ (putting $a$ at $0$-$0$ and $d$ at $1$-$1$ while writing $a$ in the Jaccard formula). Consistently dropping mutual absences ($0$-$0$) yields $J = d/(b+c+d)$, matching TB Example 13.2 ($a=0, b=2, c=0, d=1 \implies \text{SMC}=1/3,\ J=1/3$).
+  \item \textbf{Hamming Distance:} Count of positions where two equal-length binary or character strings differ (e.g.\ \texttt{wood} vs.\ \texttt{hood} $\implies 1$).
+  \item \textbf{Categorical \& Ordinal Distances:} Categorical $D(x, y) = 0$ if $x=y$ else $1$; Ordinal mapped across ranks $1\dots N$ via $D(X,Y) = \frac{|\text{position}(X) - \text{position}(Y)|}{N - 1}$.
+  \item \textbf{Cosine Similarity (Documents/High-Dim Vectors):} Measures angle alignment rather than magnitude:
+  \[
+    \text{sim}(\mathbf{X}, \mathbf{Y}) = \frac{\mathbf{X}\cdot\mathbf{Y}}{\|\mathbf{X}\|\,\|\mathbf{Y}\|} = \frac{\sum X_i Y_i}{\sqrt{\sum X_i^2}\sqrt{\sum Y_i^2}}.
+  \]
+\end{enumerate}
+\end{formulabox}
+
+\subsubsection*{Worked Examples 13.1--13.3 (Python-Verified Proximity Calculations)}
+\begin{itemize}
+  \item \textbf{Example 13.1 \pyq{BIC703 Dec25 Q.10c / 8M, BCS602 Jun25 Q.10a / 4M}:} Compute Euclidean, Manhattan, and Chebyshev distances between $P_1 = (0, 3)$ and $P_2 = (5, 8)$:
+  \begin{itemize}
+    \item Euclidean: $\sqrt{(0-5)^2 + (3-8)^2} = \sqrt{25 + 25} = \sqrt{50} = \mathbf{7.071}$.
+    \item Manhattan: $|0 - 5| + |3 - 8| = 5 + 5 = \mathbf{10}$.
+    \item Chebyshev: $\max(|0 - 5|,\ |3 - 8|) = \max(5, 5) = \mathbf{5}$.
+  \end{itemize}
+  \item \textbf{Example 13.2 (Binary Similarity):} Compare $\mathbf{x} = (1,0,0)$ and $\mathbf{y} = (1,1,1)$. Here $a_{00}=0$, $b_{01}=2$, $c_{10}=0$, $d_{11}=1$. Thus $\text{SMC} = (0+1)/(0+2+0+1) = \mathbf{1/3}$ and Jaccard $J = 1/(2+0+1) = \mathbf{1/3}$.
+  \item \textbf{Example 13.3 (Cosine Similarity):} Compare $\mathbf{A}=(1,1,0)$ and $\mathbf{B}=(0,1,1)$. Dot product $= 1(0)+1(1)+0(1) = 1$, norms $= \sqrt{2}$ and $\sqrt{2}$, giving $\text{sim}(\mathbf{A}, \mathbf{B}) = 1/(\sqrt{2}\sqrt{2}) = \mathbf{0.5}$.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Hierarchical Clustering, Linkage Criteria \& Dendrograms [13.3.1--13.3.3]}
+\pyq{BIC703 Dec25/Jan26 Q.9c / 8M, Jun26 Q.9a / 8M}
+
+\begin{intuitionbox}{Intuition: Building an Evolutionary Family Tree Instead of One Flat Grouping}
+Flat clustering ($k$-Means) forces you to pick $k$ in advance. \textbf{Hierarchical Clustering} removes that guesswork by building an entire nested merge tree called a \textbf{Dendrogram}---first pairing the closest twin points, then fusing small families into clans, until one root contains all points. Slicing the dendrogram horizontally at any desired distance height immediately produces $2, 3, 4,$ or $k$ clusters!
+\end{intuitionbox}
+
+\textbf{Two Hierarchical Paradigms:}
+(1) \textbf{Agglomerative (Bottom-Up, Algo.\ 13.1):} Starts with all $N$ points as individual singleton clusters and repeatedly merges the closest pair until one root cluster remains; (2) \textbf{Divisive (Top-Down):} Starts with all $N$ points in one grand cluster and recursively splits the loosest cluster until singletons remain (higher compute cost).
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{4.1cm}p{4.1cm}p{3.9cm}@{}}
+\toprule
+\textbf{Linkage Criterion} & \textbf{Distance Formula} & \textbf{Cluster Shape Tendency} & \textbf{Noise \& Chaining} \\
+\midrule
+\textbf{Single (MIN, Eq.\ 13.10)} & $\min_{a\in C_i,\, b\in C_j} d(a,b)$ & Captures elongated/non-spherical shapes & Sensitive to chaining bridges \& outliers \\
+\textbf{Complete (MAX, Eq.\ 13.11)} & $\max_{a\in C_i,\, b\in C_j} d(a,b)$ & Tight, compact spherical clusters & Robust to chaining; may fracture big groups \\
+\textbf{Average (UPGMA, Eq.\ 13.12)} & $\frac{1}{|C_i||C_j|}\sum_{a\in C_i}\sum_{b\in C_j} d(a,b)$ & Balanced intermediate geometry & Robust compromise against noise \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of Hierarchical Cluster Linkage Criteria}
+\end{table}
+
+\begin{algobox}{Algorithm 13.1: Agglomerative Hierarchical Clustering}
+\begin{enumerate}
+  \item Assign each of the $N$ objects to its own singleton cluster ($N$ clusters).
+  \item Compute the $N \times N$ symmetric pairwise proximity (distance) matrix $D$.
+  \item Find the closest pair of distinct clusters $(C_i, C_j)$ and merge them into $C_i \cup C_j$.
+  \item Update distances between $C_i \cup C_j$ and all remaining clusters using the chosen linkage rule (Single, Complete, or Average); record the merge height on the dendrogram.
+  \item Repeat Steps 3--4 until only one single root cluster remains (or target $k$ clusters appear). \textit{Limitation:} Merges are greedy and irreversible---a sub-optimal early merge cannot be undone later.
+\end{enumerate}
+\end{algobox}
+
+\subsubsection*{Worked Example 13.4: Single Linkage Agglomerative Numerical (TB pp.\ 369--370)}
+Apply Single Linkage clustering on $5$ objects: $0:(1,4),\ 1:(2,8),\ 2:(5,10),\ 3:(12,18),\ 4:(14,28)$.
+
+\textbf{Step 1 --- Initial $5 \times 5$ Euclidean Distance Matrix:}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Object} & \textbf{0 (1,4)} & \textbf{1 (2,8)} & \textbf{2 (5,10)} & \textbf{3 (12,18)} & \textbf{4 (14,28)} \\
+\midrule
+0 & $0.000$ & $4.123$ & $7.211$ & $17.804$ & $27.295$ \\
+1 & $4.123$ & $0.000$ & $\mathbf{3.606}$ & $14.142$ & $23.324$ \\
+2 & $7.211$ & $\mathbf{3.606}$ & $0.000$ & $10.630$ & $20.125$ \\
+3 & $17.804$ & $14.142$ & $10.630$ & $0.000$ & $10.198$ \\
+4 & $27.295$ & $23.324$ & $20.125$ & $10.198$ & $0.000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 2 --- Merge Iterations (Single Linkage $\min$ Rule):}
+\begin{itemize}
+  \item \textbf{Merge 1:} Smallest matrix entry is $d(1,2) = \sqrt{(2-5)^2+(8-10)^2} = \sqrt{13} = \mathbf{3.606}$. Merge $\{1, 2\}$. Update single-linkage distances:
+  $d(\{1,2\}, 0) = \min(4.123, 7.211) = \mathbf{4.123}$, $d(\{1,2\}, 3) = \min(14.142, 10.630) = 10.630$, $d(\{1,2\}, 4) = \min(23.324, 20.125) = 20.125$.
+  \item \textbf{Merge 2:} Smallest entry is now $d(\{1,2\}, 0) = \mathbf{4.123}$. Merge $\{0, 1, 2\}$. Update:
+  $d(\{0,1,2\}, 3) = \min(17.804, 10.630) = 10.630$, $d(\{0,1,2\}, 4) = \min(27.295, 20.125) = 20.125$.
+  \item \textbf{Merge 3:} Among $\{0,1,2\}, 3, 4$, smallest distance is $d(3, 4) = \sqrt{(12-14)^2+(18-28)^2} = \sqrt{104} = \mathbf{10.198}$. Merge $\{3, 4\}$.
+  \item \textbf{Merge 4:} Merge final clusters $\{0,1,2\}$ and $\{3,4\}$ at $\min(10.630, 20.125) = \mathbf{10.630}$, producing the right-hand dendrogram in Fig.\ \ref{fig:m5_elbow_dendro}.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m5_elbow_dendro.png}
+  \caption{Left: Elbow Method SSE Curve (Optimal $k=3$). Right: Single Linkage Dendrogram (TB Ex.\ 13.4).}
+  \label{fig:m5_elbow_dendro}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Mean-Shift Clustering Algorithm \& Bandwidth Numerical [13.3.4]}
+\pyq{BIC703 Dec25/Jan26 Q.9b / 6M} \pyq{BCS602 Jun25 Q.10b / 6M, Dec25 Q.9c / 8M}
+
+\begin{intuitionbox}{Intuition: Finding Crowds by Always Walking Toward the Densest Center}
+Imagine dropping hikers blindfolded into a park at night, each holding a flashlight with reach radius $h$. Each hiker looks around their circular light cone, sees the average location of nearby campers, steps directly to that average spot, and repeats! Without anyone ever specifying how many camps exist, every hiker walks straight to a natural crowd peak (\textit{mode})!
+\end{intuitionbox}
+
+\textbf{Core Principle:} Mean-Shift is a \textbf{non-parametric, mode-seeking} clustering algorithm using kernel density estimation. Unlike $k$-Means, it requires \textbf{no predetermined cluster count $k$} and naturally locates arbitrary cluster shapes by shifting each search window along the density gradient toward local maxima. Given flat or Gaussian kernel window $S_h(\mathbf{x}) = \{\mathbf{x}_i : \|\mathbf{x}_i - \mathbf{x}\| \le h\}$ of \textbf{bandwidth} radius $h$, the \textbf{Mean-Shift vector} is:
+\[
+  \mathbf{m}(\mathbf{x}) = \frac{1}{|S_h(\mathbf{x})|} \sum_{\mathbf{x}_i \in S_h(\mathbf{x})} (\mathbf{x}_i - \mathbf{x})
+  \quad\implies\quad
+  \mathbf{x}_{\text{new}} = \mathbf{x} + \mathbf{m}(\mathbf{x}) = \frac{1}{|S_h(\mathbf{x})|} \sum_{\mathbf{x}_i \in S_h(\mathbf{x})} \mathbf{x}_i.
+\]
+
+\begin{algobox}{Algorithm 13.2: Mean-Shift Clustering}
+\begin{enumerate}
+  \item Choose kernel bandwidth radius $h$ and convergence tolerance $\epsilon$.
+  \item Initialize a sliding window centered at candidate seed $\mathbf{x}$ (repeated across points).
+  \item Find all neighborhood points $S_h$ falling within Euclidean distance $\le h$ of current center $\mathbf{x}$.
+  \item Recompute window center $\mathbf{x}_{\text{new}}$ as the arithmetic centroid of $S_h$.
+  \item Repeat Steps 3--4 until $\|\mathbf{x}_{\text{new}} - \mathbf{x}\| < \epsilon$; points converging to the same mode form one cluster.
+\end{enumerate}
+\end{algobox}
+
+\subsubsection*{Worked Mean-Shift Numerical \pyq{BCS602 Dec25 Q.9c / 8M}}
+Apply Mean-Shift clustering to $P_1(1,1),\ P_2(2,1),\ P_3(2,2),\ P_4(8,8),\ P_5(9,8),\ P_6(8,9)$ starting at center $\mathbf{c}^{(0)} = P_1(1,1)$ with radius $h = 4$ and threshold $\epsilon = 0.01$:
+\begin{itemize}
+  \item \textbf{Iteration 1 (Center $\mathbf{c}^{(0)} = (1,1)$):} Compute Euclidean distances to all 6 points:
+  $d(P_1) = 0.00$, $d(P_2) = 1.00$, $d(P_3) = \sqrt{2} = 1.414$ [all $\le 4$], whereas $d(P_4) = \sqrt{98} = 9.90$, $d(P_5) = 10.63$, $d(P_6) = 10.63$ [outside radius].
+  Window set $S_4 = \{P_1, P_2, P_3\}$. Updated centroid:
+  \begin{align*}
+    \mathbf{c}^{(1)} &= \left(\frac{1+2+2}{3},\ \frac{1+1+2}{3}\right) = \mathbf{(1.6667,\ 1.3333)}, \\
+    \|\mathbf{c}^{(1)} - \mathbf{c}^{(0)}\| &= \sqrt{0.6667^2 + 0.3333^2} = 0.7454 > 0.01.
+  \end{align*}
+  \item \textbf{Iteration 2 (Center $\mathbf{c}^{(1)} = (1.6667, 1.3333)$):} Neighboring distances remain $\le 4$ exclusively for $\{P_1(0.745), P_2(0.471), P_3(0.745)\}$ while $P_4..P_6$ stay $> 9.2$. Recomputed mean stays $(1.6667, 1.3333)$, so shift $= \mathbf{0.0 < 0.01} \implies$ Converged at mode $\mathbf{(1.6667,\ 1.3333)}$ (Fig.\ \ref{fig:m5_km_ms}, right)!
+\end{itemize}
+\textbf{Pros \& Cons:} \textit{Pros:} Finds $k$ automatically, detects non-convex density peaks, depends on one bandwidth parameter $h$, avoids $k$-Means seed traps. \textit{Cons:} Slow $O(n^2)$ runtime; poor $h$ either merges distinct clusters (too large) or fractures clusters (too small).
+
+%----------------------------------------------------------------------
+\subsection{Partitional Clustering: $k$-Means, SSE \& Elbow Method [13.4]}
+\pyq{BCS602 Model Q.9b / 10M, Jun25 Q.9a / 10M, Make-Up Q.9b / 10M, Dec25 Q.10a / 12M}
+
+\begin{intuitionbox}{Intuition: Positioning $k$ Delivery Hubs to Minimize Total Travel Cost}
+Imagine placing $k$ pizza kitchens across a town so the total squared distance from every home to its nearest kitchen is minimized. First, drop $k$ pins randomly; assign every home to its closest pin; slide each pin to the average coordinates (centroid) of its assigned homes; and repeat until no home switches kitchens!
+\end{intuitionbox}
+
+\textbf{Objective Function \& Complexity:} $k$-Means partitions $n$ points into $k$ disjoint clusters minimizing the \textbf{Within-Cluster Sum of Squared Errors (SSE)}:
+\[
+  \text{SSE} = \sum_{j=1}^{k} \sum_{\mathbf{x} \in C_j} \|\mathbf{x} - \mathbf{c}_j\|^2, \qquad \text{where } \mathbf{c}_j = \frac{1}{|C_j|}\sum_{\mathbf{x} \in C_j} \mathbf{x}.
+\]
+Time complexity is $O(n \cdot k \cdot I \cdot d)$ ($n$ samples, $k$ clusters, $I$ iterations, $d$ dimensions; worst-case textbook states $O(n^2)$). Choosing $k$: plot SSE vs.\ $k$ and pick the \textbf{Elbow point} where marginal SSE drops flatten abruptly (Fig.\ \ref{fig:m5_elbow_dendro}, left).
+
+\begin{algobox}{Algorithm 13.3: $k$-Means Partitional Clustering}
+\begin{enumerate}
+  \item Choose target number of clusters $k$ beforehand.
+  \item Initialize $k$ cluster centroids $\mathbf{c}_1, \dots, \mathbf{c}_k$ (randomly or via domain seeds).
+  \item \textbf{Assignment Step:} Assign each sample $\mathbf{x}_i$ to its nearest centroid $\arg\min_j \|\mathbf{x}_i - \mathbf{c}_j\|_2$.
+  \item \textbf{Update Step:} Recompute each centroid $\mathbf{c}_j$ as the arithmetic mean of all objects assigned to $C_j$.
+  \item Repeat Steps 3--4 until cluster memberships stop changing (monotonically decreasing SSE guarantees finite convergence).
+\end{enumerate}
+\end{algobox}
+
+\subsubsection*{Worked Example 13.5A: 5-Point Dataset (TB pp.\ 374--376)}
+Cluster $\{(2,4),(4,6),(6,8),(10,4),(12,4)\}$ ($k=2$) with initial seeds Object 2 $\mathbf{c}_1=(4,6)$ and Object 5 $\mathbf{c}_2=(12,4)$:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Object $(x,y)$} & \textbf{Dist.\ to $\mathbf{c}_1(4,6)$} & \textbf{Dist.\ to $\mathbf{c}_2(12,4)$} & \textbf{Iter.\ 1 Cluster} & \textbf{Iter.\ 2 ($\mathbf{c}_1=(4,6),\ \mathbf{c}_2=(11,4)$)} \\
+\midrule
+1 $(2,4)$ & $\sqrt{4+4} = \mathbf{2.828}$ & $\sqrt{100+0} = 10.000$ & Cluster 1 & $d_1=2.828,\ d_2=9.000 \implies \mathbf{C_1}$ \\
+2 $(4,6)$ & $\mathbf{0.000}$ & $8.246$ & Cluster 1 & $d_1=0.000,\ d_2=7.280 \implies \mathbf{C_1}$ \\
+3 $(6,8)$ & $\mathbf{2.828}$ & $7.211$ & Cluster 1 & $d_1=2.828,\ d_2=6.403 \implies \mathbf{C_1}$ \\
+4 $(10,4)$ & $6.325$ & $\mathbf{2.000}$ & Cluster 2 & $d_1=6.325,\ d_2=1.000 \implies \mathbf{C_2}$ \\
+5 $(12,4)$ & $8.246$ & $\mathbf{0.000}$ & Cluster 2 & $d_1=8.246,\ d_2=1.000 \implies \mathbf{C_2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Iter.\ 1 updated centroids: $\mathbf{c}_1 = (\frac{2+4+6}{3}, \frac{4+6+8}{3}) = \mathbf{(4, 6)}$, $\mathbf{c}_2 = (\frac{10+12}{2}, \frac{4+4}{2}) = \mathbf{(11, 4)}$. Iter.\ 2 has zero reassignments $\implies$ Converged with $\text{SSE} = (8+0+8) + (1+1) = \mathbf{18.0}$.
+
+\subsubsection*{Worked Example 13.5B: 7-Point Dataset ($k=2$) \pyq{BCS602 Dec25 Q.10a / 12M}}
+Apply $k$-Means ($k=2$) on $A(1,1),\ B(1.5,2),\ C(3,4),\ D(5,7),\ E(3.5,5),\ F(4.5,5),\ G(3.5,4.5)$ using initial extreme seeds $\mathbf{c}_1 = A(1,1)$ and $\mathbf{c}_2 = D(5,7)$:
+\begin{itemize}
+  \item \textbf{Iter.\ 1 ($\mathbf{c}_1=(1,1),\ \mathbf{c}_2=(5,7)$):} $A(0 < 7.211),\ B(1.118 < 6.103),\ C(3.606 = 3.606 \to C_1)$ join $C_1$; $D(0 < 7.211),\ E(2.500 < 4.717),\ F(2.062 < 5.315),\ G(2.915 < 4.301)$ join $C_2$. Updated centroids: $\mathbf{c}_1 = (1.833, 2.333)$, $\mathbf{c}_2 = (4.125, 5.375)$.
+  \item \textbf{Iter.\ 2:} Now $C(3,4)$ lies closer to $\mathbf{c}_2$ ($d_2 = 1.777 < d_1 = 2.034$), shifting to $C_2$ so $C_1=\{A,B\}$ and $C_2=\{C,D,E,F,G\}$. Recomputed centroids: $\mathbf{c}_1 = \mathbf{(1.25, 1.5)}$ and $\mathbf{c}_2 = \mathbf{(3.9, 5.1)}$.
+  \item \textbf{Iter.\ 3:} Zero points switch clusters! Final converged $\text{SSE} = \mathbf{8.5250}$ (Fig.\ \ref{fig:m5_km_ms}, left).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m5_kmeans_meanshift_clean.png}
+  \caption{Left: 7-Point $k$-Means Convergence ($C_1=\{A,B\},\ C_2=\{C,D,E,F,G\}$). Right: Mean-Shift Trajectory ($h=4$).}
+  \label{fig:m5_km_ms}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Density-Based Clustering (DBSCAN) [13.5]}
+
+\begin{intuitionbox}{Intuition: Finding Crowded Continents Separated by Empty Ocean}
+Spherical algorithms like $k$-Means fail miserably on U-shaped moons or rings because they cut space with straight centroid boundaries. \textbf{DBSCAN} abandons centroids completely and instead hunts for dense neighborhoods of at least $\text{MinPts}$ points within radius $\epsilon$---effortlessly tracing banana, spiral, and crescent shapes while tagging lonely outer points as noise!
+\end{intuitionbox}
+
+\textbf{Core Concepts \& Point Taxonomy (TB Section 13.5):}
+Using two parameters---radius $\epsilon$ and minimum points $\text{MinPts}$---DBSCAN labels every sample as (Fig.\ \ref{fig:m5_db_cq}, left):
+(1) \textbf{Core Point:} Has at least $\text{MinPts}$ neighbors (including itself) inside its $\epsilon$-ball;
+(2) \textbf{Border Point:} Has fewer than $\text{MinPts}$ neighbors in its own $\epsilon$-ball, yet lies inside the $\epsilon$-neighborhood of at least one Core point;
+(3) \textbf{Noise / Outlier Point:} Neither Core nor Border. Clusters grow via \textit{direct density-reachability} (border from core), \textit{density-reachability} (chained core steps), and \textit{density-connectivity}.
+
+\begin{algobox}{Algorithm 13.4: DBSCAN Procedural Steps}
+\begin{enumerate}
+  \item Pick an unvisited point $p$ and retrieve all neighbors within distance $\epsilon$ ($N_\epsilon(p)$).
+  \item If $|N_\epsilon(p)| < \text{MinPts}$, tentatively mark $p$ as Noise (may later become Border of another Core).
+  \item If $|N_\epsilon(p)| \ge \text{MinPts}$, mark $p$ as a Core point, create a new cluster $C$, and recursively expand $C$ across every density-reachable neighbor in $N_\epsilon(p)$.
+  \item Repeat until every point is visited.
+\end{enumerate}
+\end{algobox}
+\textbf{Pros \& Cons:} Discovers arbitrary non-convex shapes, handles outliers cleanly without needing $k$, runs in $O(n \log n)$ with spatial indexing; struggles when clusters have vastly different densities or high dimensions.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m5_dbscan_clique_clean.png}
+  \caption{Left: DBSCAN Core, Border \& Noise Points ($\epsilon$-ball). Right: CLIQUE Grid Subspace Clustering.}
+  \label{fig:m5_db_cq}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Grid-Based Approach \& CLIQUE Subspace Clustering [13.6]}
+\pyq{BCS602 Model Q.9a / 10M}
+
+\begin{intuitionbox}{Intuition: Dividing a Vast Map Into Grid Squares to Spot Dense Subspaces}
+Computing point-to-point distances across 100 columns and 1 million rows is impossibly slow, and noise dims hide clusters in full 100D space. \textbf{CLIQUE} overlays a regular rectangular grid on each feature axis, discards sparse empty grid boxes right away, and joins dense boxes into subspace clusters in linear $O(N)$ data scans!
+\end{intuitionbox}
+
+\textbf{Grid-Based Quantization \& CLIQUE (Clustering in Quest):}
+Grid-based methods quantize continuous space into finite axis-aligned hyper-rectangular cells, making processing complexity depend strictly on grid cell count rather than dataset size $N$. Designed specifically for \textbf{high-dimensional subspace clustering}, \textbf{CLIQUE} finds dense clusters in lower-dimensional projections using the \textbf{Apriori Monotonicity Property}: \textit{if a $k$-dimensional unit is dense ($\ge \tau$ points), every $(k-1)$-dimensional projection of that unit must also be dense!} (Fig.\ \ref{fig:m5_db_cq}, right).
+
+\begin{algobox}{Algorithm 13.6: CLIQUE Five-Stage Subspace Clustering}
+\begin{enumerate}
+  \item \textbf{Grid Partitioning:} Divide each feature dimension into equal-width grid intervals ($\xi$ partitions).
+  \item \textbf{Identify 1D Dense Units:} Count samples per 1D cell and retain units exceeding density threshold $\tau$.
+  \item \textbf{Apriori Subspace Growth:} Generate candidate $k$-D dense cells by joining $(k-1)$-D dense cells sharing $(k-2)$ dimensions; prune any candidate containing a non-dense projection.
+  \item \textbf{Identify Clusters:} Find maximal connected components of adjacent dense units within each dense subspace (depth-first/breadth-first traversal).
+  \item \textbf{Generate Minimal Descriptions:} Output human-readable Disjunctive Normal Form (DNF) hyper-rectangle rules describing each cluster.
+\end{enumerate}
+\end{algobox}
+\textbf{Pros \& Cons:} Scales linearly with $N$, independent of data ordering, automatically discovers arbitrary-shaped subspace clusters without assuming global $k$; accuracy drops if coarse grid widths blur fine cluster boundaries.
+
+%======================================================================
+\section{Reinforcement Learning (Chapter 14: 14.1--14.10)}
+%======================================================================
+
+\subsection{RL Overview, Core Components, Characteristics, Challenges \& Applications [14.1--14.3]}
+\pyq{BIC703 Jun26 Q.10a / 8M} \pyq{BCS602 Model Q.10a,10b / 20M, Make-Up Q.10a / 10M}
+
+\begin{intuitionbox}{Intuition: Teaching a Puppy Tricks Using Treats Instead of a Textbook}
+Nobody hands a puppy a labeled spreadsheet showing ``joint angle 14 degrees = good.'' Instead, the puppy tries stepping forward (\textbf{Action}), observes whether it stayed upright (\textbf{New State}), earns a dog treat or minor stumble (\textbf{Reward}), and gradually discovers a reliable walking strategy (\textbf{Policy}) purely through trial-and-error interaction!
+\end{intuitionbox}
+
+\textbf{Reinforcement Modes \& Task Types:}
+\textit{Positive RL} delivers a desirable event ($+10$ reward) after good behavior to boost recurrence frequency; \textit{Negative RL} removes/penalizes an undesirable obstacle ($-10$ trap penalty) so safe paths dominate. Tasks divide into \textbf{Episodic Tasks} (finite sequences ending in a terminal state, e.g.\ chess games or maze exits) and \textbf{Continuous Tasks} (never terminate, e.g.\ automated power-grid balancing).
+
+\textbf{Six Core Components of an RL System (Fig.\ \ref{fig:m5_rl_mk}, left):}
+\begin{enumerate}
+  \item \textbf{Agent:} The autonomous learner and decision-maker choosing actions at each step.
+  \item \textbf{Environment:} Everything outside the agent (rules, dynamics, physics) that receives action $a_t$ and transitions to next state $s_{t+1}$ alongside scalar reward $r_{t+1}$.
+  \item \textbf{States ($S$) \& Actions ($A$):} State $s_t \in S$ encodes the current world configuration; action $a_t \in A$ is a valid control choice executed by the agent.
+  \item \textbf{Policy ($\pi$):} The agent's behavior mapping states to actions---either deterministic $a = \pi(s)$ (Eq.\ 14.1) or stochastic $\pi(a \mid s) = P(a_t = a \mid s_t = s)$ (Eq.\ 14.2).
+  \item \textbf{Reward Signal ($R$) \& Discounted Return ($G_t$):} Immediate numerical feedback $r_{t+1}$ guiding the agent's long-term goal of maximizing cumulative discounted return (Eq.\ 14.4):
+  \[
+    G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1} = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots, \qquad \gamma \in [0, 1].
+  \]
+  \textit{Worked Example 14.1 (TB p.\ 396):} A reward $+1$ received $5$ steps later with discount factor $\gamma = 0.7$ has discounted value $G = (0.7)^5 \times 1 = \mathbf{0.16807}$.
+  \item \textbf{Value Function ($V_\pi(s)$ or $Q_\pi(s,a)$) \& Model (Optional):} Predicts expected cumulative future return starting from state $s$ (or $(s,a)$) under policy $\pi$. A \textbf{Model} explicitly simulates environment transitions $P_{ss'}^a$ for planning.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m5_rl_markov_clean.png}
+  \caption{Left: Core RL Feedback Loop (TB Fig.\ 14.4). Right: 2-State Markov Chain (TB Ex.\ 14.2, Fig.\ 14.6).}
+  \label{fig:m5_rl_mk}
+\end{figure}
+
+\textbf{RL Characteristics, Challenges \& Real-World Applications:}
+\begin{itemize}
+  \item \textbf{Characteristics:} Sequential trial-and-error learning; \textit{delayed reward credit assignment} (a bad opening chess move shows its loss 30 turns later); interdependent time-stamped state trajectories; continuous balance between exploration and exploitation.
+  \item \textbf{Challenges:} Designing clean reward functions without unintended loopholes (\textit{reward hacking}); unknown transition physics; partial state observability; combinatorial state-action explosion; and huge simulation compute costs.
+  \item \textbf{Applications:} Robotics \& warehouse automation; board/video games (Chess, AlphaGo, Atari); autonomous driving \& adaptive traffic signal control; cloud server resource scheduling; and personalized recommendation systems.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m5_rl_grid_clean.png}
+  \caption{Left: RL 3$\times$3 Maze Avoiding Trap ($-10$) to Reach Goal ($+10$). Right: Cliff-Walking Q-Learning vs.\ SARSA.}
+  \label{fig:m5_rl_grid}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Comparison: RL vs.\ Supervised vs.\ Unsupervised Learning [14.4]}
+\pyq{BIC703 Dec25/Jan26 Q.10a / 6M} \pyq{BCS602 Jun25 Q.9b / 10M}
+
+\begin{intuitionbox}{Intuition: Three Fundamentally Different Teachers}
+Supervised learning studies solved flashcards with a strict answer key. Unsupervised learning sorts puzzle pieces by color without ever seeing the box picture. Reinforcement learning drops into an unfamiliar maze and figures out the exit purely from bumps, dead ends, and victory cheers!
+\end{intuitionbox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.6cm}p{3.9cm}p{3.9cm}p{3.9cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Supervised Learning} & \textbf{Unsupervised Learning} & \textbf{Reinforcement Learning} \\
+\midrule
+Training Data & Labeled $(x_i, y_i)$ dataset & Unlabeled $x_i$ instances & Dynamic state-action-reward interactions \\
+Supervisor & Explicit teacher answers & No supervisor or answer key & Evaluative scalar reward feedback \\
+Feedback Timing & Immediate per-sample error & None (structural only) & Delayed over action sequences \\
+Data Assumption & Independent i.i.d.\ samples & Static feature vectors & Sequential interdependent trajectories \\
+Primary Goal & Minimize prediction loss & Discover clusters / patterns & Maximize expected cumulative return $G_t$ \\
+Typical Examples & Regression, Spam, Trees, SVM & $k$-Means, DBSCAN, PCA & Chess, AlphaGo, Robotics, Q-Learning \\
+\bottomrule
+\end{tabular}
+\caption{Three-Way Comparison: Supervised vs.\ Unsupervised vs.\ Reinforcement Learning (TB Tables 14.1--14.2)}
+\end{table}
+
+\textbf{Key Behavioral Distinctions \& When to Use Each:}
+\begin{itemize}
+  \item \textbf{RL vs.\ Supervised Learning (TB Table 14.1):} Supervised learning relies on a fixed static dataset of labeled $(x, y)$ answers where one bad prediction does not change future inputs. In RL, every action alters the next world state $s_{t+1}$, and feedback rewards frequently arrive dozens of steps after the decisive move.
+  \item \textbf{RL vs.\ Unsupervised Learning (TB Table 14.2):} Unsupervised learning discovers hidden groups or latent dimensions passively without any scalar reward signal, whereas RL actively interacts with an environment to discover actions that \textit{maximize} future reward.
+  \item \textbf{Selection Rule:} Choose Supervised ML when historical labeled data exists; Unsupervised ML to uncover natural structure in unlabeled records; and RL when optimizing sequential control policies over interactive environments.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Markov Property, Markov Chains \& Markov Decision Process (MDP) [14.5]}
+\pyq{BIC703 Dec25/Jan26 Q.10b / 6M, Jun26 Q.10b / 8M}
+
+\begin{intuitionbox}{Intuition: Why Chess Players Only Need Today's Board, Not Earlier Moves}
+If you walk into a chess match mid-game, knowing the exact piece layout on the 64 squares gives you everything required to evaluate optimal next moves---you don't need a log of the first 25 moves! When the present state summarizes all relevant past history completely, that system obeys the \textbf{Markov Property}.
+\end{intuitionbox}
+
+\begin{formulabox}{Markov Property \& Markov Decision Process (Eqs.\ 14.6--14.8)}
+\begin{itemize}
+  \item \textbf{Markov Property:} A state $s_t$ is Markovian iff future state transitions depend solely on $s_t$, conditionally independent of past history $\{s_1, \dots, s_{t-1}\}$:
+  \[
+    P[s_{t+1} \mid s_t] = P[s_{t+1} \mid s_1, s_2, \dots, s_t].
+  \]
+  \item \textbf{Markov Decision Process (MDP):} Extends a passive Markov Chain into an active 5-tuple $(S, A, P_{ss'}^a, R_{ss'}^a, \gamma)$ governing action-conditioned state transitions and expected rewards:
+  \[
+    P_{ss'}^a = P(s_{t+1}=s' \mid s_t=s, a_t=a), \qquad
+    R_{ss'}^a = \mathbb{E}\bigl[r_{t+1} \mid s_t=s, a_t=a, s_{t+1}=s'\bigr].
+  \]
+\end{itemize}
+\end{formulabox}
+
+\subsubsection*{Worked Example 14.2: Two-State Markov Chain Projection (TB pp.\ 396--397)}
+Suppose student populations migrate monthly between University A and University B with initial share $\mathbf{u}_0 = [0.60,\ 0.40]$ and transition matrix $P = \begin{bmatrix} 0.2 & 0.8 \\ 0.4 & 0.6 \end{bmatrix}$ (row sums $= 1$, Fig.\ \ref{fig:m5_rl_mk} right):
+\begin{itemize}
+  \item \textbf{After 1 Month ($\mathbf{u}_1 = \mathbf{u}_0 P$):}
+  $\mathbf{u}_1 = [0.60,\ 0.40]\begin{bmatrix}0.2 & 0.8 \\ 0.4 & 0.6\end{bmatrix}
+  = \bigl[(0.6)(0.2)+(0.4)(0.4),\; (0.6)(0.8)+(0.4)(0.6)\bigr] = \mathbf{[0.28,\ 0.72]}$.
+  \item \textbf{After 2 Months ($\mathbf{u}_2 = \mathbf{u}_1 P$):}
+  $\mathbf{u}_2 = [0.28,\ 0.72]\begin{bmatrix}0.2 & 0.8 \\ 0.4 & 0.6\end{bmatrix}
+  = \bigl[(0.28)(0.2)+(0.72)(0.4),\; (0.28)(0.8)+(0.72)(0.6)\bigr] = \mathbf{[0.344,\ 0.656]}$.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Multi-Arm Bandit Problem, Exploration vs.\ Exploitation \& $\epsilon$-Greedy [14.6]}
+\pyq{BIC703 Dec25/Jan26 Q.10b / 6M}
+
+\begin{intuitionbox}{Intuition: Ordering From Your Favorite Dish vs.\ Trying Something New}
+Imagine dining in a city with 5 unfamiliar restaurants ($K$ slot-machine levers). Eating only at the first place that tasted decent (\textbf{Exploitation}) guarantees an okay meal---yet you might miss a 5-star gem next door! Occasionally trying a random restaurant (\textbf{Exploration}) uncovers hidden winners so you earn far higher total satisfaction across 100 nights!
+\end{intuitionbox}
+
+\textbf{Incremental Action-Value Estimate (Eq.\ 14.9):}
+In a $K$-armed bandit problem, an agent repeatedly picks arm $a \in \{1..K\}$ receiving stochastic payouts $r_1, r_2, \dots, r_k$. Storing every past payout wastes memory, so the average action value $Q_k(a) = \frac{1}{k}\sum_{i=1}^k r_i$ updates incrementally in $O(1)$ space:
+\[
+  Q_{k+1}(a) = Q_k(a) + \frac{1}{k+1}\bigl(r_{k+1} - Q_k(a)\bigr).
+\]
+\textbf{Worked Example 14.3 (TB p.\ 399):} Rewards $\{1, 2, 0, 7, 9\}$ yield $Q_1=1.0 \to Q_2=1 + \frac{1}{2}(2-1)=1.5 \to Q_3=1.5 + \frac{1}{3}(0-1.5)=1.0 \to Q_4=1 + \frac{1}{4}(7-1)=2.5 \to Q_5=2.5 + \frac{1}{5}(9-2.5) = \mathbf{3.8}$ (matching $(1+2+0+7+9)/5 = 3.8$).
+
+\begin{algobox}{Algorithm 14.1: $\epsilon$-Greedy Action Selection Strategy}
+\begin{enumerate}
+  \item Set small exploration probability $\epsilon \in (0, 1)$ (commonly $\epsilon = 0.1$).
+  \item Draw a uniform random scalar $p \sim U(0, 1)$.
+  \item If $p < \epsilon$: \textbf{Explore} by choosing an arm $a$ uniformly at random among all $K$ actions.
+  \item Otherwise ($p \ge \epsilon$): \textbf{Exploit} by choosing the current greedy best arm $a^* = \arg\max_a Q_t(a)$.
+\end{enumerate}
+\end{algobox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.6cm}p{2.0cm}p{2.9cm}p{5.5cm}@{}}
+\toprule
+\textbf{Model Availability} & \textbf{Environment} & \textbf{Policy Update} & \textbf{Representative RL Algorithms} \\
+\midrule
+Model Present (Known $P$) & Static & Off-policy (DP) & Dynamic Programming (Value / Policy Iteration) \\
+Model Absent (Unknown $P$) & Dynamic & On-policy & SARSA \\
+Model Absent (Unknown $P$) & Dynamic & Episodic / Bootstrap & Monte Carlo, Temporal Difference TD(0) \\
+Model Absent (Unknown $P$) & Dynamic & Off-policy & Q-Learning \\
+\bottomrule
+\end{tabular}
+\caption{Taxonomy \& Algorithm Selection Matrix (TB Table 14.3 --- Value/Policy/Actor-Critic Agents)}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Model-Based Passive Learning: Bellman Equations, Value \& Policy Iteration [14.7]}
+\pyq{BIC703 Jun26 Q.10c / 4M}
+
+\begin{intuitionbox}{Intuition: Solving a Maze With a Complete Map vs.\ Walking Blindfolded}
+If someone hands you the exact blueprint and probabilities of every trapdoor and shortcut (\textbf{Model-Based RL}), you can compute optimal moves mentally at your desk via Dynamic Programming before ever taking a step! By contrast, \textbf{Model-Free RL} has no blueprint and must walk episodes directly to learn what works.
+\end{intuitionbox}
+
+\textbf{Model-Based vs.\ Model-Free Summary:} Model-based algorithms use explicit transition probabilities $P_{ss'}^a$ and rewards $R_{ss'}^a$ to plan optimal policies using \textbf{Bellman Equations} (Eqs.\ 14.11--14.18), whereas Model-free algorithms skip learning $P_{ss'}^a$ and estimate $V(s)$ or $Q(s,a)$ straight from sampled returns.
+\[
+  v_\pi(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P_{ss'}^a \Bigl[R_{ss'}^a + \gamma\, v_\pi(s')\Bigr], \qquad
+  v^*(s) = \max_{a} \sum_{s'} P_{ss'}^a \Bigl[R_{ss'}^a + \gamma\, v^*(s')\Bigr].
+\]
+
+\begin{algobox}{Algorithms 14.2--14.4: Value Iteration vs.\ Policy Iteration}
+\begin{itemize}
+  \item \textbf{Value Iteration (Algo.\ 14.2):} Initialize $v_0(s) = 0$. Iteratively apply the Bellman optimality backup $v_{k+1}(s) = \max_a \sum_{s'} P_{ss'}^a [R_{ss'}^a + \gamma v_k(s')]$ across all states until $\max_s |v_{k+1}(s) - v_k(s)| < \epsilon$, then extract optimal policy $\pi^*(s) = \arg\max_a \sum_{s'} P_{ss'}^a [R_{ss'}^a + \gamma v^*(s')]$.
+  \item \textbf{Policy Iteration (Algos.\ 14.3--14.4):} Start from an arbitrary policy $\pi$ and alternate two stages until $\pi' = \pi$:
+  (1) \textit{Policy Evaluation:} Solve/iterate $v_\pi(s)$ to convergence for fixed $\pi$;
+  (2) \textit{Policy Improvement:} Set $\pi'(s) = \arg\max_a \sum_{s'} P_{ss'}^a [R_{ss'}^a + \gamma v_\pi(s')]$.
+\end{itemize}
+\end{algobox}
+
+%----------------------------------------------------------------------
+\subsection{Model-Free Prediction: Monte Carlo vs.\ Temporal Difference TD(0) [14.8]}
+\pyq{BCS602 Make-Up Q.10b / 10M, Dec25 Q.10b / 8M}
+
+\begin{intuitionbox}{Intuition: Waiting Until You Reach Home vs.\ Updating Your ETA at Every Intersection}
+Suppose you want to estimate your total drive time home. \textbf{Monte Carlo} waits until you pull into your driveway at the very end of the trip before adjusting your estimate---accurate, but painfully slow on long journeys! \textbf{Temporal Difference (TD)} adjusts your ETA immediately after passing each traffic intersection using your remaining GPS estimate (\textit{bootstrapping}), letting you learn online at every step!
+\end{intuitionbox}
+
+\begin{formulabox}{Model-Free Value Prediction Updates (Eqs.\ 14.20 \& 14.22)}
+\begin{itemize}
+  \item \textbf{Monte Carlo (MC) Update:} Waits until episode termination to compute actual empirical return $G_t$:
+  \[
+    V(s_t) \leftarrow V(s_t) + \alpha \bigl(G_t - V(s_t)\bigr).
+  \]
+  Requires terminating episodes; does not require the Markov property; exhibits zero bias but higher variance.
+  \item \textbf{Temporal Difference TD(0) Update:} Updates online at \textit{every step} using a one-step bootstrapped target $r_{t+1} + \gamma V(s_{t+1})$:
+  \[
+    V(s_t) \leftarrow V(s_t) + \alpha \Bigl(r_{t+1} + \gamma V(s_{t+1}) - V(s_t)\Bigr).
+  \]
+  Works seamlessly on continuous non-terminating tasks and converges faster by exploiting the Markov property.
+\end{itemize}
+\end{formulabox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Property} & \textbf{Monte Carlo (Algo.\ 14.5)} & \textbf{Temporal Difference TD(0) (Algo.\ 14.6)} \\
+\midrule
+Update Timing & Only at the end of a full terminating episode & Online after every single transition step \\
+Target Quantity & Complete empirical return $G_t$ & Bootstrapped estimate $r_{t+1} + \gamma V(s_{t+1})$ \\
+Markov Assumption & Does not rely on the Markov property & Exploits the Markov property directly \\
+Bias vs.\ Variance & Unbiased target, higher variance & Slightly biased estimate, much lower variance \\
+Task Suitability & Strictly episodic tasks & Both episodic and continuous tasks \\
+\bottomrule
+\end{tabular}
+\caption{Monte Carlo vs.\ Temporal Difference Learning (TB Table 14.4)}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Model-Free Control: Q-Learning (Off-Policy) vs.\ SARSA (On-Policy) [14.9--14.10]}
+\pyq{BCS602 Make-Up Q.10b / 10M, Dec25 Q.10b / 8M}
+
+\begin{intuitionbox}{Intuition: Walking Along a Cliff Edge Optimistically vs.\ Safely}
+Imagine walking across a path bordered by a fatal cliff (Fig.\ \ref{fig:m5_rl_grid}, right). Even if your $\epsilon$-greedy feet occasionally slip sideways while exploring, \textbf{Q-Learning} updates assuming you will act perfectly later---so it learns the tightest shortest shortcut hugging the cliff edge! \textbf{SARSA} updates using the actual clumsy move you take next---so it intelligently steers along the safer inland edge until exploration stops!
+\end{intuitionbox}
+
+\begin{formulabox}{Q-Learning vs.\ SARSA Control Update Equations (Eqs.\ 14.23--14.28)}
+\begin{enumerate}
+  \item \textbf{Q-Learning (Off-Policy TD Control):} Evaluates the greedy optimum $\max_{a'} Q(s_{t+1}, a')$ independently of which exploratory action is taken next:
+  \[
+    Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha \Bigl[r_{t+1} + \gamma \max_{a'} Q(s_{t+1}, a') - Q(s_t, a_t)\Bigr].
+  \]
+  \item \textbf{SARSA (On-Policy TD Control):} Named for the five-tuple $(s_t, a_t, r_{t+1}, s_{t+1}, a_{t+1})$. Uses the actual next action $a_{t+1}$ selected by the agent's current behavior policy ($\epsilon$-greedy):
+  \[
+    Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha \Bigl[r_{t+1} + \gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t)\Bigr].
+  \]
+\end{enumerate}
+\end{formulabox}
+
+\begin{algobox}{Algorithms 14.7 \& 14.8: Q-Learning vs.\ SARSA Procedures}
+\begin{enumerate}
+  \item Initialize $Q(s, a) = 0$ arbitrarily (terminal state $Q = 0$); choose step size $\alpha \in (0, 1]$ and discount $\gamma$.
+  \item Repeat for each episode starting at $s_t$:
+  \begin{itemize}
+    \item \textbf{Q-Learning Loop:} Select $a_t$ via $\epsilon$-greedy from $Q(s_t, \cdot)$, observe $(r_{t+1}, s_{t+1})$, apply the $\max_{a'}$ target update above, and advance $s_t \leftarrow s_{t+1}$.
+    \item \textbf{SARSA Loop:} Pick $a_t$ initially via $\epsilon$-greedy; at each step take $a_t$, observe $(r_{t+1}, s_{t+1})$, sample \textit{next action} $a_{t+1}$ from $s_{t+1}$ via $\epsilon$-greedy, apply the SARSA update using $Q(s_{t+1}, a_{t+1})$, then set $s_t \leftarrow s_{t+1}$ and $a_t \leftarrow a_{t+1}$.
+  \end{itemize}
+\end{enumerate}
+\end{algobox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Attribute} & \textbf{Q-Learning} & \textbf{SARSA} \\
+\midrule
+Control Type & \textbf{Off-policy} (learns $Q^*$ regardless of $\epsilon$-exploration) & \textbf{On-policy} (learns $Q^\pi$ of active $\epsilon$-greedy policy) \\
+Bootstrapped Target & Optimistic maximum $\max_{a'} Q(s_{t+1}, a')$ & Actual sampled next move $Q(s_{t+1}, a_{t+1})$ \\
+Cliff-Walking Path & Shortest optimal path right along cliff edge (riskier online) & Safer upper path staying far from cliff hazards \\
+Convergence & Converges directly to optimal $Q^*$ & Converges to $Q^*$ only as exploration $\epsilon \to 0$ \\
+\bottomrule
+\end{tabular}
+\caption{Q-Learning vs.\ SARSA Detailed Comparison}
+\end{table}
+
+\textbf{Verified Toy Walk Check ($\alpha=0.5,\ \gamma=0.9$, 4 states $S_0 \to S_1 \to S_2 \to \text{Goal}$, $r=-1$ per step, $r=+10$ on reaching Goal):}
+After repeated episodes, Q-Learning converges to exact backward Bellman values:
+\[
+  Q(S_2, R) = \mathbf{10.0}, \qquad
+  Q(S_1, R) = -1 + 0.9(10.0) = \mathbf{8.0}, \qquad
+  Q(S_0, R) = -1 + 0.9(8.0) = \mathbf{6.2}.
+\]
+
+\end{document}

@@ -1,0 +1,66 @@
+\subsection{Q10. PageRank Algorithm: Authority Formulation \& Iterative Computation \hfill \pyq{10M | BAD601 Model Q10b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Academic Citations Weighted by Who Cites Whom}
+Simply counting how many links point to a web page (raw in-degree) treats a link from an unknown spam site the same as a link from \textit{MIT} or \textit{Wikipedia}. Larry Page's \textbf{PageRank} (1998) works like academic reputation: a citation from an authoritative parent page $u \in PA(v)$ carries huge weight, divided equally across $u$'s out-links $ch(u)$. To prevent rank from vanishing into pages with zero outgoing links (\textbf{dead ends}), the \textbf{Random Surfer} model adds a small teleportation probability $\alpha E(v)$ allowing a surfer to jump randomly to any page.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Mathematical Formulation (TB2 Sec.\ 9.4.1, 9.4.3)}
+Early PageRank measured visibility (in-degree) and luminosity (out-degree) locally; Page's global authority approach models the entire Web as a directed graph where every parent page $u \in PA(v)$ confers rank $R(u)$ inversely proportional to its number of child out-links $ch(u)$ (TB2 Eqs.\ 9.25--9.26):
+\begin{formulabox}{TB2 PageRank Equations (Section 9.4.3, Eqs.\ 9.25--9.26)}
+\begin{align*}
+R(v) &= nc \sum_{u \in PA(v)} \frac{R(u)}{ch(u)} \qquad \text{(without rank source)}, \\
+R(v) &= nc \left\{ (1 - \alpha) \sum_{u \in PA(v)} \frac{R(u)}{ch(u)} + \alpha E(v) \right\} \qquad \text{(with rank source } E(v) \text{)},
+\end{align*}
+where $nc = 1 / \sum_{v} R_{\text{raw}}(v)$ normalizes total rank to $1$, $\alpha$ (typically $0.15$) is the random-jump weight, and $E(v) = 1/N$ for uniform teleportation over $N$ pages. Iterations stop once $\max_v |R^{(k+1)}(v) - R^{(k)}(v)| \le 0.001$.
+\end{formulabox}
+
+\subsubsection*{2. Web Graph Diagram: 4-Node Directed Graph Trace}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\linewidth]{m5_pagerank_graph.png}
+  \caption{Converged 4-node directed web graph computed using TB2 Eq.\ 9.26 ($\alpha = 0.15$, margin $= 0.001$).}
+\end{figure}
+
+\subsubsection*{3. Detailed Algorithmic Steps \& Random Surfer Semantics (TB2 Example 9.8)}
+\begin{enumerate}
+  \item \textbf{Step 1 --- Initialization:} For every page $v \in V$ (or across parent set $|PA(v)|$ locally), initialize uniform ranks $R^{(0)}(v) = 1/N$.
+  \item \textbf{Step 2 --- Rank Propagation:} Each parent $u \in PA(v)$ splits its current authority $R(u)$ equally across all $ch(u)$ outgoing hyperlinks. Adding the damped teleportation rank source $\alpha E(v)$ prevents rank traps caused by dead-end pages ($ch(u) = 0$).
+  \item \textbf{Step 3 --- Normalization Constant ($nc$):} Compute $nc = 1 / \sum_v R_{\text{raw}}(v)$ and rescale $R_{\text{new}}(v) = nc \cdot R_{\text{raw}}(v)$ so probabilities across all pages sum to $1.0$.
+  \item \textbf{Step 4 --- Convergence Check:} Repeat iterations until succeeding rank updates differ by at most the tolerance margin ($0.001$ in TB2 Ex.\ 9.8).
+  \item \textbf{Spark GraphX Execution (TB2 Sec.\ 9.4.3):} Distributed clusters compute dynamic PageRank using \texttt{graph.pageRank(0.0001).vertices} and join ranks via \texttt{users.join(ranks)}.
+\end{enumerate}
+
+\subsubsection*{4. Worked Numerical Trace (Python-Verified via \texttt{verify\_bda.py})}
+On the 4-node graph $A \rightarrow \{B, C\}$, $B \rightarrow \{C\}$, $C \rightarrow \{A\}$, $D \rightarrow \{C\}$ ($N=4$, $\alpha=0.15$, $E(v)=0.25$, $ch(A)=2, ch(B)=ch(C)=ch(D)=1$, margin $\le 0.001$):
+\begin{center}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Iteration} & \textbf{$R(A)$} & \textbf{$R(B)$} & \textbf{$R(C)$} & \textbf{$R(D)$} & \textbf{Max $|\Delta R|$} \\
+\midrule
+0 (Init) & $0.2500$ & $0.2500$ & $0.2500$ & $0.2500$ & --- \\
+1 & $0.2500$ & $0.1437$ & $0.5687$ & $0.0375$ & $0.318750$ \\
+2 & $0.5209$ & $0.1438$ & $0.2978$ & $0.0375$ & $0.270938$ \\
+3 & $0.2906$ & $0.2589$ & $0.4130$ & $0.0375$ & $0.230297$ \\
+12 & $0.3728$ & $0.1952$ & $0.3945$ & $0.0375$ & $0.001667$ \\
+\textbf{13 (Conv.)} & \textbf{0.3728} & \textbf{0.1959} & \textbf{0.3938} & \textbf{0.0375} & \textbf{0.000708} ($\le 0.001$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Notice that Page~$C$ receives in-links from $A, B, D$ and ranks highest ($0.3938$), followed closely by Page~$A$ ($0.3728$) which inherits $C$'s authority, whereas $D$ (zero in-links) retains only the random-jump baseline $\alpha E(D) = 0.0375$.
+
+\subsubsection*{5. Comparison Table: Static vs.\ Dynamic PageRank \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Static PageRank} & \textbf{Dynamic PageRank (GraphX)} \\
+\midrule
+Stopping Criterion & Fixed predefined number of iterations & Stops when $|\Delta R(v)| \le$ tolerance (e.g., $0.001$ / $0.0001$) \\
+Convergence Guarantee & May stop before full stabilization & Runs until ranks converge within margin \\
+Random Surfer / $E(v)$ & Optional in basic local formulation & Essential to handle dead-end pages cleanly \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Define all textbook PageRank notations ($Pg(v)$, $PA(v)$, $R(u)$, $ch(u)$, $nc$, $\alpha$, $E(v)$), write both \textbf{Eq.\ 9.25} and \textbf{Eq.\ 9.26} cleanly, explain the \textbf{Random Surfer} \& \textbf{dead-end} rationale, trace the 4-node graph table showing convergence within $0.001$, and quote \texttt{graph.pageRank(0.0001).vertices}.

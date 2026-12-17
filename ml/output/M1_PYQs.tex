@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{ansbg}{RGB}{248,252,248}
+\definecolor{tagbg}{RGB}{255,244,244}
+
+\newtcolorbox{qbox}[1]{
+  colback=tagbg, colframe=pyqcol, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.9pt
+}
+\newtcolorbox{verdictbox}{
+  colback=ansbg, colframe=green!45!black, left=7pt, right=7pt, top=4pt, bottom=4pt, boxrule=0.7pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 1 PYQ Solution Bank}\\
+\large Full Exam-Ready Model Answers (Theory \& Numericals)}
+\author{Tier 1 Primary: \textbf{BIC703} (Dec.2025/Jan.2026 \& June/July 2026)\\
+Tier 2 Supplementary: Syllabus-Valid \textbf{BCS602} Papers (Excludes 21CS54)}
+\date{\vspace{-0.4cm}\small Introduction to ML (Ch.\ 1) \quad|\quad Understanding Data -- 1 (Ch.\ 2: 2.1--2.5)}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+%======================================================================
+\section{Tier 1: Primary BIC703 Exam Questions (Merged \& Priority Ordered)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q1: Definition, Importance \& Types of Machine Learning [10M / 8M / 4M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.1a --- 10M]} Explain the different types of Machine Learning with a neat diagram.\\
+\textbf{[BIC703 June/July 2026 Q.1a, 1c --- 8M+4M]} Define Machine Learning. Explain different types of Machine Learning, and explain with examples why Machine Learning is important.\\
+\textbf{Also asked in:} \pyq{BCS602 Model Q.1b --- 10M} \pyq{BCS/BIS602 Make-Up Q.2a --- 10M} \pyq{BCS602 Dec.2025 Q.3b --- 4M}
+\end{qbox}
+
+\textbf{1. Definitions of Machine Learning:}
+\begin{itemize}
+  \item \textbf{Arthur Samuel (1959):} \textit{``The field of study that gives computers the ability to learn without being explicitly programmed.''}
+  \item \textbf{Tom M.\ Mitchell (1997):} \textit{``A computer program learns from experience $E$ with respect to tasks $T$ and performance measure $P$, if its performance on $T$, measured by $P$, improves with experience $E$.''} For example, in email spam detection: $T=$ classifying emails as spam/not-spam, $P=$ classification accuracy, $E=$ user-labeled inbox examples.
+\end{itemize}
+
+\textbf{2. Why Machine Learning is Important (Need for ML) [4M]:}
+Traditional rule-based programming cannot anticipate every real-world exception (e.g.\ handwritten digits, medical MRI variations, credit fraud tactics). ML became essential due to: (i) exponential explosion in digital data volume (social feeds, IoT sensors), (ii) cheap cloud storage making historical archiving feasible, and (iii) powerful algorithms/GPUs converting raw archives into predictions—powering medical screening, Netflix/Amazon recommendations, voice assistants (Alexa/Siri), and dynamic Uber ETA estimation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m1_ml_types.png}
+  \caption{Four Main Paradigms of Machine Learning (TB Fig.\ 1.5).}
+\end{figure}
+
+\textbf{3. Four Types of Machine Learning:}
+\begin{enumerate}
+  \item \textbf{Supervised Learning:} Operates with a labeled dataset $(\mathbf{x}_i, y_i)$ under a ``teacher'' in two stages: training (fitting the hypothesis) and testing (predicting unseen labels). Subdivided into:
+  \begin{itemize}
+    \item \textit{Classification:} Predicts discrete categorical classes (e.g.\ Iris Setosa/Versicolour/Virginica, Spam vs.\ Ham, Benign vs.\ Malignant) using Decision Trees, Na\"ive Bayes, SVM, $k$-NN.
+    \item \textit{Regression:} Predicts continuous numerical outcomes (e.g.\ house prices, weekly sales $y = 0.66x + 0.54$) using Linear or Polynomial Regression.
+  \end{itemize}
+  \item \textbf{Unsupervised Learning:} Operates on \textbf{unlabeled} data without a teacher; discovers inherent groups via self-instruction:
+  \begin{itemize}
+    \item \textit{Cluster Analysis:} Groups similar objects together so intra-cluster similarity is high and inter-cluster similarity is low ($k$-Means, Hierarchical Clustering, DBSCAN).
+    \item \textit{Association Rule Mining \& Dimensionality Reduction:} Discovers frequent co-purchases or projects correlated columns into compact dimensions (PCA, SVD).
+  \end{itemize}
+  \item \textbf{Semi-Supervised Learning:} Uses a small costly batch of human-labeled data alongside abundant unlabeled data via pseudo-labeling to improve generalization at minimal labeling cost (widely used in medical imaging and web classification).
+  \item \textbf{Reinforcement Learning:} An autonomous agent perceives environment states $s_t$, performs actions $a_t$, receives positive rewards or negative penalties, and refines a policy over sequential trials to maximize long-term cumulative return (Chess, Go, Robotics).
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q2: Quartiles \& Interquartile Range (IQR) Numerical [10M / 6M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.1b --- 10M]} Explain Quartile and Interquartile Range. For patients' age list $\{12, 14, 19, 22, 24, 26, 28, 31, 34\}$, find the IQR.\\
+\textbf{Also asked in:} \pyq{BCS602 June/July 2025 Q.1c --- 6M}
+\end{qbox}
+
+\textbf{1. Concept of Quartiles \& IQR:}
+\begin{itemize}
+  \item \textbf{Quartiles} divide an ordered (ascending) dataset into four equal $25\%$ segments:
+  \begin{itemize}
+    \item $Q_1$ (\textbf{First / Lower Quartile}): 25th percentile ($25\%$ of observations lie below $Q_1$).
+    \item $Q_2$ (\textbf{Second Quartile / Median}): 50th percentile (splits sorted dataset in half).
+    \item $Q_3$ (\textbf{Third / Upper Quartile}): 75th percentile ($75\%$ of observations lie below $Q_3$).
+  \end{itemize}
+  \item \textbf{Interquartile Range (IQR):} Measures statistical spread across the middle $50\%$ of observations cleanly without distortion from extreme outliers:
+  \[
+    \text{IQR} = Q_3 - Q_1, \qquad \text{Semi-IQR (SIQR)} = \frac{1}{2}(Q_3 - Q_1).
+  \]
+  \item \textbf{Outlier Fences:} Any value $< Q_1 - 1.5 \times \text{IQR}$ or $> Q_3 + 1.5 \times \text{IQR}$ is flagged as an outlier.
+\end{itemize}
+
+\textbf{2. Step-by-Step Numerical Solution ($N = 9$ Ages):} Given sorted dataset: $\{12, 14, 19, 22, 24, 26, 28, 31, 34\}$.
+\begin{enumerate}
+  \item \textbf{Find Median ($Q_2$):} Position $= \frac{N + 1}{2} = \frac{9 + 1}{2} = 5$th value $\implies \mathbf{Q_2 = 24}$.
+  \item \textbf{Split Data Around Median:}
+  Lower half (4 elements below $24$): $\{12,\ 14,\ 19,\ 22\}$. \quad
+  Upper half (4 elements above $24$): $\{26,\ 28,\ 31,\ 34\}$.
+  \item \textbf{Compute Lower Quartile ($Q_1$):} Average of middle two numbers ($14$ and $19$) of lower half:
+  \[
+    Q_1 = \frac{14 + 19}{2} = \frac{33}{2} = \mathbf{16.5}.
+  \]
+  \item \textbf{Compute Upper Quartile ($Q_3$):} Average of middle two numbers ($28$ and $31$) of upper half:
+  \[
+    Q_3 = \frac{28 + 31}{2} = \frac{59}{2} = \mathbf{29.5}.
+  \]
+  \item \textbf{Compute IQR \& SIQR:}
+  \[
+    \text{IQR} = Q_3 - Q_1 = 29.5 - 16.5 = \mathbf{13.0}, \qquad
+    \text{SIQR} = \frac{13.0}{2} = \mathbf{6.5}.
+  \]
+  \item \textbf{Check Outliers:} Lower fence $= 16.5 - 1.5(13) = -3.0$; Upper fence $= 29.5 + 1.5(13) = 49.0$. No patient age lies outside $[-3.0, 49.0]$, so there are zero outliers.
+\end{enumerate}
+
+\begin{verdictbox}
+\textbf{Final Answer:} $Q_1 = 16.5,\ Q_2 = 24,\ Q_3 = 29.5,\ \mathbf{\text{IQR} = 13.0},\ \text{SIQR} = 6.5$.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q3: Data Preprocessing \& Handling Missing/Dirty Data [10M / 8M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.2a --- 10M]} Explain data preprocessing with an example.\\
+\textbf{Also asked in:} \pyq{BCS602 Model Q.2b --- 10M} \pyq{June/July 2025 Q.2b --- 7M} \pyq{Dec.2025 Q.2b --- 8M}
+\end{qbox}
+
+\textbf{1. Meaning \& Need:} Raw collected data is frequently ``dirty''—containing incomplete cells, random noise spikes, impossible values (e.g.\ `Age = 136`, `Salary = -1500`), inconsistent formatting (e.g.\ mixing integer `"5"` with `"10/10/1980"` in Date of Birth), and duplicate records. \textbf{Data preprocessing} transforms dirty data into clean, consistent, scaled inputs before ML training.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}clcccll@{}}
+\toprule
+\textbf{ID} & \textbf{Name} & \textbf{Age} & \textbf{DoB} & \textbf{Fever} & \textbf{Salary} & \textbf{Data Anomaly Example} \\
+\midrule
+1 & John & 21 & Low & -- & $-1500$ & Negative impossible salary \\
+2 & Andre & 36 & High & -- & Yes & Categorical string inside numeric field \\
+3 & David & 5 & 10/10/1980 & Low & ** & Missing value (`**`) \& inconsistent date \\
+4 & Raju & 136 & High & -- & Yes & Outlier impossible age (`136`) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{2. Six Standard Techniques for Missing Data:}
+\begin{enumerate}
+  \item \textbf{Ignore the Tuple:} Drop rows with blanks (only useful when the label itself is missing or missing rate is tiny).
+  \item \textbf{Manual Expert Imputation:} Domain specialist fills missing entries manually (accurate, impractical for large data).
+  \item \textbf{Global Constant:} Replace blanks with `"Unknown"` or `Infinity` (simple, but algorithms may mistake the constant for a real category).
+  \item \textbf{Attribute Mean / Median:} Substitute column average (for normal distributions) or median (for skewed data).
+  \item \textbf{Class-Conditional Mean:} Compute attribute mean restricted to rows sharing the same target label (more accurate than overall mean).
+  \item \textbf{Predictive Model Filling:} Predict missing values using Decision Trees, Regression, or Na\"ive Bayes over remaining features.
+\end{enumerate}
+
+\textbf{3. Noise Smoothing, Normalization \& Reduction:}
+After cleaning missing data, preprocessing applies (a) \textbf{Binning} to smooth noisy spikes, (b) \textbf{Data Integration} to merge redundant schemas without duplicate entries, (c) \textbf{Data Transformation} via Min-Max ($[0,1]$) or Z-Score standardization so high-magnitude features do not skew distances, and (d) \textbf{Data Reduction} (PCA, feature selection) to drop redundant columns.
+
+%----------------------------------------------------------------------
+\subsection{Q4: Binning Techniques Numerical \& Central Tendency [10M / 8M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.2b --- 10M]} Consider set $S = \{12, 14, 19, 22, 26, 28, 31, 34\}$. Apply various binning techniques and show the results. Explain central tendency with an example.\\
+\textbf{Related:} \pyq{BIC703 June/July 2026 Q.2b --- 8M} \pyq{BCS/BIS602 Make-Up Q.2b --- 10M}
+\end{qbox}
+
+\textbf{Part A --- Equal-Frequency Binning on $S = \{12, 14, 19, 22, 26, 28, 31, 34\}$:}
+\begin{enumerate}
+  \item \textbf{Step 1 --- Sort \& Partition Into Equal-Frequency Bins (Bin size $= 3$):}
+  \[
+    \text{Bin 1} = [12,\ 14,\ 19], \qquad \text{Bin 2} = [22,\ 26,\ 28], \qquad \text{Bin 3} = [31,\ 34].
+  \]
+  \item \textbf{Step 2 --- Smoothing by Bin Means:}
+  Compute each bin's arithmetic mean:
+  Mean(Bin 1) $= \frac{12+14+19}{3} = \mathbf{15.0}$;\quad
+  Mean(Bin 2) $= \frac{22+26+28}{3} = \mathbf{25.33}$;\quad
+  Mean(Bin 3) $= \frac{31+34}{2} = \mathbf{32.5}$.
+  Replace every member with its bin mean:
+  \[
+    \text{Bin 1: } [15,\ 15,\ 15], \qquad \text{Bin 2: } [25.33,\ 25.33,\ 25.33], \qquad \text{Bin 3: } [32.5,\ 32.5].
+  \]
+  \item \textbf{Step 3 --- Smoothing by Bin Boundaries:}
+  Identify $(\min, \max)$ endpoints of each bin and replace each value by its closest boundary:
+  \begin{itemize}
+    \item Bin 1 $[12, 19]$: $14$ is distance $2$ from $12$ vs.\ $5$ from $19 \implies \mathbf{[12,\ 12,\ 19]}$.
+    \item Bin 2 $[22, 28]$: $26$ is distance $4$ from $22$ vs.\ $2$ from $28 \implies \mathbf{[22,\ 28,\ 28]}$.
+    \item Bin 3 $[31, 34]$: Only endpoints present $\implies \mathbf{[31,\ 34]}$.
+  \end{itemize}
+\end{enumerate}
+
+\textbf{Part B --- Measures of Central Tendency \& Dispersion:}
+\begin{itemize}
+  \item \textbf{Arithmetic Mean ($\bar{x}$):} $\bar{x} = \frac{1}{N}\sum_{i=1}^N x_i$. \textit{Example:} For $\{10, 20, 30\}$, $\bar{x} = \frac{10+20+30}{3} = \mathbf{20}$. (Geometric mean $= (\prod x_i)^{1/N}$; Weighted mean $= \sum w_i x_i / \sum w_i$.)
+  \item \textbf{Median:} Middle value after sorting (e.g.\ median of $\{2, 3, 4, 8, 9, 11, 13\}$ is $\mathbf{8}$). Unlike mean, median resists extreme outliers.
+  \item \textbf{Mode:} Most frequent observation in the dataset (e.g.\ mode of $\{45, 60, 60, 80, 85\}$ is $\mathbf{60}$). Works cleanly on categorical attributes.
+  \item \textbf{Dispersion Importance:} Two datasets $\{10, 20, 30\}$ and $\{0, 10, 50\}$ share the exact same mean ($20$) yet vastly different scatter; Range ($\max - \min$), Variance, Standard Deviation ($\sigma$), and IQR quantify how spread out points are around the center.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Q5: Big Data 6V's, Descriptive Statistics \& Univariate Analysis [8M + 8M + 4M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.1b --- 8M]} Explain elements of Big Data and its types. \pyq{BCS602 Model Q.2a --- 10M}\\
+\textbf{[BIC703 June/July 2026 Q.2a --- 8M]} What is Descriptive Statistics? Explain its data types. \pyq{Make-Up Q.1b --- 10M}\\
+\textbf{[BIC703 June/July 2026 Q.2c --- 4M]} Mention the key aspects of Univariate Data Analysis.
+\end{qbox}
+
+\textbf{Part A --- Elements (6V's) \& Types of Big Data [8M]:}
+\begin{enumerate}
+  \item \textbf{Volume:} Massive petabyte/exabyte scale exceeding single-machine disk/memory limits.
+  \item \textbf{Velocity:} Rapid arrival rate of continuous sensor, clickstream, and social feeds demanding fast processing.
+  \item \textbf{Variety:} Diverse formats categorized by \textit{Form} (text, audio, video), \textit{Function} (transactions, speech, logs), and \textit{Source} (open/public, social, multimodal).
+  \item \textbf{Veracity:} Truthfulness, noise, bias, and statistical uncertainty affecting trust.
+  \item \textbf{Validity:} Suitability and correctness of collected data for the intended predictive task.
+  \item \textbf{Value:} Measurable business or scientific worth derived from analyzing the data.
+\end{enumerate}
+\textbf{Three Big Data Types:} (1) \textbf{Structured} (SQL tables, Record/Matrix/Graph/Ordered Temporal, Sequence \& Spatial data); (2) \textbf{Unstructured} ($\sim 80\%$ of enterprise data: raw text, images, video, audio); and (3) \textbf{Semi-Structured} (self-describing XML, JSON, RSS).
+
+\textbf{Part B --- Descriptive Statistics \& Data Types [8M]:}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m1_datatypes_clean.png}
+  \caption{Measurement Scales Hierarchy in Descriptive Statistics (TB Fig.\ 2.1).}
+\end{figure}
+Descriptive statistics summarizes observed patterns mathematically and visually prior to ML modeling:
+\begin{itemize}
+  \item \textbf{Nominal (Categorical):} Unordered labels/names permitting only equality ($=, \ne$), e.g.\ `Blood Group`, `Patient ID`.
+  \item \textbf{Ordinal (Categorical):} Ranked categories preserving ordering ($<, >$) without equal spacing, e.g.\ `Fever: Low < Medium < High`.
+  \item \textbf{Interval (Numerical):} Ordered units with meaningful differences ($+, -$) but no true zero (ratios meaningless), e.g.\ Celsius temperature.
+  \item \textbf{Ratio (Numerical):} True absolute zero exists so ratios ($\times, /$) are valid, e.g.\ `Weight`, `Age`, `Marks` (subdivided into Discrete counts vs.\ Continuous real numbers).
+\end{itemize}
+
+\textbf{Part C --- Key Aspects of Univariate Data Analysis [4M]:}
+Analyzes a single variable across four core dimensions: (1) Visualization aids (Bar, Pie, Histogram, Dot plot, Stem-and-Leaf, Q-Q plot), (2) Central Tendency (Mean, Median, Mode), (3) Dispersion (Range, SD, IQR, MAD, CV), and (4) Shape (Skewness \& Kurtosis).
+
+%======================================================================
+\section{Tier 2: Syllabus-Valid BCS602 Numericals \& Additional Questions}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q6: Normalization Numericals, 5-Point Summary \& Box Plot [6M / 6M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 Dec.2025 Q.1c --- 6M]} Write short notes on Min-Max Scaling, Z-Score, Mean, SD, Median, Dispersion (with TB Ex.\ 2.2--2.3).\\
+\textbf{[BCS602 June/July 2025 Q.2c --- 6M]} Find 5-point summary for $\{13, 11, 2, 3, 4, 8, 9\}$ and sketch Box Plot.
+\end{qbox}
+
+\textbf{Part A --- Worked Normalization Numericals:}
+\begin{enumerate}
+  \item \textbf{Min-Max Scaling (TB Ex.\ 2.2):} Map $V = \{88, 90, 92, 94\}$ ($\min=88,\ \max=94$, range $=6$) to $[0, 1]$ using $V' = \frac{V - \min}{\max - \min}$:
+  \[
+    88 \mapsto \frac{0}{6} = \mathbf{0}, \qquad
+    90 \mapsto \frac{2}{6} = \mathbf{0.3333}, \qquad
+    92 \mapsto \frac{4}{6} = \mathbf{0.6667} \text{ (TB prints } 0.66\text{)}, \qquad
+    94 \mapsto \frac{6}{6} = \mathbf{1.0}.
+  \]
+  \item \textbf{Z-Score Standardization (TB Ex.\ 2.3):} Map $V = \{10, 20, 30\}$ ($\mu=20$, sample $\sigma = 10$) using $Z = \frac{V - \mu}{\sigma}$:
+  \[
+    Z(10) = \frac{10-20}{10} = \mathbf{-1}, \qquad Z(20) = \frac{20-20}{10} = \mathbf{0}, \qquad Z(30) = \frac{30-20}{10} = \mathbf{+1}.
+  \]
+\end{enumerate}
+
+\textbf{Part B --- 5-Point Summary \& Box Plot for $\{13, 11, 2, 3, 4, 8, 9\}$:}
+Sorting ascending gives $\{2, 3, 4, 8, 9, 11, 13\}$ ($N = 7$):
+\begin{itemize}
+  \item \textbf{Minimum:} $2$, \quad \textbf{Maximum:} $13$, \quad \textbf{Median ($Q_2$, 4th value):} $8$.
+  \item \textbf{Lower Half $\{2,3,4\}$:} $Q_1 = \mathbf{3}$; \quad \textbf{Upper Half $\{9,11,13\}$:} $Q_3 = \mathbf{11}$.
+  \item \textbf{5-Point Summary:} $\langle \mathbf{2,\ 3,\ 8,\ 11,\ 13} \rangle$ (Box Plot illustrated in Fig.\ \ref{fig:m1pyq_box2}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth]{m1_skew_box.png}
+  \caption{Skewness Curves (Left) \& 5-Point Box Plot for $\{2, 3, 4, 8, 9, 11, 13\}$ (Right).}
+  \label{fig:m1pyq_box2}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Q7: Knowledge Pyramid, Relation to Other Fields, Challenges \& CRISP-DM [10M / 7M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS/BIS602 Make-Up Q.1a --- 10M]} Illustrate the Knowledge Pyramid and distinguish Data, Information, Knowledge \& Intelligence.\\
+\textbf{[BCS602 Model Q.1a --- 10M]} Define ML and explain its relationship with other fields.\\
+\textbf{[BCS602 June/July 2025 Q.1a, 1b, 2a --- 7M each]} State Tom Mitchell's definition \& challenges of ML; list univariate visualization aids; explain CRISP-DM ML process with neat diagram.
+\end{qbox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth]{m1_pyramid_aiml.png}
+  \caption{Knowledge Pyramid (TB Fig.\ 1.1) and AI/ML/Deep Learning Containment (TB Fig.\ 1.3).}
+\end{figure}
+
+\textbf{1. The Five-Level Knowledge Pyramid [10M]:}
+Data matures through five progressive stages:
+(1) \textbf{Data} (raw unorganized facts, numbers, and symbols like individual store receipts);
+(2) \textbf{Information} (processed, grouped data highlighting patterns such as top-selling products);
+(3) \textbf{Knowledge} (condensed rules and historical trends extracted across information);
+(4) \textbf{Intelligence} (applied knowledge driving operational predictions and automated decisions); and
+(5) \textbf{Wisdom} (mature ethical and strategic judgment, exhibited exclusively by humans).
+
+\textbf{2. Relationship of Machine Learning with Other Fields [10M]:}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{m1_ml_relations.png}
+  \caption{Relationship of ML with Data Science, Data Mining, Analytics, Big Data \& Pattern Recognition (TB Fig.\ 1.4).}
+\end{figure}
+\textbf{AI} is the broad umbrella aiming at intelligent behavior ($\text{AI} \supset \text{ML} \supset \text{Deep Learning}$). \textbf{Data Science} encompasses data gathering, preprocessing, and modeling; \textbf{Big Data} handles huge 6V volumes/velocities; \textbf{Data Mining} discovers hidden historical patterns; \textbf{Data Analytics} extracts actionable insights (with ML driving Predictive Analytics); \textbf{Pattern Recognition} classifies sensory patterns; and \textbf{Statistics} supplies mathematical rigor and hypothesis testing.
+
+\textbf{3. Challenges of Machine Learning [7M]:}
+(1) \textit{Ill-posed problems} lacking unique equations (e.g.\ $(1,1)\!\to\!1, (2,1)\!\to\!2$ fits both $x_1 x_2$ and $x_1 + x_2 - 1$);
+(2) \textit{Data quality/quantity bottlenecks} (noisy, missing, imbalanced records);
+(3) \textit{Compute infrastructure cost} requiring GPUs/TPUs for large models;
+(4) \textit{Algorithm \& hyperparameter selection complexity};
+(5) \textit{Overfitting vs.\ Underfitting tradeoff} balancing training error against unseen test generalization.
+
+\textbf{4. Univariate Visualization Aids \& 6-Phase CRISP-DM Process [7M + 7M]:}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m1_ml_process.png}
+  \caption{6-Phase CRISP-DM Machine Learning Process (TB Fig.\ 1.11).}
+\end{figure}
+Univariate visualization employs \textbf{Bar Charts} (categorical comparisons), \textbf{Pie Charts} (percentage shares), \textbf{Histograms} (contiguous numerical interval bins), and \textbf{Dot Plots} (clean outlier spotting) alongside Box Plots, Stem-and-Leaf Plots, and Normal Q-Q Plots (Fig.\ \ref{fig:m1pyq_viz}). The 6-phase \textbf{CRISP-DM} process proceeds iteratively through: (1) \textit{Understand the Business}, (2) \textit{Understand the Data}, (3) \textit{Data Preprocessing}, (4) \textit{Modeling}, (5) \textit{Model Evaluation}, and (6) \textit{Deployment}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{m1_univariate_charts.png}
+  \caption{Core Univariate Visualization Charts: Bar, Pie, Histogram, and Dot Plot.}
+  \label{fig:m1pyq_viz}
+\end{figure}
+
+\end{document}

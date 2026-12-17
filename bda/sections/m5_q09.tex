@@ -1,0 +1,55 @@
+\subsection{Q09. Web Usage Mining: Three Phases, Preprocessing \& Mining Tasks \hfill \pyq{10M | BCS714D Dec-25 Q10b, Makeup Q10b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Turning Raw Clickstream Footprints into Smart Recommendations}
+Every time you visit an online bookstore, the web server records raw click footprints---IP addresses, timestamps, and page URLs---buried alongside noisy image/CSS requests. \textbf{Web Usage Mining} cleans those server, proxy, and client logs across three distinct stages: (1)~\textbf{Pre-processing} reconstructs individual user sessions (``who clicked what and when''); (2)~\textbf{Pattern Discovery} uncovers behavioral rules, user clusters, and Markov navigation paths; and (3)~\textbf{Pattern Analysis} discards trivial patterns using OLAP cubes and visualizations so product teams see only actionable insights.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Scope (TB2 Sec.\ 9.3.3)}
+\textbf{Web Usage Mining} applies data mining and statistical learning to discover and analyze behavioral patterns inside web \textbf{clickstreams} and user-interaction logs collected at \textbf{server}, \textbf{client}, and \textbf{proxy} levels. It captures single-user, multi-user, single-site, and cross-site navigation trails through three sequential phases: \textbf{Pre-processing}, \textbf{Pattern Discovery}, and \textbf{Pattern Analysis}.
+
+\subsubsection*{2. Process Diagram: Three Phases of Web Usage Mining}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m5_web_usage_phases.png}
+  \caption{Three-phase Process of Web Usage Mining converting raw clickstream logs into filtered rules and insights (TB2 Fig.\ 9.7).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Phase 1, Phase 2 \& Phase 3 (TB2 Sec.\ 9.3.3.1--9.3.3.3)}
+\begin{enumerate}
+  \item \textbf{Phase 1 --- Pre-processing (Sec.\ 9.3.3.1):} Transforms raw multi-source usage logs into clean Vector Space Model abstractions ready for mining. Core steps include \textbf{data cleaning} (dropping robot crawlers and static \texttt{.gif}/\texttt{.css} hits), \textbf{feature extraction \& reduction}, \textbf{user identification} (via cookies, logins, or URL parameters), \textbf{session identification} (grouping sequential pages of one visit), \textbf{page identification}, state extraction, formatting, and data summarization.
+  \item \textbf{Phase 2 --- Pattern Discovery (Sec.\ 9.3.3.2):} Applies five statistical and ML algorithms over pre-processed session abstractions:
+  \begin{itemize}
+    \item \textit{Statistical Techniques:} Computes frequency, mean, and median of page views, viewing duration, and navigational path length to identify top pages and guide marketing decisions.
+    \item \textit{Association Rules:} Links pages frequently co-visited within a single server session even without direct hyperlinks (enabling book cross-selling, pre-fetching remote pages, and site restructuring).
+    \item \textit{Clustering:} Builds \textbf{User Clusters} (similar browsing behavior for personalization) and \textbf{Web-Page Clusters} (related pages) via model-based (\textbf{Expectation Maximization, EM}) or distance-based (partitional/hierarchical) algorithms.
+    \item \textit{Classification:} Maps user sessions to predefined profiles using Decision Trees, Naive Bayes, KNN, or SVMs (e.g., profiling movie-viewer age and city segments).
+    \item \textit{Sequential Pattern Discovery (Markov Models):} Captures ordered click paths; each page view is modeled as a \textbf{state}, and inter-page click frequencies estimate state \textbf{transition probabilities}.
+  \end{itemize}
+  \item \textbf{Phase 3 --- Pattern Analysis (Sec.\ 9.3.3.3):} Filters out uninteresting or trivial rules discovered in Phase~2 using four tools: (i)~\textbf{Knowledge Query Mechanisms} (SQL-style filtering), (ii)~\textbf{OLAP Data Cubes} (slicing usage by category, user role, or time), (iii)~\textbf{Visualization Techniques} (color-coded trend graphs), and (iv)~content/structure link filters.
+\end{enumerate}
+
+\subsubsection*{4. Worked Example: E-Commerce Clickstream Session Analysis}
+Suppose server logs capture a session \texttt{S104}: \texttt{/home} $\rightarrow$ \texttt{/books/data-analytics} $\rightarrow$ \texttt{/books/machine-learning} $\rightarrow$ \texttt{/cart}:
+\begin{itemize}
+  \item \textbf{Pre-processing:} Extracts user cookie \texttt{U77}, groups 4~page hits within 12~minutes into session \texttt{S104}, and drops background \texttt{/logo.png} requests.
+  \item \textbf{Pattern Discovery:} An Association Rule mines $\{\text{Data Analytics}\} \Rightarrow \{\text{Machine Learning}\}$ (high session co-occurrence); a Markov model computes transition probability $P(\text{/cart} \mid \text{/books/ml}) = 0.65$.
+  \item \textbf{Pattern Analysis:} An OLAP cube aggregates purchases by age group (18--23, metro cities) and hides trivial links like \texttt{/home} $\rightarrow$ \texttt{/login}, highlighting high-value book bundles on the product page.
+\end{itemize}
+
+\subsubsection*{5. Comparison Table: Pattern Discovery Techniques \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.2cm}p{5.4cm}@{}}
+\toprule
+\textbf{Discovery Technique} & \textbf{Core Mechanism} & \textbf{Real-World Web Usage Application} \\
+\midrule
+Statistical Analysis & Mean/median of views, dwell time & Identifying most visited pages \& bounce paths \\
+Association Rules & Co-occurrence inside same session & Product cross-selling \& page pre-fetching \\
+Clustering (EM / Distance) & Grouping users or pages without labels & Personalized dynamic content \& customer segments \\
+Classification & Supervised class assignment (DT/NB/SVM) & Demographic targeting from server logs \\
+Sequential / Markov & Ordered state--transition probabilities & Predicting user's next click in navigation funnel \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Always draw the true \textbf{3-Phase Web Usage Mining diagram} (Fig.\ 9.7: Pre-processing $\rightarrow$ Pattern Discovery $\rightarrow$ Pattern Analysis), explicitly name the 4 identification targets in Pre-processing (User, Session, State, Page), detail all 5 Pattern Discovery algorithms (including \textbf{Markov Models} and \textbf{EM}), and contrast \textbf{OLAP/SQL/Visualization} filtering in Phase~3.

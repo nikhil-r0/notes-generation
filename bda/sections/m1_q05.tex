@@ -1,0 +1,68 @@
+\subsection{Q05. Traditional BI vs.\ Big Data, Typical Data Warehouse \& Hadoop Environments \hfill \pyq{10M | Syllabus 2.9--2.11}}
+
+\begin{intuitionbox}{Plain-English Intuition: Moving Ingredients to the Kitchen vs.\ Bringing Chefs to the Farm}
+Traditional Business Intelligence (BI) works like a central restaurant kitchen: structured ingredients from internal registers are cleaned, standardized (ETL), and trucked to one central Data Warehouse (\textbf{move data to code}). Big Data flips that model on its head. When you have Petabytes of raw web logs, videos, and social posts scattered across commodity servers, shipping them to a single server is impossible---so Hadoop sends lightweight programs directly to the nodes where data already lives (\textbf{move code to data}), while coexisting alongside the Data Warehouse.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+Traditional Business Intelligence (BI) and Big Data platforms solve complementary analytical workloads. In TB1 Sec.\ 2.9--2.11, \textbf{Traditional BI} relies on centralized, vertically scaled enterprise Data Warehouses fed by structured operational data via Extract--Transform--Load (ETL) pipelines. In contrast, a \textbf{Typical Hadoop Environment} ingests high-variety internal and external data (structured, semi-structured, and unstructured) directly into the \textbf{Hadoop Distributed File System (HDFS)} and processes it horizontally across commodity clusters using \textbf{MapReduce}. Modern enterprise architectures adopt a \textbf{coexistence strategy} (TB1 Sec.\ 2.12.1) rather than ``rip and replace,'' steering each workload to the platform built for it.
+
+\subsubsection*{2. Architecture Diagrams}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{m1_fig2_9_dw_env.png}
+  \caption{A typical enterprise Data Warehouse (DW) environment (TB1 Fig.\ 2.9).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\linewidth]{m1_fig2_10_hadoop_env.png}
+  \caption{A typical Hadoop Big Data environment feeding downstream systems (TB1 Fig.\ 2.10).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: DW vs.\ Hadoop Pipelines}
+\begin{enumerate}
+  \item \textbf{Traditional Business Intelligence vs.\ Big Data (TB1 Sec.\ 2.9):}
+  \begin{itemize}
+    \item \textit{Storage \& Scaling:} Traditional BI houses all enterprise data on a central server that scales \textbf{vertically} (upgrading CPU/RAM), whereas Big Data stores files in a distributed filesystem that scales \textbf{horizontally} (adding commodity nodes).
+    \item \textit{Processing Mode:} Traditional BI analyzes historical data predominantly in \textbf{offline} batch mode, whereas Big Data supports both \textbf{real-time} and \textbf{offline} analytics.
+    \item \textit{Data Locality Principle:} Traditional BI operates on structured data by moving \textbf{data to processing functions} (code); Big Data handles all three varieties by moving \textbf{processing functions (code) to the data}.
+  \end{itemize}
+  \item \textbf{Typical Data Warehouse Environment (TB1 Sec.\ 2.10, Fig.\ 2.9):}
+  \begin{itemize}
+    \item \textit{Data Ingestion:} Operational transactional data is gathered from \textbf{ERP}, \textbf{CRM}, legacy systems, and third-party apps stored in RDBMSs (Oracle, MS SQL Server, DB2, MySQL, Teradata) or flat files (\texttt{.xls}, \texttt{.csv}, \texttt{.txt}).
+    \item \textit{ETL \& Storage:} Disparate data across geographies is integrated, cleansed, transformed, and standardized via \textbf{ETL (Extract, Transform, Load)} before loading into an enterprise \textbf{Data Warehouse} or departmental \textbf{Data Marts}.
+    \item \textit{Consumption:} BI tools enable reporting/dashboarding, OLAP slicing, ad-hoc SQL querying, and predictive modeling.
+  \end{itemize}
+  \item \textbf{Typical Hadoop Environment \& Coexistence (TB1 Sec.\ 2.11--2.12, Fig.\ 2.10):}
+  \begin{itemize}
+    \item \textit{Diverse Ingestion:} Captures both internal and external data outside the firewall---web logs, images, videos, social media (Twitter, Facebook), and PDFs/documents---directly into \textbf{HDFS}.
+    \item \textit{Processing \& Repopulation:} MapReduce processes raw data in parallel; curated outputs can repopulate operational systems, the enterprise Data Warehouse, Data Marts, or an Operational Data Store (\textbf{ODS}) for downstream BI.
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{4. Worked Enterprise Workflow: Coexistence Pipeline}
+Suppose a retail bank retains its Oracle Data Warehouse for quarterly compliance dashboards while adding Hadoop for fraud and clickstream analytics:
+\begin{enumerate}
+  \item Core banking transactions (ERP/CRM) flow through ETL into the \textbf{Data Warehouse} for ACID-compliant regulatory SQL reports.
+  \item Mobile app clickstreams, ATM logs, and support call transcripts land directly in \textbf{HDFS} without upfront schema rigidness.
+  \item \textbf{MapReduce} scores customer churn risk across petabytes of raw logs and exports a clean summary table back into the \textbf{ODS / Data Mart} so branch managers view unified dashboards.
+\end{enumerate}
+
+\subsubsection*{5. Comparison Table \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.2cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Traditional BI / Data Warehouse} & \textbf{Big Data / Hadoop Environment} \\
+\midrule
+Data Sources & Internal ERP, CRM, legacy RDBMS, CSV & Internal + external web logs, media, social, PDFs \\
+Data Types & Primarily structured & Structured, semi-structured, and unstructured \\
+Scaling Model & Vertical scaling (scale-up central server) & Horizontal scaling (scale-out commodity cluster) \\
+Computation Paradigm & Move data to code & Move code to data (data locality) \\
+Processing Mode & Offline batch reporting & Both offline batch and real-time processing \\
+Preparation Pattern & Schema-on-write via upfront ETL & Schema-on-read via HDFS + downstream ETL \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Remember the three core TB1 Sec.\ 2.9 contrasts (\textit{Centralized/Vertical vs.\ Distributed/Horizontal}, \textit{Offline vs.\ Real-Time+Offline}, \textit{Move Data to Code vs.\ Move Code to Data}), draw Figs.\ 2.9 and 2.10 cleanly, and note the \textbf{coexistence strategy} (neither replaces the other).

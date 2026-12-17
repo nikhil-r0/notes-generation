@@ -1,0 +1,53 @@
+\subsection{Q01. What is MongoDB, Why MongoDB \& Characteristics \hfill \pyq{10M | BCS714D Makeup Q5a; BAD601 Jun-25 Q5b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Why Flexible JSON Folders Beat Rigid CSV Spreadsheets}
+Imagine tracking employee phone numbers in a flat CSV table: one person has a single phone number, another has three email addresses and two office numbers. In CSV or SQL, you either leave messy empty columns or create extra join tables. \textbf{MongoDB} stores each record as a self-contained \textbf{BSON (Binary JSON)} document---letting one employee carry an array of two phone numbers while another carries one, without altering any table schema, while automatically scaling out across shards and replicating across servers.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition}
+According to TB1 Sec.\ 6.1, \textbf{MongoDB} is a \textbf{cross-platform, open-source, non-relational, distributed, NoSQL, document-oriented data store}. Rather than storing rows across normalized tables, MongoDB stores data records as flexible \textbf{BSON (Binary JSON)} documents inside schema-less \textbf{collections}. It solves traditional RDBMS bottlenecks on high-volume, semi-structured, and unstructured Big Data by providing horizontal auto-sharding, high availability via replica sets, full secondary-index support, dynamic queries, and fast in-place lazy writes (TB1 Sec.\ 6.2).
+
+\subsubsection*{2. Characteristics Diagram: Why MongoDB?}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\linewidth]{m3_fig6_1_why_mongo.png}
+  \caption{Nine core features explaining Why MongoDB is preferred for Big Data applications (TB1 Fig.\ 6.1).}
+\end{figure}
+
+\subsubsection*{3. Detailed Breakdown: Features \& Why MongoDB (TB1 Sec.\ 6.2)}
+\begin{enumerate}
+  \item \textbf{JSON / BSON Representation (Sec.\ 6.2.1):} Text-based CSV struggles with repeating multi-valued attributes (multiple phones/emails) and XML is overly verbose. MongoDB stores documents in \textbf{BSON (Binary JSON)}, an open binary standard that is more compact, faster to parse, and maps directly to native data structures in C++, Python, Java, PHP, and Ruby drivers.
+  \item \textbf{Schema Flexibility \& Document Orientation:} Documents in the same collection need not share identical fields or field ordering, enabling agile application evolution without schema migrations.
+  \item \textbf{Support for Dynamic Queries (Sec.\ 6.2.3):} Like RDBMSs, MongoDB supports rich, ad-hoc dynamic queries over static data (unlike CouchDB, which favors dynamic data with static MapReduce views) plus full index support on any field.
+  \item \textbf{Storing Large Binary Data via GridFS (Sec.\ 6.2.4):} Standard documents handle small media up to 4\,MB (16\,MB in modern MongoDB); for huge audio or movie clips, \textbf{GridFS} splits the file into smaller pieces stored in a \texttt{chunks} collection and tracks metadata in a \texttt{files} collection.
+  \item \textbf{Replication \& Auto-Sharding (Sec.\ 6.2.5--6.2.6):} \textbf{Replication} maintains a Primary and multiple Secondary nodes via an \texttt{oplog} for high availability and failover, while \textbf{Sharding} partitions large collections horizontally across servers so every shard handles less data and fewer operations.
+  \item \textbf{Fast In-Place Updates \& Lazy Writes (Sec.\ 6.2.7):} MongoDB updates existing documents in-place without reallocating space or rebuilding unaffected indexes, and flushes dirty pages lazily to disk every second---boosting write throughput compared to immediate synchronous disk flushes (trading durability if a crash occurs mid-second).
+\end{enumerate}
+
+\subsubsection*{4. Worked Progression: CSV vs.\ XML vs.\ MongoDB JSON (TB1 Sec.\ 6.2.1)}
+Consider storing multi-valued contact numbers for employees John, Andrews, and Mable:
+\begin{lstlisting}
+// Flat CSV fails cleanly when employees have varying numbers of phones:
+// John,Mathews,+12345678900,+12344445555
+
+// MongoDB JSON/BSON handles single vs. array values natively in one collection:
+{ "FirstName": "John",    "LastName": "Mathews",  "ContactNo": ["+12345678900", "+12344445555"] }
+{ "FirstName": "Mable",   "LastName": "Mathews",  "ContactNo": "+78912345678" }
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: CSV/XML/RDBMS vs.\ MongoDB \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.6cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Traditional RDBMS / CSV} & \textbf{MongoDB (Document NoSQL)} \\
+\midrule
+Storage Format & Fixed rows and columns (tables) & BSON (Binary JSON) documents in collections \\
+Schema & Rigid predefined schema & Dynamic, schema-less per document \\
+Multi-Valued Fields & Requires extra child tables / joins & Embedded arrays and sub-documents natively \\
+Scaling \& HA & Vertical scale-up; manual sharding & Built-in Auto-Sharding \& Primary--Secondary Replica Sets \\
+Binary Media & BLOB columns in single server & \textbf{GridFS} (\texttt{files} + \texttt{chunks} collections) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Exam Takeaway:} Memorize the 6-word textbook definition (\textit{Cross-platform, Open-source, Non-relational, Distributed, NoSQL, Document-oriented}), draw Fig.\ 6.1, explain \textbf{BSON}, \textbf{GridFS}, and \textbf{in-place lazy updates}, and show the multi-valued \texttt{ContactNo} JSON example.

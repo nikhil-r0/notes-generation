@@ -1,0 +1,92 @@
+\subsection{Q03. Data Types in MongoDB \& Database/Collection Creation and Dropping \hfill \pyq{10M | BCS714D Dec-25 Q5a; BCS714D Makeup Q5b; BAD601 Jun-25 Q6b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Typed Envelopes Inside Self-Creating Folders}
+Suppose you organize student records inside filing drawers (\textbf{Databases}) holding labeled folders (\textbf{Collections}). In MongoDB, you do not have to pre-build empty drawers with blank spreadsheets before filing the first form: typing \texttt{use myDB} points to a drawer in memory, and it only becomes visible on disk once you slip the first document inside. Inside each document, BSON acts like color-coded envelopes (\textbf{Data Types}) that natively hold plain text, booleans, decimals, dates, binary photos, nested sub-forms, or even arrays---something flat SQL columns cannot do without extra child tables.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Scope (TB1 Sec.\ 6.3.1, 6.3.2, 6.4, 6.5.1--6.5.2)}
+MongoDB stores documents in \textbf{BSON (Binary JSON)}, which extends standard JSON with rich binary-encoded data types (such as 32/64-bit integers, \texttt{ObjectId}, \texttt{Date}, \texttt{Timestamp}, \texttt{BinData}, and \texttt{MinKey}/\texttt{MaxKey}). At the structural level, MongoDB provides lightweight shell commands to create/switch databases (\texttt{use}), verify active databases (\texttt{db}, \texttt{show dbs}), drop databases (\texttt{db.dropDatabase()}), and explicitly or implicitly create and drop collections (\texttt{db.createCollection()}, \texttt{db.\textit{coll}.drop()}).
+
+\subsubsection*{2. Complete BSON Data Types in MongoDB (TB1 Sec.\ 6.4)}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.7cm}p{5.8cm}p{5.5cm}@{}}
+\toprule
+\textbf{Data Type} & \textbf{Purpose \& Storage Semantics} & \textbf{BSON / Shell Example} \\
+\midrule
+\textbf{String} & UTF-8 valid text; most commonly used type. & \texttt{\{ "StudName": "Simon David" \}} \\
+\textbf{Integer} & Whole numbers (32-bit or 64-bit depending on server). & \texttt{\{ "Age": 21, "Rank": 101 \}} \\
+\textbf{Double} & IEEE floating-point (real decimal) numbers. & \texttt{\{ "CGPA": 8.75, "Fee": 25000.50 \}} \\
+\textbf{Boolean} & Stores logical binary flags (\texttt{true} or \texttt{false}). & \texttt{\{ "isActive": true \}} \\
+\textbf{Array} & Stores lists or multiple values under one key. & \texttt{\{ "Hobbies": ["Music", "Chess"] \}} \\
+\textbf{Object (Embedded)} & Stores a nested document inside a parent document. & \texttt{\{ "Addr": \{ "City": "Bengaluru" \} \}} \\
+\textbf{ObjectId} & 12-byte unique document identifier for \texttt{\_id}. & \texttt{ObjectId("507f1f77bcf86cd799439011")} \\
+\textbf{Date} & Current date/time stored as Unix epoch milliseconds. & \texttt{ISODate("2025-10-10T00:00:00Z")} \\
+\textbf{Timestamp} & 64-bit internal timestamp recording insert/modify time. & \texttt{Timestamp(1700000000, 1)} \\
+\textbf{Null} & Represents a missing, empty, or unknown field value. & \texttt{\{ "MiddleName": null \}} \\
+\textbf{Binary Data} & Stores raw byte arrays (images, audio, binaries). & \texttt{BinData(0, "base64Data")} \\
+\textbf{Code} & Stores JavaScript code inside a document. & \texttt{\{ "fn": function() \{ return 1; \} \}} \\
+\textbf{Regular Expr.} & Stores regex patterns for string matching queries. & \texttt{\{ "pattern": /\^{}S/i \}} \\
+\textbf{Min / Max Keys} & Compares a value against lowest/highest BSON elements. & \texttt{MinKey()}, \texttt{MaxKey()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{3. Detailed Working: Creating \& Dropping Databases and Collections}
+\begin{enumerate}
+  \item \textbf{Creating / Switching a Database (\texttt{use DATABASE\_Name}, Sec.\ 6.3.1):} Running \texttt{use myDB} switches the shell context to \texttt{myDB}. MongoDB creates the physical database lazily: \texttt{myDB} will \textit{not} appear in \texttt{show dbs} until at least one collection/document is written to it. If no database is selected, MongoDB defaults to the \texttt{test} database.
+  \item \textbf{Dropping a Database (\texttt{db.dropDatabase()}, Sec.\ 6.3.2):} Permanently deletes the \textit{currently selected} database and its disk files. You must first run \texttt{use myDB} and verify with \texttt{db} before dropping, because running \texttt{db.dropDatabase()} carelessly deletes the default \texttt{test} database.
+  \item \textbf{Creating a Collection (\texttt{db.createCollection()}, Sec.\ 6.5.1):} Collections can be created explicitly using \texttt{db.createCollection("Person")} (optionally specifying \texttt{\{capped: true, size: ..., max: ...\}} for fixed-size capped collections) or implicitly on the first \texttt{db.Person.insert(...)} call.
+  \item \textbf{Dropping a Collection (\texttt{db.\textit{collection}.drop()}, Sec.\ 6.5.2):} Removes a collection and all of its associated indexes from the current database, returning \texttt{true} on success.
+  \item \textbf{Server \& Diagnostic Utilities (Sec.\ 6.4):} \texttt{show collections} lists collections (plus \texttt{system.indexes} / \texttt{system.js}); \texttt{db.version()} prints the server build; \texttt{db.stats()} reports object count, \texttt{dataSize}, and \texttt{storageSize}; \texttt{db.help()} prints available database methods.
+\end{enumerate}
+
+\subsubsection*{4. Worked Shell Session: Complete DB \& Collection Lifecycle}
+\begin{lstlisting}
+// 1. Check current DB, list existing DBs, and create/switch to myDB
+db;                         // Output: test (default database)
+use myDB;                   // Output: switched to db myDB
+show dbs;                   // Note: "myDB" is hidden until it contains at least one document!
+
+// 2. Create a collection explicitly and verify with show collections
+show collections;           // Lists existing collections (e.g., Students, food)
+db.createCollection("Person");   // Output: { "ok" : 1 }
+db.Person.insert({
+  _id: 1,
+  Name: "Ananya",
+  Age: 21,
+  CGPA: 9.15,
+  Skills: ["Hadoop", "MongoDB"],
+  Graduated: false,
+  Joined: new Date("2025-08-01"),
+  Remarks: null
+});
+show dbs;                   // Now "myDB" appears in the database list
+
+// 3. Inspect database statistics and drop an unwanted collection ("food")
+db.stats();                 // Displays collections, objects, avgObjSize, dataSize, storageSize
+db.food.drop();             // Output: true (drops collection "food" and its indexes)
+
+// 4. Drop the selected database safely
+use myDB;
+db.dropDatabase();          // Output: { "dropped" : "myDB", "ok" : 1 }
+\end{lstlisting}
+
+\subsubsection*{5. Quick Summary: Database vs.\ Collection Lifecycle Commands \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.3cm}p{4.8cm}p{4.9cm}@{}}
+\toprule
+\textbf{Lifecycle Action} & \textbf{MongoDB Shell Command} & \textbf{Key Exam Caveat} \\
+\midrule
+Create / Select Database & \texttt{use myDB} & Hidden in \texttt{show dbs} until 1st doc is inserted \\
+Verify Active Database & \texttt{db} & Default active DB at startup is \texttt{test} \\
+Drop Current Database & \texttt{db.dropDatabase()} & Always run \texttt{db} first so \texttt{test} isn't dropped \\
+Explicit Collection Create & \texttt{db.createCollection("Person")} & Also auto-created implicitly on first \texttt{insert()} \\
+Drop Collection & \texttt{db.Person.drop()} & Returns \texttt{true} and deletes all its indexes \\
+Inspect Storage Metrics & \texttt{db.stats()} / \texttt{db.version()} & Shows object count, \texttt{dataSize}, \texttt{storageSize} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For Data Types questions, list at least 10--12 BSON types (do not forget \textbf{Min/Max keys}, \textbf{Binary Data}, \textbf{Timestamp}, \textbf{Code}, and \textbf{Null}) with valid JSON snippets; for DB/Collection questions, emphasize the lazy-creation rule behind \texttt{show dbs} and the \texttt{\{"dropped": "myDB", "ok": 1\}} output of \texttt{db.dropDatabase()}.

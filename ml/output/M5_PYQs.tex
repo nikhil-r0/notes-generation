@@ -1,0 +1,423 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{ansbg}{RGB}{248,252,248}
+\definecolor{tagbg}{RGB}{255,244,244}
+
+\newtcolorbox{qbox}[1]{
+  colback=tagbg, colframe=pyqcol, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.9pt
+}
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{verdictbox}{
+  colback=ansbg, colframe=green!45!black, left=7pt, right=7pt, top=4pt, bottom=4pt, boxrule=0.7pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 5 PYQ Solution Bank}\\
+\large Full Exam-Ready Model Answers (Theory \& Numericals)}
+\author{Tier 1 Primary: \textbf{BIC703} (Dec.2025/Jan.2026 \& June/July 2026)\\
+Tier 2 Supplementary: Syllabus-Valid \textbf{BCS602} Papers (Excludes 21CS54)}
+\date{\vspace{-0.4cm}\small Clustering Algorithms (Ch.\ 13) \quad|\quad Reinforcement Learning (Ch.\ 14)}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+%======================================================================
+\section{Tier 1: Primary BIC703 Exam Questions (Merged \& Priority Ordered)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q1: Components of Reinforcement Learning \& vs.\ Supervised Learning [8M + 6M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.10a --- 8M]} List and explain main components of a Reinforcement Learning system with a neat diagram.\\
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.10a --- 6M]} Write down the differences between Reinforcement Learning and Supervised Learning.\\
+\textbf{Also asked in:} \pyq{BCS602 Model Q.10b --- 10M} \pyq{June/July 2025 Q.9b --- 10M} \pyq{Make-Up Q.10a --- 10M}
+\end{qbox}
+
+\textbf{Part A --- Six Core Components of an RL System [8M]:}
+Reinforcement Learning solves sequential decision-making problems through closed-loop trial-and-error interaction between an intelligent \textbf{Agent} and an external \textbf{Environment} (Fig.\ \ref{fig:pyq_rl_comp}):
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m5_rl_markov_clean.png}
+  \caption{Core RL Feedback Loop (Left, TB Fig.\ 14.4) and Markov Chain Example (Right, TB Fig.\ 14.6).}
+  \label{fig:pyq_rl_comp}
+\end{figure}
+\begin{enumerate}
+  \item \textbf{Agent:} The autonomous decision-maker/learner (e.g.\ robot controller, game bot) that senses states and selects actions to maximize long-term performance.
+  \item \textbf{Environment:} Everything external to the agent (world physics, game rules, opponent) that responds to action $a_t$ by transitioning to new state $s_{t+1}$ and emitting scalar reward $r_{t+1}$.
+  \item \textbf{State ($S$) \& Action ($A$):} State $s_t \in S$ summarizes the current situation (e.g.\ maze square or chess layout); action $a_t \in A$ is a valid move chosen from state $s_t$.
+  \item \textbf{Policy ($\pi$):} Defines agent behavior mapping states to actions---either deterministic $a = \pi(s)$ or stochastic $\pi(a \mid s) = P(a_t=a \mid s_t=s)$.
+  \item \textbf{Reward Signal ($R$) \& Discounted Return ($G_t$):} Scalar feedback $r_{t+1}$ measuring immediate action desirability ($+10$ goal, $-10$ trap). The agent maximizes expected cumulative discounted return:
+  \[
+    G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1} = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots, \qquad \gamma \in [0, 1].
+  \]
+  \item \textbf{Value Function ($V_\pi(s)$ or $Q_\pi(s,a)$) \& Model (Optional):} Estimates expected long-term return starting from state $s$ (or $(s,a)$) to guide decisions beyond immediate greedy steps. An optional \textbf{Model} predicts transition dynamics $P_{ss'}^a$ for planning.
+\end{enumerate}
+
+\textbf{Part B --- Reinforcement Learning vs.\ Supervised Learning [6M]:}
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Reinforcement Learning} & \textbf{Supervised Learning} \\
+\midrule
+Supervisor & No external teacher or pre-labeled target $y$ & Labeled $(x_i, y_i)$ ground-truth training set \\
+Feedback Signal & Delayed evaluative scalar reward/penalty & Immediate direct error against true label \\
+Decision Dependency & Sequential, interdependent trajectories & Independent i.i.d.\ sample predictions \\
+Exploration Need & Must balance exploration vs.\ exploitation & No active environment interaction \\
+Optimization Goal & Maximize cumulative long-term return $G_t$ & Minimize training/validation prediction loss \\
+Typical Use Cases & Robotics, Chess/AlphaGo, autonomous vehicles & Spam detection, image tagging, regression \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Q2: Classification vs.\ Clustering, Significance, Applications \& Challenges [6M + 4M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.9a --- 6M]} What is difference between classification and clustering? Write down its applications and challenges.\\
+\textbf{[BIC703 June/July 2026 Q.9c --- 4M]} What is clustering in Machine Learning? Explain its significance.\\
+\textbf{Also asked in:} \pyq{BCS/BIS602 Make-Up Q.9a --- 10M} \pyq{Dec.2025 Q.9a --- 6M}
+\end{qbox}
+
+\textbf{1. Definition \& Significance of Clustering [4M]:}
+\textbf{Clustering} is an unsupervised ML technique that groups \textit{unlabeled} data objects into natural subsets (\textit{clusters}) using similarity or distance metrics so that \textbf{intra-cluster similarity is maximized} and \textbf{inter-cluster similarity is minimized}. It is significant because most collected real-world records lack manual labels; clustering automatically discovers hidden taxonomies, reveals anomalous outliers, and summarizes massive datasets into compact cluster centroids.
+
+\textbf{2. Clustering vs.\ Classification Comparison [4M]:}
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Clustering (Unsupervised)} & \textbf{Classification (Supervised)} \\
+\midrule
+Training Dataset & Unlabeled objects (no target class) & Labeled pairs $(x_i, y_i)$ with known classes \\
+Learning Nature & Self-organized grouping without teacher & Teacher-guided boundary learning \\
+Prior Class Info & Unknown cluster definitions \& often unknown $k$ & Domain defines discrete classes in advance \\
+Boundary Stability & Dynamic clusters depend on algorithm/seed & Static decision labels once model fits \\
+Algorithms & $k$-Means, Hierarchical, DBSCAN, Mean-Shift, CLIQUE & Decision Tree, $k$-NN, Na\"ive Bayes, SVM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{3. Real-World Applications \& Key Challenges [6M]:}
+\begin{itemize}
+  \item \textbf{Applications:} (1) Customer/market segmentation for targeted ads; (2) Banking fraud \& outlier detection; (3) Search-engine document \& topic grouping; (4) Gene clustering \& medical subtyping; (5) Image compression via color quantization.
+  \item \textbf{Challenges:} (1) Choosing $k$ or density thresholds ($\epsilon, h$) without labels; (2) Initialization sensitivity in $k$-Means; (3) Curse of dimensionality distorting Euclidean distances; (4) Normalization issues on mixed feature units; (5) High $O(n^2)$ time/memory cost on large datasets.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Q3: Single Linkage Hierarchical Clustering Numerical [8M]}
+\begin{qbox}{PYQ Tag}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.9c --- 8M]} Consider the array of points $0:(1,4),\ 1:(2,8),\ 2:(5,10),\ 3:(12,18),\ 4:(14,28)$. Apply Single Linkage agglomerative clustering algorithm and draw the dendrogram.
+\end{qbox}
+
+\textbf{Single Linkage (MIN) Principle:} Distance between two clusters $C_i$ and $C_j$ equals the \textbf{shortest} Euclidean distance between any pair of points across them:
+\[
+  D_{\text{SL}}(C_i, C_j) = \min_{a \in C_i,\, b \in C_j} d(a, b) = \min_{a,b} \sqrt{(x_a - x_b)^2 + (y_a - y_b)^2}.
+\]
+
+\textbf{Step 1 --- Initial $5 \times 5$ Euclidean Distance Matrix:}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Obj} & \textbf{0 (1,4)} & \textbf{1 (2,8)} & \textbf{2 (5,10)} & \textbf{3 (12,18)} & \textbf{4 (14,28)} \\
+\midrule
+0 & $0.000$ & $4.123$ & $7.211$ & $17.804$ & $27.295$ \\
+1 & $4.123$ & $0.000$ & $\mathbf{3.606}$ & $14.142$ & $23.324$ \\
+2 & $7.211$ & $\mathbf{3.606}$ & $0.000$ & $10.630$ & $20.125$ \\
+3 & $17.804$ & $14.142$ & $10.630$ & $0.000$ & $10.198$ \\
+4 & $27.295$ & $23.324$ & $20.125$ & $10.198$ & $0.000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 2 --- Step-by-Step Merge Sequence:}
+\begin{enumerate}
+  \item \textbf{Iteration 1:} Smallest pairwise distance is $d(1, 2) = \sqrt{(2-5)^2+(8-10)^2} = \sqrt{13} = \mathbf{3.606}$. Merge $\{1, 2\}$. Updated single-linkage distances:
+  $d(\{1,2\}, 0) = \min(4.123, 7.211) = \mathbf{4.123}$,\quad $d(\{1,2\}, 3) = \min(14.142, 10.630) = 10.630$,\quad $d(\{1,2\}, 4) = \min(23.324, 20.125) = 20.125$.
+  \item \textbf{Iteration 2:} Smallest entry is now $d(\{1,2\}, 0) = \mathbf{4.123}$. Merge $\{0, 1, 2\}$. Updated distances:
+  $d(\{0,1,2\}, 3) = \min(17.804, 10.630) = 10.630$,\quad $d(\{0,1,2\}, 4) = \min(27.295, 20.125) = 20.125$.
+  \item \textbf{Iteration 3:} Smallest remaining pair is $d(3, 4) = \sqrt{(12-14)^2+(18-28)^2} = \sqrt{104} = \mathbf{10.198}$. Merge $\{3, 4\}$.
+  \item \textbf{Iteration 4:} Merge final two clusters $\{0, 1, 2\}$ and $\{3, 4\}$ at height $\min(10.630, 20.125) = \mathbf{10.630}$.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m5_elbow_dendro.png}
+  \caption{Elbow Curve (Left) and Single-Linkage Dendrogram for Objects 0--4 (Right, TB Ex.\ 13.4).}
+\end{figure}
+
+\begin{verdictbox}
+\textbf{Dendrogram Merge Heights:} $\{1,2\}$ at $\mathbf{3.606} \to \{0,1,2\}$ at $\mathbf{4.123} \to \{3,4\}$ at $\mathbf{10.198} \to \{0,1,2,3,4\}$ at $\mathbf{10.630}$.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q4: Dendrogram, Hierarchical Clustering \& Cluster Evaluation [8M + 8M]}
+\begin{qbox}{PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.9a --- 8M]} Draw a Dendrogram and explain how clusters are formed using hierarchical clustering.\\
+\textbf{[BIC703 June/July 2026 Q.9b --- 8M]} What is cluster evaluation in Machine Learning? Explain its importance.
+\end{qbox}
+
+\textbf{Part A --- Dendrogram \& Hierarchical Cluster Formation [8M]:}
+A \textbf{Dendrogram} is a binary tree diagram recording nested cluster relationships. The horizontal axis lists data instances, and the vertical axis plots the similarity/distance height at which clusters fuse or divide. Cutting a dendrogram horizontally at threshold height $h$ produces the exact flat partition for that distance level.
+\begin{itemize}
+  \item \textbf{Agglomerative (Bottom-Up):} Starts with $N$ singleton clusters, computes the $N \times N$ proximity matrix, iteratively merges the closest two clusters, updates distances, and repeats until one root cluster forms.
+  \item \textbf{Divisive (Top-Down):} Starts with one cluster holding all $N$ points and recursively splits the most heterogeneous cluster into sub-clusters until singletons remain.
+  \item \textbf{Linkage Rules:} \textbf{Single (MIN)} $\min d(a,b)$ handles elongated shapes; \textbf{Complete (MAX)} $\max d(a,b)$ forces compact spherical clusters; \textbf{Average} $\frac{1}{|C_i||C_j|}\sum\sum d(a,b)$ balances noise and shape.
+\end{itemize}
+
+\textbf{Part B --- Cluster Evaluation \& Its Importance [8M]:}
+Clustering always returns groups even if data is pure random noise. \textbf{Cluster evaluation} validates whether discovered clusters reflect genuine structure, determines the optimal cluster count $k$, compares competing algorithms ($k$-Means vs.\ DBSCAN), and guides hyperparameter tuning:
+\begin{enumerate}
+  \item \textbf{Internal Metrics (No External Labels Required):}
+  \begin{itemize}
+    \item \textbf{SSE (Cohesion):} $\sum_{j=1}^k \sum_{\mathbf{x} \in C_j} \|\mathbf{x} - \mathbf{c}_j\|^2$---measures compactness around centroids (used in Elbow plot).
+    \item \textbf{Silhouette Score:} $s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))} \in [-1, +1]$, comparing intra-cluster mean distance $a(i)$ to nearest-neighbor cluster mean distance $b(i)$ ($+1 =$ strongly clustered).
+    \item \textbf{Dunn Index \& Davies-Bouldin Index:} Reward wide inter-cluster centroid separation relative to tight within-cluster spread.
+  \end{itemize}
+  \item \textbf{External Metrics (Ground-Truth Labels Available):} \textbf{Purity} ($\frac{1}{N}\sum_j \max_m |C_j \cap L_m|$), \textbf{Rand Index}, and \textbf{Normalized Mutual Information (NMI)} quantify agreement against reference labels.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q5: Mean-Shift Clustering (Theory + Numerical) \& Chebyshev Distance [6M + 8M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.9b --- 6M]} Write short notes on Mean-Shift Clustering. \pyq{BCS602 Jun25 Q.10b --- 6M}\\
+\textbf{[BCS602 Dec.2025 Q.9c --- 8M]} Apply Mean-Shift clustering on $P_1(1,1), P_2(2,1), P_3(2,2), P_4(8,8), P_5(9,8), P_6(8,9)$ starting from $P_1(1,1)$ with radius $h=4$, threshold $0.01$.\\
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.10c --- 8M]} What is Chebyshev distance? Find out the distance between $(0, 3)$ and $(5, 8)$. \pyq{BCS602 Jun25 Q.10a --- 4M}
+\end{qbox}
+
+\textbf{Part A --- Mean-Shift Clustering Algorithm [6M]:}
+Mean-Shift is a \textbf{non-parametric, mode-seeking} algorithm using kernel density estimation without requiring $k$ in advance. Given bandwidth radius $h$, a sliding window centered at $\mathbf{x}$ computes the centroid of all neighbors $S_h = \{\mathbf{x}_i : \|\mathbf{x}_i - \mathbf{x}\| \le h\}$ and shifts along the Mean-Shift vector $\mathbf{m}(\mathbf{x}) = \frac{1}{|S_h|}\sum_{\mathbf{x}_i \in S_h}(\mathbf{x}_i - \mathbf{x})$ until $\|\mathbf{x}_{\text{new}} - \mathbf{x}\| < \epsilon$.
+\textit{Pros:} Finds $k$ automatically, detects non-convex shapes, needs only one parameter ($h$). \textit{Cons:} $O(n^2)$ cost; sensitive to bad bandwidth $h$.
+
+\textbf{Part B --- Worked Mean-Shift Numerical ($h = 4,\ \epsilon = 0.01,\ \mathbf{c}^{(0)} = P_1(1,1)$) [8M]:}
+\begin{itemize}
+  \item \textbf{Iteration 1:} Distances from $(1,1)$ are $P_1(0),\ P_2(1),\ P_3(\sqrt{2}=1.414)$ [all $\le 4$], while $P_4(9.90),\ P_5(10.63),\ P_6(10.63)$ exceed $4$. Active window $S_4 = \{P_1, P_2, P_3\}$ yields new centroid:
+  \begin{align*}
+    \mathbf{c}^{(1)} &= \left(\frac{1+2+2}{3},\ \frac{1+1+2}{3}\right) = \mathbf{(1.6667,\ 1.3333)}, \\
+    \text{Shift} &= \sqrt{0.6667^2 + 0.3333^2} = 0.7454 > 0.01.
+  \end{align*}
+  \item \textbf{Iteration 2:} Distances from $(1.6667, 1.3333)$ keep $\{P_1(0.745), P_2(0.471), P_3(0.745)\}$ inside radius $4$ ($P_4..P_6 > 9.2$). Recomputed centroid stays $(1.6667, 1.3333)$ with shift $\mathbf{0.0 < 0.01} \implies$ Converged!
+\end{itemize}
+
+\textbf{Part C --- Chebyshev \& Manhattan Distance Numerical [8M]:}
+\textbf{Chebyshev ($L_\infty$) distance} equals the maximum absolute coordinate difference across any dimension: $D_{\text{Chebyshev}}(\mathbf{x}_i, \mathbf{x}_j) = \max_k |x_{ik} - x_{jk}|$. For $(0, 3)$ and $(5, 8)$:
+\[
+  D_{\text{Chebyshev}} = \max\bigl(|0-5|,\ |3-8|\bigr) = \max(5, 5) = \mathbf{5}, \qquad
+  D_{\text{Manhattan}} = |0-5| + |3-8| = 5 + 5 = \mathbf{10}.
+\]
+
+%----------------------------------------------------------------------
+\subsection{Q6: Markov Property, MDP (Ex.\ 14.2), Multi-Arm Bandit \& Model-Based vs.\ Model-Free RL [8M + 6M + 4M]}
+\begin{qbox}{PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.10b --- 8M]} Explain the Markov property in the context of Reinforcement Learning.\\
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.10b --- 6M]} Explain Markov Decision Process and Multi-Arm Bandit problem.\\
+\textbf{[BIC703 June/July 2026 Q.10c --- 4M]} Differentiate between Model-based and Model-free RL methods.
+\end{qbox}
+
+\textbf{1. Markov Property [8M]:}
+A system state $s_t$ satisfies the \textbf{Markov property} when the future state $s_{t+1}$ depends solely on the current state $s_t$ and action $a_t$, making all earlier past states irrelevant once $s_t$ is known:
+\[
+  P[s_{t+1} \mid s_t] = P[s_{t+1} \mid s_1, s_2, \dots, s_t].
+\]
+For example, in chess the current board layout suffices to plan future moves without memorizing earlier turn logs. Extending a passive Markov Chain (e.g.\ TB Ex.\ 14.2 with initial share $\mathbf{u}_0=[0.6, 0.4]$ and matrix $P = \begin{bmatrix}0.2&0.8\\0.4&0.6\end{bmatrix}$ yielding $\mathbf{u}_1 = \mathbf{u}_0 P = [0.28, 0.72]$ and $\mathbf{u}_2 = \mathbf{u}_1 P = [0.344, 0.656]$) by adding actions and rewards gives an \textbf{MDP 5-tuple} $(S, A, P_{ss'}^a, R_{ss'}^a, \gamma)$.
+
+\textbf{2. Multi-Arm Bandit Problem \& $\epsilon$-Greedy [6M]:}
+An agent pulls $K$ slot-machine arms with unknown reward distributions. The estimated value of arm $a$ after $k$ pulls updates incrementally:
+\[
+  Q_{k+1}(a) = Q_k(a) + \frac{1}{k+1}\bigl(r_{k+1} - Q_k(a)\bigr).
+\]
+For rewards $\{1, 2, 0, 7, 9\}$ (TB Ex.\ 14.3), $Q_5 = \mathbf{3.8}$. To resolve the \textbf{Exploration vs.\ Exploitation dilemma}, $\epsilon$-greedy exploits the highest-value arm $\arg\max_a Q(a)$ with probability $1-\epsilon$ and explores a random arm with probability $\epsilon$.
+
+\textbf{3. Model-Based vs.\ Model-Free RL [4M]:}
+\textbf{Model-based RL} assumes or learns explicit transition probabilities $P_{ss'}^a$ and reward tables $R_{ss'}^a$, computing optimal policies via Dynamic Programming (Value Iteration / Policy Iteration). \textbf{Model-free RL} skips transition modeling and learns $V(s)$, $Q(s,a)$, or $\pi$ directly from sampled interaction episodes (Monte Carlo, TD(0), Q-Learning, SARSA).
+
+%======================================================================
+\section{Tier 2: Syllabus-Valid BCS602 Numericals \& Additional Questions}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q7: $k$-Means Clustering Numericals (5-Point Ex.\ 13.5 \& 7-Point Table) [10M / 12M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 Model Q.9b / Jun25 Q.9a / Make-Up Q.9b --- 10M]} Cluster $\{(2,4),(4,6),(6,8),(10,4),(12,4)\}$ with initial seeds Obj.\ 2 $(4,6)$ and Obj.\ 5 $(12,4)$.\\
+\textbf{[BCS602 Dec.2025/Jan.2026 Q.10a --- 12M]} Apply $k$-Means ($k=2$) on $A(1,1), B(1.5,2), C(3,4), D(5,7), E(3.5,5), F(4.5,5), G(3.5,4.5)$ starting from seeds $A(1,1)$ and $D(5,7)$.
+\end{qbox}
+
+\textbf{Part A --- 5-Point Dataset (Seeds $\mathbf{c}_1=(4,6),\ \mathbf{c}_2=(12,4)$) [10M]:}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Object $(x,y)$} & \textbf{Dist.\ to $\mathbf{c}_1(4,6)$} & \textbf{Dist.\ to $\mathbf{c}_2(12,4)$} & \textbf{Iter.\ 1 Cluster} & \textbf{Iter.\ 2 ($\mathbf{c}_1=(4,6),\ \mathbf{c}_2=(11,4)$)} \\
+\midrule
+1 $(2,4)$  & $\mathbf{2.828}$ & $10.000$ & $C_1$ & $d_1=2.828,\ d_2=9.000 \implies C_1$ \\
+2 $(4,6)$  & $\mathbf{0.000}$ & $8.246$  & $C_1$ & $d_1=0.000,\ d_2=7.280 \implies C_1$ \\
+3 $(6,8)$  & $\mathbf{2.828}$ & $7.211$  & $C_1$ & $d_1=2.828,\ d_2=6.403 \implies C_1$ \\
+4 $(10,4)$ & $6.325$          & $\mathbf{2.000}$ & $C_2$ & $d_1=6.325,\ d_2=1.000 \implies C_2$ \\
+5 $(12,4)$ & $8.246$          & $\mathbf{0.000}$ & $C_2$ & $d_1=8.246,\ d_2=1.000 \implies C_2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Updated centroids after Iter.\ 1: $\mathbf{c}_1 = (4, 6)$, $\mathbf{c}_2 = (11, 4)$. Iter.\ 2 has zero changes $\implies$ Converged ($\text{SSE} = \mathbf{18.0}$).
+
+\textbf{Part B --- 7-Point Dataset ($k=2$, Seeds $A(1,1),\ D(5,7)$) [12M]:}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+\textbf{Pt} & \textbf{Coords} & \textbf{Iter.\ 1 $d(c_1)$} & \textbf{Iter.\ 1 $d(c_2)$} & \textbf{Iter.\ 1 Clus.} & \textbf{Iter.\ 2 $d(c_1)$} & \textbf{Iter.\ 2 $d(c_2)$} & \textbf{Iter.\ 2 Clus.} \\
+\midrule
+$A$ & $(1.0, 1.0)$ & $\mathbf{0.000}$ & $7.211$ & $C_1$ & $\mathbf{1.572}$ & $5.377$ & $C_1$ \\
+$B$ & $(1.5, 2.0)$ & $\mathbf{1.118}$ & $6.103$ & $C_1$ & $\mathbf{0.471}$ & $4.277$ & $C_1$ \\
+$C$ & $(3.0, 4.0)$ & $3.606$ (tie)    & $3.606$ & $C_1$ & $2.034$ & $\mathbf{1.777}$ & $\mathbf{C_2}$ \\
+$D$ & $(5.0, 7.0)$ & $7.211$ & $\mathbf{0.000}$ & $C_2$ & $5.637$ & $\mathbf{1.846}$ & $C_2$ \\
+$E$ & $(3.5, 5.0)$ & $4.717$ & $\mathbf{2.500}$ & $C_2$ & $3.145$ & $\mathbf{0.729}$ & $C_2$ \\
+$F$ & $(4.5, 5.0)$ & $5.315$ & $\mathbf{2.062}$ & $C_2$ & $3.771$ & $\mathbf{0.530}$ & $C_2$ \\
+$G$ & $(3.5, 4.5)$ & $4.301$ & $\mathbf{2.915}$ & $C_2$ & $2.734$ & $\mathbf{1.075}$ & $C_2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Iter.\ 1 centroids: $\mathbf{c}_1=(1.833, 2.333)$, $\mathbf{c}_2=(4.125, 5.375)$. Iter.\ 2 shifts $C$ to $C_2$, yielding final centroids $\mathbf{c}_1 = \mathbf{(1.25, 1.5)}$ ($C_1=\{A,B\}$) and $\mathbf{c}_2 = \mathbf{(3.9, 5.1)}$ ($C_2=\{C,D,E,F,G\}$). Iter.\ 3 converges with $\text{SSE} = \mathbf{8.5250}$ (Fig.\ \ref{fig:pyq_km_ms}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m5_kmeans_meanshift_clean.png}
+  \caption{Left: 7-Point $k$-Means Final Convergence. Right: Mean-Shift Trajectory ($h=4$).}
+  \label{fig:pyq_km_ms}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Q8: RL Characteristics, Challenges, Applications \& vs.\ Supervised/Unsupervised [10M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 Model Q.10a --- 10M]} Explain the characteristics, challenges, and real-world applications of Reinforcement Learning.\\
+\textbf{[BCS602 June/July 2025 Q.9b --- 10M]} Compare Reinforcement Learning with Supervised and Unsupervised Learning.
+\end{qbox}
+
+\textbf{1. Characteristics of Reinforcement Learning [4M]:}
+\begin{enumerate}
+  \item \textbf{Sequential Trial-and-Error Learning:} There is no supervisor supplying pre-labeled action answers; the agent discovers effective policies through direct environmental interaction.
+  \item \textbf{Delayed Evaluative Rewards:} Consequences of an action (e.g.\ sacrificing a chess pawn to win later) may only manifest many steps afterward.
+  \item \textbf{Time-Stamped Interdependent States:} Successive observations are temporally correlated ($s_t \xrightarrow{a_t} s_{t+1}$) rather than i.i.d.\ samples.
+  \item \textbf{Exploration--Exploitation Balance:} Agents must mix trying unvisited moves with repeating high-reward actions.
+\end{enumerate}
+
+\textbf{2. RL Challenges \& Applications [3M]:}
+\textit{Challenges:} Designing reward functions free of unintended shortcuts (\textit{reward hacking}), unknown transition probabilities, partial observability, state-action space explosion, and massive sample/simulation compute times. \textit{Applications:} Autonomous driving, robotics manipulation, game AI (Chess, AlphaGo, Atari), adaptive traffic routing, and server resource scheduling.
+
+\textbf{3. Comparison Table (RL vs.\ Supervised vs.\ Unsupervised Learning) [3M]:}
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.6cm}p{3.9cm}p{3.9cm}p{3.9cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Supervised} & \textbf{Unsupervised} & \textbf{Reinforcement Learning} \\
+\midrule
+Data / Supervision & Labeled $(x_i, y_i)$ with teacher & Unlabeled $x_i$ (no teacher) & Interactive trajectories + scalar rewards \\
+Feedback Loop & Direct instant loss & None (structural only) & Delayed scalar reward signal \\
+Data Nature & Independent i.i.d.\ points & Static feature matrix & Sequential state-action chains \\
+Objective & Predict unseen targets accurately & Group/compress hidden patterns & Maximize cumulative discounted return $G_t$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Q9: Grid-Based Approach \& CLIQUE Subspace Clustering [10M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 Model Q.9a --- 10M]} Analyze the grid-based clustering approach and explain the steps of the CLIQUE algorithm with a neat diagram.
+\end{qbox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m5_dbscan_clique_clean.png}
+  \caption{DBSCAN Point Taxonomy (Left) and CLIQUE 2D Grid Quantization with Dense Cells (Right).}
+\end{figure}
+
+\textbf{1. Grid-Based Clustering Approach:}
+Instead of computing pairwise point distances, grid-based algorithms partition continuous multi-dimensional space into a finite rectangular cell lattice. Cluster operations execute solely over quantized cells, making computation depend on grid resolution rather than row count $N$ (fast $O(N)$ data pass).
+
+\textbf{2. CLIQUE Algorithm (Clustering in Quest):}
+Designed for \textbf{high-dimensional subspace clustering}, CLIQUE exploits the \textbf{Apriori Monotonicity Property}: if a $k$-dimensional grid cell is dense ($\ge \tau$ points), all of its $(k-1)$-dimensional projections must also be dense!
+\begin{algobox}{Five Procedural Steps of CLIQUE}
+\begin{enumerate}
+  \item Quantize each feature dimension into equal-width grid intervals.
+  \item Scan data once to locate all \textbf{1D dense units} whose point count meets threshold $\tau$.
+  \item Iteratively join adjacent $(k-1)$-D dense units sharing $(k-2)$ intervals to generate $k$-D candidate units; prune any candidate containing a sparse projection.
+  \item Identify maximal connected components of dense grid cells via graph traversal as final clusters.
+  \item Summarize each dense subspace cluster using minimal Disjunctive Normal Form (DNF) interval rules.
+\end{enumerate}
+\end{algobox}
+\textbf{Advantages:} Finds subspace clusters automatically without assuming $k$, insensitive to data ordering, scales linearly with $N$. \textbf{Limitation:} Choice of grid granularity and threshold $\tau$ strongly affects boundary accuracy.
+
+%----------------------------------------------------------------------
+\subsection{Q10: Q-Learning vs.\ SARSA, Monte Carlo \& Temporal Difference TD(0) [10M / 8M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS/BIS602 Make-Up Q.10b --- 10M; Dec.2025 Q.10b --- 8M]} Differentiate between Q-Learning and SARSA. Explain Monte Carlo and Temporal Difference learning methods.
+\end{qbox}
+
+\textbf{1. Monte Carlo (MC) vs.\ Temporal Difference TD(0):}
+\begin{itemize}
+  \item \textbf{Monte Carlo:} Waits until an entire episode finishes, observes true cumulative return $G_t$, and updates $V(s_t) \leftarrow V(s_t) + \alpha(G_t - V(s_t))$. Unbiased, higher variance, works only on episodic tasks, does not require the Markov property.
+  \item \textbf{Temporal Difference TD(0):} Updates immediately at every step using a one-step bootstrapped target $r_{t+1} + \gamma V(s_{t+1})$:
+  \[
+    V(s_t) \leftarrow V(s_t) + \alpha\Bigl(r_{t+1} + \gamma V(s_{t+1}) - V(s_t)\Bigr).
+  \]
+  Lower variance, learns online in non-terminating continuous tasks, exploits the Markov property directly.
+\end{itemize}
+
+\textbf{2. Q-Learning (Off-Policy) vs.\ SARSA (On-Policy):}
+\begin{align*}
+  \textbf{Q-Learning:} \quad Q(s_t, a_t) &\leftarrow Q(s_t, a_t) + \alpha \Bigl[r_{t+1} + \gamma \max_{a'} Q(s_{t+1}, a') - Q(s_t, a_t)\Bigr], \\
+  \textbf{SARSA:} \quad Q(s_t, a_t) &\leftarrow Q(s_t, a_t) + \alpha \Bigl[r_{t+1} + \gamma Q(s_{t+1}, a_{t+1}) - Q(s_t, a_t)\Bigr].
+\end{align*}
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Q-Learning} & \textbf{SARSA} \\
+\midrule
+Policy Class & \textbf{Off-policy} (learns optimal $Q^*$ directly) & \textbf{On-policy} (learns value of active $\epsilon$-greedy policy) \\
+Next-State Target & Optimistic greedy max $\max_{a'} Q(s_{t+1}, a')$ & Actual exploratory action $a_{t+1}$ chosen at $s_{t+1}$ \\
+Cliff-Walking Behavior & Learns optimal tight edge path (risks cliff falls during exploration) & Learns safer inland path avoiding cliff penalties \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m5_rl_grid_clean.png}
+  \caption{Left: 3$\times$3 Maze Safe Policy. Right: Cliff-Walking Contrast (Q-Learning Optimal vs.\ SARSA Safe).}
+\end{figure}
+
+\textbf{Worked Illustration (4-State Walk $S_0 \to S_1 \to S_2 \to \text{Goal}$, $r=-1$ per step, $r=+10$ at Goal, $\alpha=0.5,\ \gamma=0.9$):}
+Q-Learning backs up optimal greedy returns step-by-step: $Q(S_2, R) = \mathbf{10.0}$, then $Q(S_1, R) = -1 + 0.9(10.0) = \mathbf{8.0}$, and $Q(S_0, R) = -1 + 0.9(8.0) = \mathbf{6.2}$. In Cliff-Walking (above right), Q-Learning hugs the cliff edge (shortest optimal path assuming no future slips), whereas SARSA includes occasional $\epsilon$-greedy exploratory slips during updates and chooses the safer upper route.
+
+\end{document}

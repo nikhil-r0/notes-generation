@@ -1,0 +1,85 @@
+\subsection{Q07. Aggregation Framework (\texttt{aggregate()}) \& MapReduce in MongoDB \hfill \pyq{10M | BCS714D Dec-25 Q6a; BAD601 Model Q5b, Jun-25 Q6a}}
+
+\begin{intuitionbox}{Plain-English Intuition: Factory Assembly Line vs.\ Custom Map--Reduce Crews}
+Imagine sorting 10,000 customer bank slips to find total Savings balances over \$1,200. The \textbf{Aggregation Framework} (\texttt{aggregate()}) works like a fast, built-in factory assembly line: Stage~1 (\texttt{\$match}) pulls out only Savings slips; Stage~2 (\texttt{\$group}) stacks slips by Customer ID and totals each pile (\texttt{\$sum}); Stage~3 (\texttt{\$match}) keeps only piles above \$1,200. By contrast, \textbf{MapReduce} (\texttt{mapReduce()}) is like handing raw slips to custom JavaScript workers when you need programmable business logic: \texttt{map()} emits \texttt{(CustID, AccBal)} pairs, MongoDB groups values by key (\texttt{C123 $\rightarrow$ [500, 900]}), and \texttt{reduce()} computes the final total and persists results into a permanent output collection.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& Definition (TB1 Sec.\ 6.5.9--6.5.10)}
+Both the \textbf{Aggregation Pipeline} and \textbf{MapReduce} compute server-side analytical summaries across MongoDB collections (analogous to SQL \texttt{WHERE}, \texttt{GROUP BY}, \texttt{SUM}/\texttt{AVG}/\texttt{MAX}/\texttt{MIN}, and \texttt{HAVING}):
+\begin{enumerate}
+  \item \textbf{Aggregation Framework (\texttt{db.coll.aggregate([...])}, Sec.\ 6.5.9):} Processes documents sequentially through a pipeline of C++-optimized stages. Common pipeline stages include \texttt{\$match} (row/group filter), \texttt{\$group} (grouping key \texttt{\_id: "\$Field"} with accumulators \texttt{\$sum}, \texttt{\$avg}, \texttt{\$max}, \texttt{\$min}), \texttt{\$project}, \texttt{\$sort}, \texttt{\$limit}, and \texttt{\$unwind}.
+  \item \textbf{MapReduce (\texttt{db.coll.mapReduce(map, reduce, opts)}, Sec.\ 6.5.10):} Runs custom JavaScript \texttt{map()} and \texttt{reduce(key, values)} functions over filtered documents (\texttt{query}) and outputs either inline results or a new materialized collection (\texttt{out}).
+\end{enumerate}
+
+\subsubsection*{2. Architecture Diagram: MongoDB MapReduce Execution Pipeline}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m3_mapreduce_flow.png}
+  \caption{Stage-by-stage execution flow of MongoDB \texttt{mapReduce()} on the \texttt{Customers} collection (TB1 Sec.\ 6.5.10).}
+\end{figure}
+
+\subsubsection*{3. Detailed Working: Aggregation Pipeline vs.\ MapReduce Mechanics}
+\begin{enumerate}
+  \item \textbf{Stage 1 --- Pre-Filter:} Applying \texttt{\$match} or \texttt{query} early (e.g., \texttt{\{AccType: "S"\}}) eliminates non-matching records (\texttt{AccBal: 1500, AccType: "C"}) before grouping or JavaScript execution, taking advantage of indexes.
+  \item \textbf{Stage 2 --- Grouping / Shuffle:} In \texttt{aggregate()}, \texttt{\$group} with \texttt{\_id: "\$CustID"} defines the grouping key while accumulators (\texttt{\$sum: "\$AccBal"}, \texttt{\$avg}, \texttt{\$max}, \texttt{\$min}) reduce values per group. In \texttt{mapReduce()}, \texttt{emit(this.CustID, this.AccBal)} pairs each record with a key, and MongoDB shuffles identical keys into value arrays (\texttt{C123} receives \texttt{[500, 900]}).
+  \item \textbf{Stage 3 --- Post-Filter / Output:} Placing a second \texttt{\$match} stage after \texttt{\$group} acts identically to SQL \texttt{HAVING} (filtering \texttt{TotAccBal} $> 1200$). In MapReduce, \texttt{Array.sum(values)} inside \texttt{reduce()} sums each key's list and archives \texttt{\{"\_id": key, "value": total\}} documents inside the \texttt{Customer\_Totals} collection via \texttt{out}.
+\end{enumerate}
+
+\subsubsection*{4. Worked Code \& Numerical Trace on \texttt{Customers} (TB1 Sec.\ 6.5.9--6.5.10)}
+Given four documents in \texttt{Customers}: \texttt{(C123, 500, S)}, \texttt{(C123, 900, S)}, \texttt{(C111, 1200, S)}, and \texttt{(C123, 1500, C)}:
+\begin{lstlisting}
+// Insert sample Customers collection (4 documents)
+db.Customers.insert([
+  { CustID: "C123", AccBal: 500,  AccType: "S" },
+  { CustID: "C123", AccBal: 900,  AccType: "S" },
+  { CustID: "C111", AccBal: 1200, AccType: "S" },
+  { CustID: "C123", AccBal: 1500, AccType: "C" }
+]);
+
+// A. Aggregation Pipeline: Filter Savings ("S") -> Group by CustID -> Keep TotAccBal > 1200
+db.Customers.aggregate([
+  { $match: { AccType: "S" } },
+  { $group: { _id: "$CustID", TotAccBal: { $sum: "$AccBal" } } },
+  { $match: { TotAccBal: { $gt: 1200 } } }
+]);
+// Trace: C123 (500+900 = 1400 > 1200 -> KEPT), C111 (1200 -> DROPPED), C123/C (filtered out)
+// Output: { "_id" : "C123", "TotAccBal" : 1400 }
+
+// Other accumulators on CustID ($avg, $max, $min):
+db.Customers.aggregate([ { $group: { _id: "$CustID", AvgBal: { $avg: "$AccBal" } } } ]);
+db.Customers.aggregate([ { $group: { _id: "$CustID", MaxBal: { $max: "$AccBal" } } } ]);
+db.Customers.aggregate([ { $group: { _id: "$CustID", MinBal: { $min: "$AccBal" } } } ]);
+
+// B. Equivalent MapReduce Implementation (persisted to "Customer_Totals")
+var map = function() {
+  emit(this.CustID, this.AccBal);
+};
+var reduce = function(key, values) {
+  return Array.sum(values);
+};
+db.Customers.mapReduce(map, reduce, {
+  out: "Customer_Totals",
+  query: { AccType: "S" }
+});
+// Inspect archived results via db.Customer_Totals.find():
+// { "_id" : "C111", "value" : 1200 }
+// { "_id" : "C123", "value" : 1400 }
+\end{lstlisting}
+
+\subsubsection*{5. Comparison Table: Aggregation Pipeline vs.\ MapReduce \& Exam Takeaway}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Aggregation Framework (\texttt{aggregate()})} & \textbf{MapReduce (\texttt{mapReduce()})} \\
+\midrule
+Execution Engine & Native C++ pipeline operators (fast) & JavaScript V8/SpiderMonkey functions (slower) \\
+Syntax Style & Declarative JSON pipeline stages (\texttt{\$match}, \texttt{\$group}) & Imperative JS \texttt{map()} + \texttt{reduce()} \\
+Flexibility & Fixed built-in accumulators (\texttt{\$sum}, \texttt{\$avg}, \texttt{\$max}, \texttt{\$min}) & Arbitrary custom JS loops/conditions per group \\
+Default Output & Cursor / inline result array & Materialized collection via \texttt{out} (or inline) \\
+Best Use Case & Real-time dashboards \& SQL \texttt{GROUP BY}/\texttt{HAVING} & Complex multi-pass batch aggregation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} Memorize the exact four-document \texttt{Customers} dataset (\texttt{C123: 500, 900, 1500(C)} and \texttt{C111: 1200}), show both the 3-stage \texttt{\$match}--\texttt{\$group}--\texttt{\$match} pipeline (with \texttt{\$avg}/\texttt{\$max}/\texttt{\$min} variants) and the complete \texttt{var map} / \texttt{var reduce} / \texttt{out: "Customer\_Totals"} call, and sketch the MapReduce dataflow diagram.

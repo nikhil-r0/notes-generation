@@ -1,0 +1,689 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{mathbg}{RGB}{245,251,246}
+\definecolor{intuitbg}{RGB}{255,250,238}
+
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{formulabox}[1]{
+  colback=mathbg, colframe=green!45!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{intuitionbox}[1]{
+  colback=intuitbg, colframe=orange!70!black, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 1 Comprehensive Study Notes}\\
+\large Introduction to Machine Learning \& Understanding Data -- 1}
+\author{Syllabus Scope: Chapter 1 (1.1--1.7), Chapter 2 (2.1--2.5)\\
+Prescribed Text: S.\ Sridhar \& M.\ Vijayalakshmi, \textit{Machine Learning}, Oxford University Press (2021)}
+\date{\vspace{-0.4cm}\small Learn-From-Scratch Edition \quad|\quad \textbf{BIC703} PYQ Priority \quad|\quad Python-Verified}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+\begin{intuitionbox}{How to Study Module 1 for VTU BIC703}
+Module 1 lays the entire conceptual and statistical foundation of Machine Learning. In your question paper (`Q.1` and `Q.2`), 20 marks come directly from two equal halves:
+\begin{enumerate}
+  \item \textbf{Chapter 1 --- Foundations of Machine Learning (1.1--1.7):} Need for ML, Knowledge Pyramid, Arthur Samuel \& Tom Mitchell $(T,P,E)$ definitions, Relation to AI/Data Science/Statistics, the Four ML Paradigms (Supervised, Unsupervised, Semi-Supervised, Reinforcement), Challenges (Well-posed vs.\ Ill-posed), 6-Phase CRISP-DM ML Process, and Applications.
+  \item \textbf{Chapter 2 --- Understanding Data (2.1--2.5):} Big Data 6V's, Structured/Unstructured/Semi-structured data, Data Storage (Flat Files, Relational/Transactional/Time-Series/Spatial DBs), 4 Types of Analytics, Big Data Framework \& Cloud/Grid/HPC, Data Collection Quality, Dirty Data Cleaning \& Missing-Value Fixes, Binning, Min-Max, Z-Score, Measurement Scales (Nominal/Ordinal/Interval/Ratio), Visualization Aids, Central Tendency, Dispersion (Quartiles, IQR, 5-Point Summary, Box Plot), Shape (Skewness, Kurtosis, MAD, CV), Stem-and-Leaf, and Normal Q-Q Plots.
+\end{enumerate}
+\textbf{BIC703 High-Yield Strategy:} Almost every BIC703 paper pairs one major theory essay (\textit{Types of ML}, \textit{Big Data 6V's}, \textit{Descriptive Data Types}, or \textit{Data Preprocessing}) with one step-by-step numerical (\textit{Quartiles/IQR}, \textit{Equal-Frequency Binning}, or \textit{Min-Max/Z-Score/5-Point Summary}).
+\end{intuitionbox}
+
+%======================================================================
+\section{Introduction to Machine Learning (Chapter 1: 1.1--1.7)}
+%======================================================================
+
+\subsection{Types of Machine Learning \& Labeled Data [1.4]}
+\pyq{BIC703 Dec25/Jan26 Q.1a / 10M, Jun26 Q.1a / 8M} \pyq{BCS602 Model Q.1b / 10M, Make-Up Q.2a / 10M, Dec25 Q.3b / 4M}
+
+\begin{intuitionbox}{Intuition: Four Everyday Ways Humans (and Machines) Learn}
+Think of four different students preparing for exams:
+\begin{itemize}
+  \item \textbf{Supervised Learning} is like studying flashcards that have questions on the front and exact answers on the back: you guess, check the teacher's key, and correct yourself until you master new unseen questions.
+  \item \textbf{Unsupervised Learning} is like walking into a library where every genre sticker fell off: nobody gives you an answer key, so you group books yourself based on similar vocabulary, page length, and topics.
+  \item \textbf{Semi-Supervised Learning} is like having 50 labeled X-rays tagged by an expensive doctor alongside 5,000 untagged hospital scans: you learn initial rules from the 50, cautiously tag similar scans, and retrain on the enlarged set.
+  \item \textbf{Reinforcement Learning} is like learning to ride a bicycle: nobody gives you a table of handlebar angles beforehand---you steer, wobble or fall (\textit{negative penalty}), stay balanced (\textit{positive reward}), and refine your policy through experience.
+\end{itemize}
+\end{intuitionbox}
+
+Before categorizing learning algorithms, we must distinguish \textbf{labeled} and \textbf{unlabeled} data. Data normally appears as a tabular matrix where each row represents a \textit{data point, sample, or example}, and each column represents a \textit{feature or attribute}. When a dataset includes a predefined target column (answer column called a \textit{label}), it is \textbf{labeled data}; otherwise it is \textbf{unlabeled data}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{S.No.} & \textbf{Sepal Length} & \textbf{Sepal Width} & \textbf{Petal Length} & \textbf{Petal Width} & \textbf{Class (Label)} \\
+\midrule
+1 & 5.1 & 3.5 & 1.4 & 0.2 & Iris Setosa \\
+2 & 7.0 & 3.2 & 4.7 & 1.4 & Iris Versicolour \\
+3 & 6.3 & 3.3 & 6.0 & 2.5 & Iris Virginica \\
+\bottomrule
+\end{tabular}
+\caption{Sample Rows from Fisher's 150-Instance Labeled Iris Dataset (TB Table 1.1)}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m1_ml_types.png}
+  \caption{Taxonomy of the Four Machine Learning Paradigms (TB Fig.\ 1.5).}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Supervised Learning [1.4.1]:}
+  A ``teacher'' supplies paired labeled training data $(\mathbf{x}_i, y_i)$. Learning occurs in two clear phases:
+  \textit{Training Stage} (the algorithm analyzes labeled data to build a predictive model/hypothesis) and \textit{Testing Stage} (a new unlabeled test input is passed to the trained model to predict its label). Supervised learning splits into two major tasks:
+  \begin{itemize}
+    \item \textbf{Classification:} Maps inputs into a discrete predefined category (e.g.\ `Iris Setosa` vs.\ `Versicolour`, `Spam` vs.\ `Not Spam`, `Cat` vs.\ `Dog`, or cancer diagnosis). Classification models may be \textbf{generative} (explicitly modeling how each class generates feature data, e.g.\ Na\"ive Bayes) or \textbf{discriminative} (modeling only the decision boundary between classes, e.g.\ Logistic Regression, SVM). Key algorithms: Decision Trees, Random Forests, $k$-NN, SVM, Na\"ive Bayes, and Deep Neural Networks (CNN).
+    \item \textbf{Regression:} Maps inputs $x$ to a \textit{continuous real value} $y = f(x)$ (e.g.\ `Product Sales = 0.66 * Week + 0.54`, house price, or temperature forecasting). Unlike classification's discrete buckets, regression outputs any value along a continuous number line.
+  \end{itemize}
+
+  \item \textbf{Unsupervised Learning [1.4.2]:}
+  Here no supervisor or labeled target column exists; the learner inspects input features alone through self-instruction and trial-and-error to discover underlying structure:
+  \begin{itemize}
+    \item \textbf{Cluster Analysis:} Partitions unlabeled objects into disjoint groups (clusters) such that objects inside a cluster are highly similar while objects in different clusters are dissimilar (e.g.\ customer market segmentation, image region clustering, gene grouping). Key algorithms: $k$-Means, Hierarchical Clustering, DBSCAN.
+    \item \textbf{Association Mining \& Dimensionality Reduction:} Discovers co-occurrence rules in shopping baskets or compresses high-dimensional correlated features into fewer informative axes while preserving maximum variance (e.g.\ PCA, SVD).
+  \end{itemize}
+
+  \item \textbf{Semi-Supervised Learning [1.4.3]:}
+  In real applications (medicine, web speech/images), acquiring human-annotated labels is slow and costly, whereas unlabeled data is abundant. Semi-supervised learning trains initially on the small labeled subset, assigns high-confidence \textit{pseudo-labels} to unlabeled instances, and retrains jointly on both sets.
+
+  \item \textbf{Reinforcement Learning [1.4.4]:}
+  Mimics biological perception and learning through interaction with a dynamic environment. An \textbf{agent} observes state $s_t$, takes an action $a_t$, receives numerical \textbf{positive reward} or \textbf{negative punishment}, and refines a strategy (policy) over sequential steps to maximize total cumulative reward (e.g.\ navigating a grid past hazards to a goal, playing Chess or Atari).
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Criterion} & \textbf{Supervised Learning} & \textbf{Unsupervised Learning} \\
+\midrule
+Supervisor & Teacher/supervisor component guides learning & No supervisor component present \\
+Input Data & Labeled instances $(\mathbf{x}, y)$ & Unlabeled instances $(\mathbf{x})$ only \\
+Learning Objective & Predict known discrete classes or continuous numbers & Discover hidden groups, rules, or compressed subspaces \\
+Verification & Straightforward accuracy / error vs.\ ground truth & Harder evaluation (SSE, Silhouette, visual inspection) \\
+Examples & Classification (Trees, SVM), Regression & Clustering ($k$-Means), PCA, Association Mining \\
+\bottomrule
+\end{tabular}
+\caption{Comparison between Supervised and Unsupervised Learning (TB Table 1.2)}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Need for Machine Learning \& The Knowledge Pyramid [1.1]}
+\pyq{BIC703 Jun26 Q.1c / 4M} \pyq{BCS/BIS602 Make-Up Q.1a / 10M}
+
+\begin{intuitionbox}{Intuition: Turning Mountains of Raw Logs Into Actionable Wisdom}
+Every swipe of a credit card, hospital monitor ping, or smartphone search saves a tiny row of raw numbers. Standing alone, a row reading `104, 15:32, Milk` means almost nothing. Machine Learning is the refinery that filters raw digital crude oil upward through patterns, knowledge, and predictive rules so businesses can take smart real-time decisions!
+\end{intuitionbox}
+
+\textbf{Three Reasons Machine Learning Became Indispensable:}
+\begin{enumerate}
+  \item \textbf{Explosion in Data Volume:} Tech companies and sensors (Facebook, YouTube, Twitter, IoT devices) generate data doubling roughly every two years. Manual inspection or hard-coded rules cannot keep pace.
+  \item \textbf{Falling Storage \& Hardware Cost:} Cloud disks and distributed storage became cheap enough to archive every click, transaction, and medical scan rather than discarding it.
+  \item \textbf{Algorithmic \& Compute Breakthroughs:} Modern algorithms paired with GPUs/TPUs now process massive raw archives efficiently to automate predictions and uncover subtle patterns.
+\end{enumerate}
+
+\textbf{The Knowledge Pyramid (TB Fig.\ 1.1):}
+Before studying ML workflows, understand the five-level hierarchy transforming raw facts into human-level wisdom:
+\begin{enumerate}
+  \item \textbf{Data:} Raw unorganized facts, numbers, text, or symbols with no context (e.g.\ isolated receipts in a database).
+  \item \textbf{Information:} Processed data revealing relationships or summaries (e.g.\ identifying this month's top-selling product from aggregated sales receipts).
+  \item \textbf{Knowledge:} Condensed patterns, rules, and regularities extracted across historical information (e.g.\ historical buying trends showing umbrella sales spike before monsoons).
+  \item \textbf{Intelligence:} Applied knowledge enabling actionable predictions or automated decisions (using models to optimize stock levels automatically).
+  \item \textbf{Wisdom:} Highest level of insight, ethics, and mature long-term judgment---exhibited exclusively by humans.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m1_pyramid_aiml.png}
+  \caption{Left: The Knowledge Pyramid (TB Fig.\ 1.1). Right: Nested Hierarchy of AI, ML, and Deep Learning (TB Fig.\ 1.3).}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Formal Definitions of Machine Learning \& Model Basics [1.2]}
+\pyq{BIC703 Jun26 Q.1a / 8M} \pyq{BCS602 June/July 2025 Q.1a / 7M}
+
+\begin{intuitionbox}{Intuition: Traditional Programming vs.\ Machine Learning}
+In traditional programming, a human programmer writes explicit \texttt{if--else} rules and feeds in data to compute answers. This worked for simple calculators, and even early medical expert systems like \textbf{MYCIN} hand-coded hundreds of doctor rules---but nobody can manually write rules for recognizing every handwriting style or human face! Machine Learning flips the workflow: feed the computer \textbf{data + desired answers}, and let the algorithm discover the \textbf{rules (model)} automatically!
+\end{intuitionbox}
+
+\begin{formulabox}{Two Classical Definitions of Machine Learning}
+\begin{enumerate}
+  \item \textbf{Arthur Samuel (1959):} \textit{``Machine learning is the field of study that gives computers the ability to learn without being explicitly programmed.''}
+  \item \textbf{Tom M.\ Mitchell (1997):} \textit{``A computer program is said to learn from experience $E$ with respect to some class of tasks $T$ and performance measure $P$, if its performance at tasks in $T$, as measured by $P$, improves with experience $E$.''}
+\end{enumerate}
+\textbf{Tom Mitchell Example (Object Detection / Checkers):}
+\begin{itemize}
+  \item \textbf{Task ($T$):} Identifying objects in images (or playing Checkers moves).
+  \item \textbf{Performance Measure ($P$):} Precision/recall or percentage of games won.
+  \item \textbf{Experience ($E$):} Inspecting thousands of labeled training photos (or playing practice games against itself).
+\end{itemize}
+\end{formulabox}
+
+\textbf{What Is a ``Model'' \& How Does It Compare to Human Learning?}
+A mathematical model maps inputs $x$ to outputs $y = f(x)$, expressed structurally as: (1) mathematical equations, (2) relational diagrams like trees/graphs, (3) logical \texttt{IF--THEN} rules, or (4) clusters.
+Just as humans learn through four stages---(1) \textbf{Collection of data} (sensory experiences), (2) \textbf{Abstraction} (forming mental concepts of an ``elephant''), (3) \textbf{Generalization} (turning concepts into actionable rules/heuristics), and (4) \textbf{Evaluation \& Heuristics} (verifying rule-of-thumb predictions and correcting failures)---an ML program collects datasets, abstracts patterns into a model, generalizes to unseen test instances, and evaluates errors to improve.
+
+%----------------------------------------------------------------------
+\subsection{Relationship of ML with AI, Data Science, Big Data \& Statistics [1.3]}
+\pyq{BCS602 Model Q.1a / 10M, Dec25 Q.2a / 6M}
+
+\begin{intuitionbox}{Intuition: Why Do So Many Buzzwords Overlap?}
+Students often confuse AI, Machine Learning, Deep Learning, Data Science, Data Mining, and Statistics. Think of nested Russian dolls and specialized tools in one workshop: AI is the broad ambition of smart machines; ML is the data-driven engine inside AI; Statistics is the math ruler checking reliability; and Big Data supplies the massive fuel!
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Artificial Intelligence (AI), ML \& Deep Learning (Fig.\ 1.3):} AI is the broadest discipline building autonomous intelligent agents. After early rule-based AI hit limits (leading to ``AI winters''), \textbf{Machine Learning} emerged as the data-driven subfield predicting patterns from data. \textbf{Deep Learning} is a specialized branch of ML using multi-layer neural networks with activation functions to process unstructured text, speech, and vision automatically.
+  \item \textbf{Data Science:} The overarching umbrella covering data gathering, cleaning, statistics, visualization, Big Data engineering, and ML prediction.
+  \item \textbf{Big Data:} Focuses on collecting and storing massive datasets characterized by Volume, Velocity, and Variety.
+  \item \textbf{Data Mining \& Data Analytics:} Data Mining uncovers hidden nuggets/associations from large historical databases; Data Analytics extracts insights to drive decisions (and ML powers predictive analytics).
+  \item \textbf{Pattern Recognition:} Engineering discipline extracting features and classifying sensory patterns (speech, images) using ML techniques.
+  \item \textbf{Statistics:} Mathematical foundation sharing hypothesis testing and inference with ML. However, Statistics is math-heavy with strict prior assumptions (e.g.\ Normality), whereas ML relies on fewer assumptions and prioritizes predictive accuracy on large complex datasets.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\linewidth]{m1_ml_relations.png}
+  \caption{Relationship of Machine Learning with Related Fields (TB Fig.\ 1.4).}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Challenges of Machine Learning [1.5]}
+\pyq{BCS602 June/July 2025 Q.1a / 7M}
+
+\begin{intuitionbox}{Intuition: Why Machine Learning Is Not Magic}
+Even powerful computers fail if a puzzle has infinitely many ambiguous answers, if the training dataset is full of typos, or if a model memorizes answers instead of understanding patterns (like a student who memorizes exact textbook numbers and fails when exam numbers change).
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Well-Posed vs.\ Ill-Posed Problems:} Computers solve only \textit{well-posed} specifications having unique verifiable answers. Consider TB Table 1.3 where $(x_1, x_2) \to y$ gives $(1,1)\!\to\!1,\ (2,1)\!\to\!2,\ (3,1)\!\to\!3,\ (4,1)\!\to\!4,\ (5,1)\!\to\!5$: both $y = x_1 \times x_2$, $y = x_1 + x_2 - 1$, and $y = x_1^{x_2}$ fit identically! Without extra constraints or training data, the problem is \textbf{ill-posed}.
+  \item \textbf{Huge High-Quality Data Demand:} ML models degrade severely when training data is small, noisy, missing, imbalanced, or biased.
+  \item \textbf{High Computation Cost:} Deep architectures on Big Data demand expensive parallel GPUs or Tensor Processing Units (TPUs).
+  \item \textbf{Algorithm Selection \& Tuning Complexity:} Picking the right model family, features, and hyperparameters across competing methods requires extensive benchmarking.
+  \item \textbf{Bias--Variance Tradeoff (Overfitting vs.\ Underfitting):} \textbf{Overfitting} (high variance) memorizes training noise and fails on new test data; \textbf{Underfitting} (high bias) uses an overly rigid model that fails even on training data.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{The 6-Phase CRISP-DM Machine Learning Process [1.6]}
+\pyq{BCS602 June/July 2025 Q.2a / 7M, Dec25 Q.1a / 6M}
+
+\begin{intuitionbox}{Intuition: A Factory Assembly Line for ML Projects}
+Successful ML projects don't begin by importing libraries and coding a neural network on minute one. Like building a bridge, teams follow the industry-standard \textbf{CRISP-DM} (Cross-Industry Standard Process for Data Mining) workflow across six structured phases so real business problems actually get solved!
+\end{intuitionbox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m1_ml_process.png}
+  \caption{The 6-Phase CRISP-DM Machine Learning Process (TB Fig.\ 1.11).}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Understand the Business:} Define exact organizational goals, constraints, success criteria, and how ML addresses the problem.
+  \item \textbf{Understand the Data:} Collect raw datasets, inspect schemas/attribute types, explore visual distributions, and spot quality problems.
+  \item \textbf{Data Preprocessing:} Clean dirty/missing rows, smooth outliers, transform/normalize variables, and select features to prepare model-ready inputs.
+  \item \textbf{Modeling:} Apply suitable ML algorithms (trees, regression, clustering, neural nets) to capture patterns and train candidate models.
+  \item \textbf{Model Evaluation:} Score models statistically (accuracy, MSE, ROC) and verify with domain experts that predictions align with reality.
+  \item \textbf{Deployment:} Integrate the validated model into live production systems and monitor performance continuously as new data arrives.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Real-World Applications of Machine Learning [1.7]}
+\pyq{BCS602 Dec25 Q.1a / 6M}
+
+\begin{intuitionbox}{Intuition: ML Already Shapes Your Daily Routine}
+Every morning when you check spam-filtered email, unlock your phone by face ID, ask Siri/Alexa about weather, track Uber's predicted arrival time, or browse Netflix recommendations, you are interacting with trained ML models!
+\end{intuitionbox}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{4.2cm}p{10.4cm}@{}}
+\toprule
+\textbf{Application Domain} & \textbf{Specific Machine Learning Use Cases (TB Table 1.4)} \\
+\midrule
+Business \& Marketing & Predicting bankruptcy, market basket analysis, churn prevention, targeted customer offers \\
+Banking \& Finance & Loan default risk assessment, credit card fraud detection, algorithmic trading \\
+Image Processing \& Security & Image search engines, face recognition, biometrics, object/license-plate detection \\
+Audio / Voice \& NLP & Alexa/Siri voice assistants, chatbots, sentiment analysis, Google Translate \\
+Telecom \& Web Services & Churn prediction, spam virus filtering, search ranking, recommendation engines (Amazon/Netflix) \\
+Medicine \& Healthcare & Disease/cancer symptom prediction, MRI/X-ray analysis, IBM Watson treatment support \\
+Games \& Scientific Domains & Chess, Go, Atari agents; galaxy classification, earthquake epicenter \& geological discovery \\
+\bottomrule
+\end{tabular}
+\caption{Survey of Real-World Machine Learning Applications}
+\end{table}
+
+%======================================================================
+\section{Understanding Data -- 1 (Chapter 2: 2.1--2.5)}
+%======================================================================
+
+\subsection{Big Data 6V's \& Types of Data [2.1.1]}
+\pyq{BIC703 Jun26 Q.1b / 8M} \pyq{BCS602 Model Q.2a / 10M, Dec25 Q.2a / 6M}
+
+\begin{intuitionbox}{Intuition: Why ``Big Data'' Is More Than Just Many Megabytes}
+Small spreadsheets fit comfortably on your laptop. \textbf{Big Data} (Petabytes $= 10^{15}$ bytes and Exabytes $= 10^{18}$ bytes) breaks single machines not merely because there is a lot of it (\textit{Volume}), but because it streams in live every millisecond (\textit{Velocity}), mixes text, video, and tables (\textit{Variety}), and contains messy noise (\textit{Veracity})!
+\end{intuitionbox}
+
+\textbf{Small Data vs.\ Big Data \& Storage Units:} Computers encode facts in binary (8 bits $= 1$ byte, $1\text{ KB}=1024\text{ bytes}$, MB, GB, TB, $1\text{ PB}=1000\text{ TB}$, $1\text{ EB}=1000\text{ PB}$). Small data fits single-computer memory, whereas Big Data demands distributed storage and parallel engines characterized by \textbf{6V's}:
+\begin{enumerate}
+  \item \textbf{Volume:} Massive quantity of data stored from social media, e-commerce, and IoT sensors.
+  \item \textbf{Velocity:} Rapid arrival speed requiring real-time ingestion and low-latency stream analytics.
+  \item \textbf{Variety:} Heterogeneity categorized along three axes: \textit{Form} (text, audio, video, tables), \textit{Function} (human speech, transactional logs, archives), and \textit{Source} (open public, social media, multimodal).
+  \item \textbf{Veracity:} Trustworthiness, noise, typos, and bias affecting quality. Key quality terms: \textbf{Precision} (closeness/repeatability of repeated measurements), \textbf{Bias} (systematic offset error), and \textbf{Accuracy} (closeness to true value).
+  \item \textbf{Validity:} Fitness and relevance of data for the specific analytical decision.
+  \item \textbf{Value:} Tangible business, scientific, or medical worth extracted from raw records.
+\end{enumerate}
+
+\textbf{Three Structural Types of Data:}
+\begin{itemize}
+  \item \textbf{Structured Data:} Organized cleanly in tables/matrices queryable via SQL:
+  \begin{enumerate}
+    \item \textit{Record Data:} Fixed attribute-column rows (e.g.\ patient/student tables).
+    \item \textit{Data Matrix:} Purely numerical multidimensional arrays suited for linear algebra operations.
+    \item \textit{Graph Data:} Nodes and edges representing networks (web hyperlinks, social friendships).
+    \item \textit{Ordered Data:} Attributes carrying an implicit sequence---\textit{Temporal} (timestamped logs/stock series), \textit{Sequence} (ordered positions without timestamps, e.g.\ DNA `-ATCG-`), and \textit{Spatial} (coordinates/maps).
+  \end{enumerate}
+  \item \textbf{Unstructured Data:} Accounts for $\sim 80\%$ of all data with no predefined schema: raw text documents, emails, videos, images, audio, and blogs.
+  \item \textbf{Semi-Structured Data:} Partially organized with self-describing tags/hierarchy rather than rigid relational rows: XML, JSON, and RSS feeds.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Data Storage \& Representation Formats [2.1.2]}
+
+\begin{intuitionbox}{Intuition: Choosing the Right Container for Your Dataset}
+A grocery shopping list fits on a sticky note (\textit{Flat File / CSV}); a bank serving millions of customers simultaneously needs an indexed vault (\textit{Relational / Transactional Database}); a weather station logging temperatures every second uses a specialized timeline log (\textit{Time-Series DB}); and modern web apps swap lightweight key-value cards (\textit{JSON}).
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Flat Files:} Simplest, cheapest ASCII/EBCDIC plain-text files suited only to small datasets (editing flat files easily alters mining pipelines):
+  \begin{itemize}
+    \item \textbf{CSV (Comma-Separated Values):} Uses commas `,` to separate values; first header row names columns; compatible with Excel \& Python Pandas.
+    \item \textbf{TSV (Tab-Separated Values):} Uses tab characters `\t` as delimiters so commas inside text fields never break columns.
+  \end{itemize}
+  \item \textbf{Database Systems (DBMS):} Combines data files + metadata + query/transaction managers for multi-user scale using \textbf{SQL} over relational tables (columns $=$ attributes, rows $=$ tuples):
+  \begin{itemize}
+    \item \textit{Transactional Databases:} Each record holds a transaction ID, timestamp, and item list for market-basket association mining.
+    \item \textit{Time-Series Databases:} Indexed strictly by chronological timestamps for hourly/daily logs and stock prices.
+    \item \textit{Spatial Databases:} Store geographic locations in either \textit{vector format} (points, lines, polygons) or \textit{raster format} (pixel bitmaps).
+  \end{itemize}
+  \item \textbf{Web, Markup \& Streaming Formats:} World Wide Web (WWW) HTML documents; \textbf{XML} (eXtensible Markup Language, human/machine tags); \textbf{JSON} (JavaScript Object Notation, compact web API interchange); \textbf{RSS} (syndication feeds); and continuous \textbf{Data Streams} (infinite high-velocity event flows).
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Big Data Analytics \& the Four Types of Analytics [2.2]}
+\pyq{BCS602 Dec25 Q.2a / 6M}
+
+\begin{intuitionbox}{Intuition: Looking in the Rear-View Mirror vs.\ Driving Forward}
+When a retail store checks sales, four escalating questions arise: ``What were our sales last month?'' (\textit{Descriptive}), ``Why did umbrella sales drop?'' (\textit{Diagnostic}), ``How many umbrellas will we sell next July?'' (\textit{Predictive}), and ``Exactly how many units should we order to maximize profit?'' (\textit{Prescriptive}).
+\end{intuitionbox}
+
+\textbf{Data Analysis vs.\ Data Analytics:} While often used interchangeably, \textbf{Data Analytics} encompasses the entire lifecycle (collection, preprocessing, and analysis) with strong emphasis on future forecasting, whereas \textbf{Data Analysis} is a subset analyzing historical data already collected.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{3.2cm}p{3.0cm}p{8.2cm}@{}}
+\toprule
+\textbf{Analytics Type} & \textbf{Core Question} & \textbf{Purpose \& ML Role (TB Section 2.2)} \\
+\midrule
+1.\ Descriptive & What happened? & Quantifies \& summarizes historical data using mean, counts, and charts (purely summary statistics, no inference). \\
+2.\ Diagnostic & Why did it happen? & Causal drill-down investigating root causes behind events (e.g.\ why a product stopped selling). \\
+3.\ Predictive & What will happen? & Applies ML algorithms on patterns to forecast future outcomes---the core focus of Machine Learning. \\
+4.\ Prescriptive & What should we do? & Goes beyond prediction to recommend optimal action plans that mitigate risks and maximize reward. \\
+\bottomrule
+\end{tabular}
+\caption{Four Levels of Data Analytics}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Big Data Analytics Framework \& Processing Architectures [2.3]}
+
+\begin{intuitionbox}{Intuition: How Enterprise Data Flows From Sensors to Executive Dashboards}
+Think of a four-story factory: Ground Floor receives trucks and cleans crates (\textit{Connection / ETL}); Second Floor stores goods in organized aisles (\textit{Management}); Third Floor manufactures insights using cloud supercomputers (\textit{Analytics}); Top Floor displays clean charts to managers (\textit{Presentation}).
+\end{intuitionbox}
+
+Every layered Big Data framework contains four standard layers:
+\begin{enumerate}
+  \item \textbf{Data Connection Layer:} Ingests raw data from heterogeneous sources via \textbf{ETL (Extract, Transform, Load)} connectors.
+  \item \textbf{Data Management Layer:} Enables parallel queries and read/write orchestration via either \textit{data-in-place} processing or structured \textit{data warehouses}.
+  \item \textbf{Data Analytic Layer:} Executes statistical analysis, ML model construction, and validation using three major computing paradigms (TB Box 2.1):
+  \begin{itemize}
+    \item \textbf{Cloud Computing:} Pay-per-use internet infrastructure delivering \textbf{SaaS} (Software), \textbf{PaaS} (developer platforms), and \textbf{IaaS} (virtual machines/storage) across \textit{Public, Private, Community, and Hybrid} deployments.
+    \item \textbf{Grid Computing:} Parallel distributed cluster uniting loosely coupled idle computers via middleware to tackle huge split jobs.
+    \item \textbf{HPC (High-Performance Computing):} Tightly coupled supercomputers (compute nodes + high-speed network + storage) solving massive intensive tasks.
+  \end{itemize}
+  \item \textbf{Presentation Layer:} Dashboards and interactive visualizations displaying analytical insights.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Data Collection Quality Criteria \& Data Sources [2.3.1]}
+\pyq{BCS602 Dec25 Q.2b / 8M}
+
+\begin{intuitionbox}{Intuition: Fresh Groceries Make Better Meals}
+Data scientists spend the majority of project time gathering quality datasets because no clever algorithm can rescue biased or outdated data. Good data is fresh, unbiased, and rich enough that an engineer immediately understands what each field measures.
+\end{intuitionbox}
+
+\textbf{Three Criteria of ``Good Data'':}
+(1) \textbf{Timeliness:} Data must be current and up-to-date rather than stale or obsolete;
+(2) \textbf{Relevancy:} Attributes must directly apply to the target task without missing crucial predictors or sampling bias;
+(3) \textbf{Knowledge About Data:} Features must be clearly documented, interpretable, and self-sufficient for domain engineers.
+
+\textbf{Three Broad Data Sources:}
+(1) \textbf{Open / Public Data:} Copyright-free repositories like government census records, digital libraries, genomic databases, and anonymized healthcare archives;
+(2) \textbf{Social Media Data:} Huge real-time text/link streams from Twitter/X, Facebook, YouTube, and Instagram;
+(3) \textbf{Multimodal Data:} Heterogeneous datasets combining text, images, audio, and video simultaneously (e.g.\ web pages, diagnostic scans + doctor notes).
+
+%----------------------------------------------------------------------
+\subsection{Data Preprocessing: Cleaning Dirty Data \& Missing Values [2.3.2a]}
+\pyq{BIC703 Dec25/Jan26 Q.2a / 10M} \pyq{BCS602 Model Q.2b / 10M, Jun25 Q.2b / 7M}
+
+\begin{intuitionbox}{Intuition: Tidying Up Corrupted Records Before Training}
+Real-world clinical tables often read `Age = 136`, `Salary = -1500`, `DoB = 5` mixed with `10/10/1980`, or leave blank `**` cells. Leaving those bugs untouched pushes regression slopes and distances wildly off track! \textbf{Data Wrangling / Cleaning} fixes corrupted tuples systematically.
+\end{intuitionbox}
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clccclp{4.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Name} & \textbf{Age} & \textbf{Date of Birth} & \textbf{Fever} & \textbf{Salary} & \textbf{Anomaly Identified} \\
+\midrule
+1 & John & 21 & Low & -- & $-1500$ & Negative salary \& shifted column \\
+2 & Andre & 36 & High & -- & Yes & Type mismatch (`Yes` in salary) \\
+3 & David & 5 & 10/10/1980 & Low & ** & Missing value (`**`), age vs.\ DoB mismatch \\
+4 & Raju & 136 & High & -- & Yes & Impossible outlier age (`136`) \\
+\bottomrule
+\end{tabular}
+\caption{Illustration of Real-World ``Dirty'' Clinical Data (TB Table 2.1)}
+\end{table}
+
+\textbf{Types of Dirty Data:} Incomplete/missing entries, noise (random distortion), outliers (legitimate or erroneous extreme deviations), inconsistent formatting/units, and duplicate tuples.
+
+\textbf{Six Techniques for Missing Data Imputation:}
+\begin{enumerate}
+  \item \textbf{Ignore the Tuple:} Delete incomplete rows (effective only when missing rate is tiny or the class label itself is absent).
+  \item \textbf{Manual Domain Fill:} Ask domain experts to fill blanks manually (accurate, impractical for huge tables).
+  \item \textbf{Global Constant Fill:} Replace blanks with `"Unknown"` or `Infinity` (easy, but algorithms may misinterpret the dummy constant as an authentic pattern).
+  \item \textbf{Attribute Mean / Median:} Fill blank numerical cells using the column's overall mean (normal data) or median (skewed data).
+  \item \textbf{Class-Conditional Mean:} Compute mean only across records belonging to the \textit{same target class} (far more accurate than global average).
+  \item \textbf{Predictive Model Imputation:} Train Regression, Decision Trees, or Na\"ive Bayes to predict missing entries from correlated columns.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Noise Removal (Binning) \& Transformations (Min-Max, Z-Score) [2.3.2b]}
+\pyq{BIC703 Dec25/Jan26 Q.2b / 10M} \pyq{BCS602 Dec25 Q.1c,2c / 12M}
+
+\begin{intuitionbox}{Intuition: Smoothing Bumpy Sensor Readings \& Putting Attributes on One Scale}
+Binning acts like rounding jittery thermometer spikes inside buckets so tiny fluctuations wash out. Meanwhile, \textbf{Normalization (Min-Max / Z-Score)} solves the scale problem: if `CGPA` runs from $0$--$10$ and `Salary` runs from $0$--$100{,}000$, Euclidean distance in $k$-NN ignores `CGPA` unless both columns are scaled onto a level playing field!
+\end{intuitionbox}
+
+\subsubsection*{Worked Example 2.1: Noise Removal via Equal-Frequency Binning \pyq{BIC703 Dec25/Jan26 Q.2b / 10M}}
+\textbf{Algorithm:} Sort data ascending, partition into bins of equal size $m$, and smooth values inside each bin using (a) \textit{Bin Means}, (b) \textit{Bin Medians}, or (c) \textit{Bin Boundaries} (replace each value by its nearest bin endpoint).
+
+\begin{itemize}
+  \item \textbf{BIC703 Dec25 Q.2b Dataset ($N=8$):} $S = \{12, 14, 19, 22, 26, 28, 31, 34\}$, bin size $3$:
+  \begin{enumerate}
+    \item \textbf{Partitioned Bins:} Bin 1 $= [12, 14, 19]$; \quad Bin 2 $= [22, 26, 28]$; \quad Bin 3 $= [31, 34]$.
+    \item \textbf{Smoothing by Bin Means:} Means are $\frac{12+14+19}{3}=\mathbf{15.0}$, $\frac{22+26+28}{3}=\mathbf{25.33}$, $\frac{31+34}{2}=\mathbf{32.5}$:
+    \[
+      \text{Bin 1: } [15,\ 15,\ 15], \qquad \text{Bin 2: } [25.33,\ 25.33,\ 25.33], \qquad \text{Bin 3: } [32.5,\ 32.5].
+    \]
+    \item \textbf{Smoothing by Bin Boundaries:} Compare distance to lower vs.\ upper endpoint (e.g.\ $14$ is closer to $12$ than $19$; $26$ is closer to $28$ than $22$):
+    \[
+      \text{Bin 1: } [12,\ 12,\ 19], \qquad \text{Bin 2: } [22,\ 28,\ 28], \qquad \text{Bin 3: } [31,\ 34].
+    \]
+  \end{enumerate}
+  \item \textit{Textbook Ex.\ 2.1 Footnote:} TB pp.\ 31--32 lists 10 numbers including $5$ in the problem text, then groups 9 values $[12,14,19]$, $[22,24,26]$, $[28,31,32]$ (replacing $34$ with $32$), yielding means $[15,15,15]$, $[24,24,24]$, $[30.33,30.33,30.33]$ and boundaries $[12,12,19]$, $[22,22,26]$, $[28,32,32]$.
+\end{itemize}
+
+\begin{formulabox}{Min-Max Normalization (Eq.\ 2.1) \& Z-Score Standardization (Eq.\ 2.2)}
+\begin{enumerate}
+  \item \textbf{Min-Max Normalization:} Maps value $V$ from $[\min, \max]$ linearly into $[\text{new\_min}, \text{new\_max}]$ (typically $[0, 1]$):
+  \[
+    V_{\text{new}} = \frac{V - \min}{\max - \min}\bigl(\text{new\_max} - \text{new\_min}\bigr) + \text{new\_min}.
+  \]
+  \textbf{Worked Ex.\ 2.2 (TB p.\ 32--33):} Normalize $V = \{88, 90, 92, 94\}$ ($\min=88, \max=94$, range $=6$) to $[0,1]$:
+  \[
+    88 \mapsto \frac{0}{6}=\mathbf{0}, \qquad 90 \mapsto \frac{2}{6}=\mathbf{0.3333}, \qquad 92 \mapsto \frac{4}{6}=\mathbf{0.6667}, \qquad 94 \mapsto \frac{6}{6}=\mathbf{1.0}.
+  \]
+  \textit{(Erratum Note: TB p.\ 33 truncates $4/6$ to $0.66$ instead of $0.6667 \approx 0.67$.)}
+
+  \item \textbf{Z-Score Standardization:} Centers distribution at mean $\mu=0$ with unit SD $\sigma=1$:
+  \[
+    Z = \frac{V - \mu}{\sigma}.
+  \]
+  \textbf{Worked Ex.\ 2.3 (TB p.\ 33):} For $V = \{10, 20, 30\}$ ($\mu = 20$, sample $\sigma_{\text{ddof}=1} = 10$):
+  \[
+    Z(10) = \frac{10-20}{10} = \mathbf{-1}, \qquad Z(20) = \frac{20-20}{10} = \mathbf{0}, \qquad Z(30) = \frac{30-20}{10} = \mathbf{+1}.
+  \]
+  \textit{Limitation:} Z-scores are sensitive to extreme outliers because $\mu$ and $\sigma$ both shift; values with $|Z| > 3$ are flagged as statistical outliers.
+\end{enumerate}
+\end{formulabox}
+
+%----------------------------------------------------------------------
+\subsection{Descriptive Statistics, EDA \& Measurement Scales [2.4]}
+\pyq{BIC703 Jun26 Q.2a / 8M} \pyq{BCS/BIS602 Make-Up Q.1b / 10M}
+
+\begin{intuitionbox}{Intuition: Why You Cannot Average Blood Types or Divide Celsius Temperatures}
+Even though Patient ID `101` and `202` are written with digits, averaging two Patient IDs to get `151.5` makes zero sense! Knowing each attribute's \textbf{measurement scale} tells you immediately which math operations ($=, <, +, \div$) and charts are valid.
+\end{intuitionbox}
+
+\textbf{Exploratory Data Analysis (EDA) \& Descriptive Statistics:}
+Descriptive statistics summarizes, organizes, and plots datasets to reveal structure before feeding algorithms---forming the backbone of EDA alongside visualization. Datasets comprise collections of objects described by attributes/features.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m1_datatypes_clean.png}
+  \caption{Hierarchy of Measurement Scales in Descriptive Statistics (TB Fig.\ 2.1).}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.5cm}p{2.3cm}p{3.2cm}p{3.0cm}p{3.8cm}@{}}
+\toprule
+\textbf{Scale} & \textbf{Category} & \textbf{Allowed Operators} & \textbf{Valid Summary} & \textbf{Textbook Example} \\
+\midrule
+\textbf{Nominal} & Categorical & Equality ($=, \ne$) & Mode, counts & Patient ID, Blood Group \\
+\textbf{Ordinal} & Categorical & Order ($=, <, >$) & Median, percentiles & Fever (Low $<$ Med $<$ High) \\
+\textbf{Interval} & Numerical & Differences ($+, -$) & Mean, SD (no true 0) & Temperature ($^\circ$C), Year \\
+\textbf{Ratio} & Numerical & All ($=, <, +, -, \times, /$) & Mean, SD, Geometric Mean & Age, Weight, Marks (true 0) \\
+\bottomrule
+\end{tabular}
+\caption{Complete Summary of Nominal, Ordinal, Interval, and Ratio Data Types}
+\end{table}
+
+\textbf{Two Additional Data Classifications:}
+(1) \textbf{Discrete vs.\ Continuous:} Discrete data takes countable integer values (e.g.\ employee count, test scores); Continuous data takes fractional real measurements in an interval (e.g.\ weight, height, $12.5$ years).
+(2) \textbf{Dimensionality:} \textbf{Univariate} (1 variable), \textbf{Bivariate} (2 variables), and \textbf{Multivariate} ($\ge 3$ variables).
+
+%----------------------------------------------------------------------
+\subsection{Univariate Data Visualization Aids [2.5.1]}
+\pyq{BIC703 Jun26 Q.2c / 4M} \pyq{BCS602 June/July 2025 Q.1b / 7M}
+
+\begin{intuitionbox}{Intuition: Picking the Right Chart for a Single Column}
+Look at an Excel table of 100 student marks---numbers blur together quickly. A simple chart lets our visual cortex spot clusters, mode peaks, and outliers in half a second.
+\end{intuitionbox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth]{m1_univariate_charts.png}
+  \caption{Univariate Visualization Aids: Bar Chart, Pie Chart, Histogram, and Dot Plot (TB Figs.\ 2.3--2.6).}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Bar Chart:} Draws discrete vertical/horizontal bars whose heights equal frequency counts or attribute values (ideal for nominal/discrete categories like marks for IDs `1--5`).
+  \item \textbf{Pie Chart:} Slices a circle into proportional percentage wedges (e.g.\ $20\%$ scored $22$, $30\%$ scored $90$), illustrating relative part-to-whole composition.
+  \item \textbf{Histogram:} Groups continuous numerical values into contiguous adjacent intervals (e.g.\ `0--25, 25--50, 50--75, 75--100`) with zero gaps between bars, revealing mode peaks and tail skewness.
+  \item \textbf{Dot Plot:} Plots individual data points cleanly over student IDs without wide solid bars, keeping dense charts uncluttered so outliers stand out immediately.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Measures of Central Tendency: Mean, Median \& Mode [2.5.2]}
+\pyq{BIC703 Jun26 Q.2b / 8M, Dec25/Jan26 Q.2b / 10M} \pyq{Make-Up Q.2b / 10M}
+
+\begin{intuitionbox}{Intuition: One Number Representing a Whole Crowd---And Why Mean Alone Can Lie}
+If four interns earn Rs.\ 20,000 and one CEO earns Rs.\ 9,20,000, the arithmetic mean salary is Rs.\ 2,00,000---misleading everyone! That is why statisticians combine three complementary centers: Mean (balance point), Median (outlier-proof middle), and Mode (most common).
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Arithmetic Mean ($\bar{x}$), Weighted Mean \& Geometric Mean (Eqs.\ 2.3--2.6):}
+  \[
+    \bar{x} = \frac{1}{N} \sum_{i=1}^{N} x_i, \qquad
+    \text{Geometric Mean} = \left(\prod_{i=1}^{N} x_i\right)^{1/N} = \text{antilog}\!\left(\frac{\sum \log(x_i)}{N}\right).
+  \]
+  \textit{Examples:} Arithmetic mean of $\{10, 20, 30\} = \frac{60}{3} = 20$. Geometric mean of $\{6, 8\} = \sqrt{48} = 6.928$. Weighted mean multiplies values by domain importance weights. Arithmetic mean is sensitive to extreme outliers.
+
+  \item \textbf{Median (Eq.\ 2.7):}
+  Middle value after sorting data ascending (if $N$ is even, average the two middle observations). Completely robust to outliers! For continuous grouped intervals:
+  \[
+    \text{Median} = L_1 + \frac{\frac{N}{2} - cf}{f} \times i,
+  \]
+  where $L_1$ is lower class limit, $cf$ is cumulative frequency preceding median class, $f$ is median class frequency, and $i$ is class width.
+
+  \item \textbf{Mode:}
+  Most frequently occurring observation (works cleanly on nominal categorical data too). Datasets may be \textit{unimodal}, \textit{bimodal} (two modes), or \textit{trimodal}.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Measures of Dispersion: Range, SD, Quartiles, IQR \& Box Plots [2.5.3]}
+\pyq{BIC703 Dec25/Jan26 Q.1b / 10M, Jun26 Q.2b / 8M} \pyq{BCS602 Jun25 Q.1c,2c / 12M}
+
+\begin{intuitionbox}{Intuition: Two Classes With the Same Average Can Look Completely Different}
+Dataset A `{10, 20, 30}` and Dataset B `{10, 50, 0}` both have the exact same mean ($20$)! Yet B swings wildly between `0` and `50`. \textbf{Dispersion measures} tell us how tightly packed or scattered points are around the center.
+\end{intuitionbox}
+
+\begin{enumerate}
+  \item \textbf{Range \& Sample Standard Deviation (Eq.\ 2.8):}
+  $\text{Range} = \max - \min$. Sample SD measures typical spread around mean (using $N-1$ Bessel correction for unbiased estimate):
+  \[
+    \sigma = \sqrt{\frac{\sum_{i=1}^{N} (x_i - \bar{x})^2}{N - 1}}.
+  \]
+
+  \item \textbf{Quartiles, Interquartile Range (IQR) \& Semi-IQR (Eqs.\ 2.9--2.11):}
+  Quartiles divide sorted data into 4 quarters: $Q_1$ (25th percentile), $Q_2$ (Median, 50th percentile), and $Q_3$ (75th percentile):
+  \[
+    \text{IQR} = Q_3 - Q_1, \qquad \text{SIQR} = \frac{1}{2}\text{IQR}.
+  \]
+  Points falling outside $[Q_1 - 1.5\cdot\text{IQR},\ Q_3 + 1.5\cdot\text{IQR}]$ are flagged as \textbf{Tukey outliers}.
+
+  \item \textbf{Worked Example 2.4 --- Patients' Ages IQR \pyq{BIC703 Dec25/Jan26 Q.1b / 10M}:}
+  Sorted ages ($N=9$): $\{12, 14, 19, 22, 24, 26, 28, 31, 34\}$.
+  \begin{itemize}
+    \item \textbf{Median ($Q_2$):} 5th item $= \mathbf{24}$.
+    \item \textbf{Lower Half ($<24$):} $\{12, 14, 19, 22\} \implies Q_1 = \frac{14 + 19}{2} = \mathbf{16.5}$.
+    \item \textbf{Upper Half ($>24$):} $\{26, 28, 31, 34\} \implies Q_3 = \frac{28 + 31}{2} = \mathbf{29.5}$.
+    \item \textbf{IQR \& SIQR:} $\text{IQR} = 29.5 - 16.5 = \mathbf{13.0}$, \quad $\text{SIQR} = \frac{1}{2}(13.0) = \mathbf{6.5}$.
+    \item \textbf{Outlier Fences:} $[-3.0,\ 49.0] \implies$ zero outliers present.
+  \end{itemize}
+
+  \item \textbf{5-Point Summary \& Box Plot (Worked Example 2.5) \pyq{BCS602 Jun25 Q.2c / 6M}:}
+  Data $\{13, 11, 2, 3, 4, 8, 9\}$ sorted $\to \{2, 3, 4, 8, 9, 11, 13\}$ ($N=7$):
+  \[
+    \text{5-Point Summary} = \langle \text{Min}=\mathbf{2},\ Q_1=\mathbf{3},\ \text{Median}=\mathbf{8},\ Q_3=\mathbf{11},\ \text{Max}=\mathbf{13} \rangle.
+  \]
+  In a Box-and-Whisker plot (Fig.\ \ref{fig:m1_skew_box}, right), the rectangular box spans $Q_1$ to $Q_3$ (central $50\%$ bulk), the horizontal line marks $Q_2$ (if off-center, distribution is skewed), and whiskers extend to Min and Max.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m1_skew_box.png}
+  \caption{Left: Positive vs.\ Negative Skewness Shapes (TB Fig.\ 2.8). Right: Box Plot for Example 2.5 (TB Fig.\ 2.7).}
+  \label{fig:m1_skew_box}
+\end{figure}
+
+%----------------------------------------------------------------------
+\subsection{Distribution Shape (Skewness, Kurtosis, MAD, CV) \& Special Plots [2.5.4--2.5.5]}
+
+\begin{intuitionbox}{Intuition: Seeing Symmetry, Heavy Tails \& Normality at a Glance}
+Even with mean and standard deviation known, we still want to check whether a curve leans left or right (\textit{Skewness}), whether extreme spikes produce fat tails (\textit{Kurtosis}), and whether data closely follows the classic Gaussian bell curve (\textit{Q-Q Plot}) before applying statistical models!
+\end{intuitionbox}
+
+\begin{formulabox}{Shape \& Robust Variability Formulas (Eqs.\ 2.12--2.16)}
+\begin{enumerate}
+  \item \textbf{Skewness (3rd-order asymmetry):} Zero for a symmetric Normal curve:
+  \[
+    \text{Pearson Skew}_2 = \frac{3(\mu - \text{median})}{\sigma}, \qquad
+    \text{Skewness} = \frac{1}{N} \sum_{i=1}^{N} \left(\frac{x_i - \mu}{\sigma}\right)^3.
+  \]
+  \textit{Positive skew (long right tail):} $\text{Mean} > \text{Median} > \text{Mode}$. \textit{Negative skew (long left tail):} $\text{Mean} < \text{Median} < \text{Mode}$.
+  \item \textbf{Kurtosis (4th-order peakedness / tail heaviness):} High kurtosis $\implies$ sharp peak \& outlier-heavy tails; low kurtosis $\implies$ light tails:
+  \[
+    \text{Kurtosis} = \frac{\sum_{i=1}^{N}(x_i - \bar{x})^4 / N}{\sigma^4} \qquad (\text{use } N-1 \text{ for bias correction}).
+  \]
+  \item \textbf{Mean Absolute Deviation (MAD) \& Coefficient of Variation (CV):}
+  \[
+    \text{MAD} = \frac{\sum_{i=1}^{N} |x_i - \mu|}{N} \quad (\text{robust to outliers}), \qquad
+    \text{CV} = \frac{\sigma}{\mu} \times 100\% \quad (\text{unit-free comparison}).
+  \]
+\end{enumerate}
+\end{formulabox}
+
+\textbf{Complete Python-Verified Worked Numerical for Shape, MAD \& CV:}
+Given univariate sample $S = \{10, 12, 14, 18, 26\}$ ($N = 5$):
+\begin{itemize}
+  \item Mean: $\mu = \frac{10+12+14+18+26}{5} = \frac{80}{5} = \mathbf{16.0}$.
+  \item Absolute deviations $|x_i - 16|$: $|10-16|=6,\ |12-16|=4,\ |14-16|=2,\ |18-16|=2,\ |26-16|=10 \implies \sum = 24 \implies \text{MAD} = \frac{24}{5} = \mathbf{4.80}$.
+  \item Squared deviations $(x_i - 16)^2$: $36 + 16 + 4 + 4 + 100 = 160 \implies \sigma_{\text{pop}} = \sqrt{160/5} = \mathbf{5.6569}$ and sample SD ($\text{ddof}=1$) $= \sqrt{160/4} = \mathbf{6.3246}$.
+  \item Coefficient of Variation ($\text{CV}_{\text{sample}}$) $= \frac{6.3246}{16.0} \times 100\% = \mathbf{39.53\%}$ ($\text{CV}_{\text{pop}} = \mathbf{35.36\%}$).
+  \item Skewness $= \frac{1}{5}\sum \left(\frac{x_i-16}{5.6569}\right)^3 = \mathbf{0.7955}$ (positive right tail), Kurtosis $= \frac{1}{5}\sum \left(\frac{x_i-16}{5.6569}\right)^4 = \mathbf{2.2625}$.
+\end{itemize}
+
+\textbf{Special Univariate Plots [2.5.5]:}
+\begin{enumerate}
+  \item \textbf{Stem-and-Leaf Plot (TB Fig.\ 2.9):} Retains exact digit precision by splitting numbers into leading \textit{stem} and trailing \textit{leaf}. For English marks $\{45, 60, 60, 80, 85\}$:
+  \begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}cl@{}}
+  \toprule
+  \textbf{Stem} & \textbf{Leaf} \\
+  \midrule
+  4 & 5 \\
+  5 & (empty) \\
+  6 & 0 \quad 0 \\
+  7 & (empty) \\
+  8 & 0 \quad 5 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Stem-and-Leaf Plot for English Marks (TB Fig.\ 2.9)}
+  \end{table}
+  \item \textbf{Normal Q-Q (Quantile-Quantile) Plot (Fig.\ \ref{fig:m1_qq}):} Scatter plot comparing sorted sample quantiles against theoretical Standard Normal quantiles. If data points lie closely along the $45^\circ$ straight reference line, the dataset follows a Normal distribution; systematic curves indicate skewness or non-normality.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.50\linewidth]{m1_qq_plot.png}
+  \caption{Normal Q-Q Plot Testing Normality of Marks Data (TB Fig.\ 2.10).}
+  \label{fig:m1_qq}
+\end{figure}
+
+\end{document}

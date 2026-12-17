@@ -1,0 +1,545 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{../assets/}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{pyqcol}{RGB}{165,35,35}
+\definecolor{boxbg}{RGB}{244,247,252}
+\definecolor{ansbg}{RGB}{248,252,248}
+\definecolor{tagbg}{RGB}{255,244,244}
+
+\newtcolorbox{qbox}[1]{
+  colback=tagbg, colframe=pyqcol, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.9pt
+}
+\newtcolorbox{algobox}[1]{
+  colback=boxbg, colframe=accent, fonttitle=\bfseries,
+  title={#1}, left=7pt, right=7pt, top=5pt, bottom=5pt, boxrule=0.8pt
+}
+\newtcolorbox{verdictbox}{
+  colback=ansbg, colframe=green!45!black, left=7pt, right=7pt, top=4pt, bottom=4pt, boxrule=0.7pt
+}
+
+\newcommand{\pyq}[1]{\textcolor{pyqcol}{\textbf{\small [#1]}}}
+
+\title{\vspace{-1.0cm}\textbf{VTU Machine Learning (BIC703) --- Module 4 PYQ Solution Bank}\\
+\large Full Exam-Ready Model Answers (Theory \& Numericals)}
+\author{Tier 1 Primary: \textbf{BIC703} (Dec.2025/Jan.2026 \& June/July 2026)\\
+Tier 2 Supplementary: Syllabus-Valid \textbf{BCS602} Papers (Excludes 21CS54)}
+\date{\vspace{-0.4cm}\small Bayesian Learning (Ch.\ 8) \quad|\quad Artificial Neural Networks (Ch.\ 10)}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+%======================================================================
+\section{Tier 1: Primary BIC703 Exam Questions (Merged \& Priority Ordered)}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q1: Types of Artificial Neural Networks (ANN) [10M / 8M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.8a --- 10M]} Explain the different types of Artificial Neural Networks with neat diagrams.\\
+\textbf{Also asked in:} \pyq{BIC703 June/July 2026 Q.8b --- 8M} \pyq{BCS602 Model Q.8a --- 10M} \pyq{Make-Up Q.8b --- 10M} \pyq{Dec.2025 Q.8a --- 8M}
+\end{qbox}
+
+\textbf{ANN Structural Overview:} An Artificial Neural Network (ANN) is represented as a weighted directed graph of artificial neurons arranged in three functional layer types: an \textbf{Input Layer} (receives raw attributes $x_1, \dots, x_n$), zero or more \textbf{Hidden Layers} (perform intermediate weighted summations and non-linear transformations), and an \textbf{Output Layer} (produces predictions). Different ANN types vary in topology, direction of signal flow, activation functions, and weight-update rules (Fig.\ \ref{fig:pyq_ann_types}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{m4_ann_types_clean.png}
+  \caption{Four Major Artificial Neural Network Topologies (TB Figs.\ 10.7--10.10).}
+  \label{fig:pyq_ann_types}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Feed Forward Neural Network (FFNN):}
+  Simplest topology where signals travel strictly in \textbf{one forward direction} (Input $\to$ Hidden $\to$ Output) without feedback cycles or loops. Can be single-layered (no hidden layer, linear binary perceptron) or multi-layered. Fast and easy to implement for linear/basic pattern classification, though unsuitable for temporal sequences.
+
+  \item \textbf{Fully Connected Neural Network (FCNN):}
+  Every neuron in each layer connects to \textit{every} neuron in the next layer via weighted edges. Dense all-to-all connectivity captures global interactions among all features, widely used in tabular classifiers and output heads of deep networks.
+
+  \item \textbf{Multi-Layer Perceptron (MLP):}
+  Contains an input layer, one or more hidden layers with non-linear activations, and an output layer, trained using bidirectional information flow: forward pass computes predictions, while error gradients flow \textbf{backward (Backpropagation)} to adjust hidden and output weights. Solves complex non-linear problems (e.g.\ XOR, speech, image, medical diagnosis), though computationally slower than single-layer FFNN.
+
+  \item \textbf{Feedback / Recurrent Neural Network (RNN):}
+  Features directed feedback loops routing outputs back to previous layers or the same layer's nodes. This grants dynamic internal memory to retain past context, making it essential for time-series forecasting, natural language processing, and speech modeling.
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q2: Activation Functions in Artificial Neural Networks [8M / 10M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.8a --- 8M]} Explain types of activation functions in ANN.\\
+\textbf{Also asked in:} \pyq{BCS602 Model Q.8b --- 10M} \pyq{June/July 2025 Q.8b --- 10M} \pyq{Make-Up Q.8a --- 10M} \pyq{Dec.2025 Q.8b --- 12M}
+\end{qbox}
+
+\textbf{Role of Activation Functions:} An activation function $f(\text{net})$ determines whether an artificial neuron fires based on its weighted input sum $\text{net} = \sum x_i w_i - \theta$ and introduces \textbf{non-linearity} so stacked layers can approximate complex curved decision boundaries (bounded typically to $(0,1)$ or $(-1,1)$).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{m4_activations.png}
+  \caption{Activation Function Curves (Linear Step, Sigmoid, Tanh, ReLU, Ramp).}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Identity (Linear) Function:} $f(x) = c\,x$ (range $(-\infty, +\infty)$). Outputs linearly proportional values without squashing; used in regression output layers.
+  \item \textbf{Binary Step Function:} $f(x) = 1$ if $x \ge \theta$ else $0$. Hard binary switch used in single-layer Perceptrons.
+  \item \textbf{Bipolar Step Function:} $f(x) = +1$ if $x \ge \theta$ else $-1$. Symmetric $\{-1,+1\}$ binary classifier threshold.
+  \item \textbf{Sigmoidal / Logistic Function:} $\sigma(x) = \frac{1}{1 + e^{-x}} \in (0,1)$. Smooth differentiable S-curve ideal for binary output probabilities; suffers from vanishing gradients for very large $|x|$.
+  \item \textbf{Bipolar Sigmoid:} $\sigma(x) = \frac{1 - e^{-x}}{1 + e^{-x}} \in (-1, +1)$. Zero-centered variant of logistic sigmoid.
+  \item \textbf{Hyperbolic Tangent ($\tanh$):} $\tanh(x) = \frac{2}{1 + e^{-2x}} - 1 \in (-1, +1)$. Zero-centered S-curve converging faster than standard sigmoid in hidden layers, though still subject to saturation.
+  \item \textbf{ReLU (Rectified Linear Unit):} $r(x) = \max(0, x)$ ($x$ for $x\ge 0$, $0$ for $x<0$). Default hidden-layer activation in modern deep networks because it prevents vanishing gradients on positive inputs and yields sparse activation.
+  \item \textbf{Softmax Function:} $s(x_i) = \frac{e^{x_i}}{\sum_{j=0}^{k} e^{x_j}} \in (0,1)$ with $\sum s(x_i) = 1$. Used in output layers for multi-class probability distributions.
+  \item \textbf{Ramp Function:} Bounded linear function returning $1$ ($x>1$), $x$ ($0\le x\le 1$), and $0$ ($x<0$).
+\end{enumerate}
+
+%----------------------------------------------------------------------
+\subsection{Q3: Perceptron Model, Algorithm \& Learning Theory [10M / 4M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.7a --- 10M]} Explain the Perceptron model with neat diagram and algorithm.\\
+\textbf{Related:} \pyq{BIC703 June/July 2026 Q.8c --- 4M} (Perceptron Learning Theory) \pyq{BCS602 Dec.2025 Q.8a(i) --- 4M}
+\end{qbox}
+
+\textbf{Overview:} Proposed by Frank Rosenblatt (1958), the \textbf{Perceptron} is the foundational supervised linear binary classifier that learns weights $w_1, \dots, w_n$ and threshold/bias automatically from training data (unlike McCulloch-Pitts' fixed manual weights).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m4_neurons_clean.png}
+  \caption{Biological Neuron Inspiration vs.\ Perceptron Weighted-Sum \& Step Threshold Model.}
+\end{figure}
+
+\textbf{Mathematical Formulation:} Given input vector $(x_1, \dots, x_n)$, weights $(w_1, \dots, w_n)$, and bias/threshold $\theta$:
+\[
+  \text{Net-sum} = \sum_{i=1}^{n} x_i w_i, \qquad f(x) = \text{Net-sum} - \theta, \qquad
+  Y_{\text{est}} = \begin{cases} 1 & \text{if } f(x) \ge 0 \\ 0 & \text{if } f(x) < 0 \end{cases}.
+\]
+
+\begin{algobox}{Perceptron Weight-Update Learning Algorithm (Algorithm 10.1)}
+Initialize weights $w_1, \dots, w_n$ randomly in $[-0.5, 0.5]$, choose bias $\theta$ and learning rate $\alpha \in (0,1]$. Repeat epochs until all training instances classify with zero error:
+\begin{enumerate}
+  \item \textbf{Weighted Sum:} Compute $\text{Net} = \sum_{i=1}^{n} x_i w_i - \theta$.
+  \item \textbf{Activation:} Compute predicted output $Y_{\text{est}} = 1$ if $\text{Net} \ge 0$, else $0$.
+  \item \textbf{Error Computation:} $e(t) = Y_{\text{desired}} - Y_{\text{est}}$.
+  \item \textbf{Weight Adaptation:} Update weights using $\Delta w_i = \alpha \cdot e(t) \cdot x_i$, \quad $w_i \leftarrow w_i + \Delta w_i$.
+\end{enumerate}
+\end{algobox}
+
+\textbf{Perceptron Learning Theory Highlights [4M]:} By the Perceptron Convergence Theorem, if the two classes are \textbf{linearly separable} (such as AND, OR, NAND), the Perceptron update rule is guaranteed to converge to a separating hyperplane in finitely many epochs. However, for linearly non-separable functions like \textbf{XOR} (Minsky \& Papert, 1969), no single line exists, motivating Multi-Layer Perceptrons (MLPs) and the continuous Delta Rule (gradient descent).
+
+%----------------------------------------------------------------------
+\subsection{Q4: Na\"ive Bayes Classification Numerical (Job Offer Dataset) [10M]}
+\begin{qbox}{PYQ Tag}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.7b --- 10M]} Assess a student's performance using Na\"ive Bayes algorithm with the 10-row Job Offer dataset provided in Q.6(b). Predict whether a student gets a job offer or not for test case $(\text{CGPA}\ge 9,\ \text{Interactiveness}=\text{Yes},\ \text{Practical Knowledge}=\text{Average},\ \text{Communication Skills}=\text{Good})$.
+\end{qbox}
+
+\textbf{Step 1 --- Prior Probabilities ($N = 10$ rows):}
+From the 10 training instances, 7 have \texttt{Job Offer = Yes} and 3 have \texttt{Job Offer = No}:
+\[
+  P(\text{Yes}) = \frac{7}{10} = 0.7, \qquad P(\text{No}) = \frac{3}{10} = 0.3.
+\]
+
+\textbf{Step 2 --- Conditional Likelihoods of All Attributes:}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Attribute} & \textbf{Value} & \textbf{Yes (out of 7)} & \textbf{No (out of 3)} & $P(v \mid \text{Yes})$ & $P(v \mid \text{No})$ \\
+\midrule
+CGPA & $\ge 9$ & 3 & 1 & $3/7$ & $1/3$ \\
+     & $\ge 8$ & 4 & 0 & $4/7$ & $0/3$ \\
+     & $< 8$   & 0 & 2 & $0/7$ & $2/3$ \\
+\midrule
+Interactiveness & Yes & 5 & 1 & $5/7$ & $1/3$ \\
+                & No  & 2 & 2 & $2/7$ & $2/3$ \\
+\midrule
+Practical Knowledge & Very good & 2 & 0 & $2/7$ & $0/3$ \\
+                    & Average   & 1 & 2 & $1/7$ & $2/3$ \\
+                    & Good      & 4 & 1 & $4/7$ & $1/3$ \\
+\midrule
+Communication Skills & Good     & 4 & 1 & $4/7$ & $1/3$ \\
+                     & Moderate & 3 & 0 & $3/7$ & $0/3$ \\
+                     & Poor     & 0 & 2 & $0/7$ & $2/3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 3 --- Posterior Computation for $E = (\ge 9,\ \text{Yes},\ \text{Average},\ \text{Good})$:}
+\begin{align*}
+  P(\text{Yes} \mid E) &\propto P(\ge 9 \mid \text{Yes})\cdot P(\text{Yes} \mid \text{Yes})\cdot P(\text{Avg} \mid \text{Yes})\cdot P(\text{Good} \mid \text{Yes})\cdot P(\text{Yes}) \\
+  &= \frac{3}{7} \times \frac{5}{7} \times \frac{1}{7} \times \frac{4}{7} \times \frac{7}{10} = \frac{60}{3430} = \mathbf{0.0175}.
+\end{align*}
+\begin{align*}
+  P(\text{No} \mid E) &\propto P(\ge 9 \mid \text{No})\cdot P(\text{Yes} \mid \text{No})\cdot P(\text{Avg} \mid \text{No})\cdot P(\text{Good} \mid \text{No})\cdot P(\text{No}) \\
+  &= \frac{1}{3} \times \frac{1}{3} \times \frac{2}{3} \times \frac{1}{3} \times \frac{3}{10} = \frac{2}{270} = \mathbf{0.0074}.
+\end{align*}
+\begin{verdictbox}
+\textbf{Final Answer:} Since $P(\text{Yes} \mid E) = 0.0175 > P(\text{No} \mid E) = 0.0074$, the candidate is predicted to get a \textbf{Job Offer = Yes}.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q5: Perceptron Design for Boolean AND Gate Numerical [10M]}
+\begin{qbox}{PYQ Tag}
+\textbf{[BIC703 Dec.2025/Jan.2026 Q.8b --- 10M]} Design a Perceptron that learns Boolean AND with initial weights $w_1 = 0.3,\ w_2 = 0.2$ (note Textbook Ex.\ 10.1 uses $w_2 = -0.2$), learning rate $\alpha = 0.2$, bias/threshold $\theta = 0.4$, step activation $f(x) = 1$ if $\text{Net} \ge 0$ else $0$. Show weight updates until desired AND outputs converge.
+\end{qbox}
+
+\textbf{Perceptron Rule:} $\text{Net} = x_1 w_1 + x_2 w_2 - \theta$, $Y_{\text{est}} = 1$ if $\text{Net} \ge 0$ else $0$, error $e = Y_{\text{des}} - Y_{\text{est}}$, and $w_i \leftarrow w_i + \alpha \cdot e \cdot x_i$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{m4_perceptron_xor.png}
+  \caption{Perceptron AND-Gate Network (TB Fig.\ 10.6) and Linear Separability Contrast.}
+\end{figure}
+
+\textbf{Part A --- Exact Solution for Printed Values ($w_1 = 0.3,\ w_2 = +0.2$):}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccccccl@{}}
+\toprule
+\textbf{Epoch} & $(x_1, x_2)$ & $Y_{\text{des}}$ & $\text{Net} = 0.3 x_1 + 0.2 x_2 - 0.4$ & $Y_{\text{est}}$ & $e$ & \textbf{Update} & $(w_1, w_2)$ \\
+\midrule
+1 & $(0,0)$ & 0 & $-0.4 < 0$ & 0 & $0$ & None & $(0.3,\ 0.2)$ \\
+  & $(0,1)$ & 0 & $-0.2 < 0$ & 0 & $0$ & None & $(0.3,\ 0.2)$ \\
+  & $(1,0)$ & 0 & $-0.1 < 0$ & 0 & $0$ & None & $(0.3,\ 0.2)$ \\
+  & $(1,1)$ & 1 & $+0.1 \ge 0$ & 1 & $0$ & \textbf{All outputs match!} & $\mathbf{(0.3,\ 0.2)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+With $w_2 = +0.2$, all 4 AND inputs are classified accurately in \textbf{Epoch 1} without any weight updates.
+
+\textbf{Part B --- Textbook Example 10.1 Variant ($w_1 = 0.3,\ w_2 = -0.2$, 4 Epochs):}
+To earn full 10M credit cleanly when examiners copy TB Example 10.1 expecting updates, also show the textbook trace starting at $w_2 = -0.2$:
+\begin{itemize}
+  \item \textbf{Epoch 1:} Inputs $(0,0),(0,1),(1,0)$ give $e=0$. Input $(1,1)$ gives $\text{Net} = 0.3 - 0.2 - 0.4 = -0.3 \implies Y_{\text{est}} = 0$, error $e = +1$. Update: $w_1 = 0.3 + 0.2(1)(1) = \mathbf{0.5}$, $w_2 = -0.2 + 0.2(1)(1) = \mathbf{0.0}$.
+  \item \textbf{Epoch 2:} $(0,0),(0,1)$ give $e=0$. Input $(1,0)$ gives $\text{Net} = +0.1 \implies e = -1 \implies w_1 = 0.5 - 0.2 = \mathbf{0.3},\ w_2 = 0.0$. Next $(1,1)$ gives $\text{Net} = -0.1 \implies e = +1 \implies w_1 = \mathbf{0.5},\ w_2 = \mathbf{0.2}$.
+  \item \textbf{Epoch 3:} $(1,0)$ gives $\text{Net} = +0.1 \implies e = -1 \implies w_1 = 0.5 - 0.2 = \mathbf{0.3},\ w_2 = \mathbf{0.2}$. Then $(1,1)$ gives $+0.1 \implies e = 0$.
+  \item \textbf{Epoch 4:} All 4 pairs yield $e = 0$. Converged final weights: $\mathbf{w_1 = 0.3,\ w_2 = 0.2}$.
+\end{itemize}
+
+%----------------------------------------------------------------------
+\subsection{Q6: Bayes Theorem Numerical (Volleyball Tournament) [8M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.7a --- 8M]} In a boys' volleyball tournament there are 50 players: (i) 10\% of players from School A fall sick; (ii) 5\% from School B fall sick; (iii) 60\% of players are from School A and 40\% from School B. A randomly chosen player is found sick. Find $P(\text{School A} \mid \text{Sick})$. \textit{(Note: TB Ex.\ 8.1 similarly asks $P(\text{Playing} \mid \text{Sick}) = 0.45$.)}
+\end{qbox}
+
+\textbf{Step 1 --- Define Events \& Prior/Conditional Probabilities:}
+Let $A$ denote the event that the player belongs to School A, $B$ denote School B, and $S$ denote the event that the player falls sick. From the problem statement:
+\[
+  P(A) = 0.60, \qquad P(B) = 0.40, \qquad P(S \mid A) = 0.10, \qquad P(S \mid B) = 0.05.
+\]
+Using the 50-player population directly verifies the frequency table below:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{School} & \textbf{Share} & \textbf{Players (out of 50)} & \textbf{Sick Rate $P(S \mid \cdot)$} & \textbf{Expected Sick Players} \\
+\midrule
+School A ($A$) & $60\%$ & $0.60 \times 50 = 30$ & $10\%$ ($0.10$) & $0.10 \times 30 = 3$ \\
+School B ($B$) & $40\%$ & $0.40 \times 50 = 20$ & $5\%$ ($0.05$)  & $0.05 \times 20 = 1$ \\
+\midrule
+\textbf{Total} & $100\%$ & $50$ & --- & $3 + 1 = 4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Step 2 --- Marginal Probability of Falling Sick (Law of Total Probability):}
+Since $\{A, B\}$ partitions the entire 50-player tournament:
+\[
+  P(S) = P(S \mid A)\,P(A) + P(S \mid B)\,P(B)
+  = (0.10)(0.60) + (0.05)(0.40) = 0.06 + 0.02 = \mathbf{0.08} \;\; (8\%).
+\]
+Equivalently, out of $50$ players, $4$ fall sick ($4 / 50 = 0.08$).
+
+\textbf{Step 3 --- Posterior Probability via Bayes Theorem:}
+\[
+  P(A \mid S) = \frac{P(S \mid A)\,P(A)}{P(S)} = \frac{0.10 \times 0.60}{0.08} = \frac{0.06}{0.08} = \mathbf{0.75} \;\; (75\%).
+\]
+\textit{Sanity Check:} $P(B \mid S) = \frac{0.05 \times 0.40}{0.08} = \frac{0.02}{0.08} = 0.25$, and $P(A \mid S) + P(B \mid S) = 0.75 + 0.25 = 1.00$ ($3$ of the $4$ sick players are from School A).
+
+\begin{verdictbox}
+\textbf{Final Answer:} $P(\text{School A} \mid \text{Sick}) = \mathbf{0.75}$ ($75\%$).
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q7: Probability-Based Learning, Bayes Theorem, MAP \& ML Rules [8M + 4M]}
+\begin{qbox}{Merged PYQ Tags}
+\textbf{[BIC703 June/July 2026 Q.7b --- 8M]} What is probability-based learning in ML? Explain how Bayes Theorem is used.\\
+\textbf{[BIC703 June/July 2026 Q.7c --- 4M]} What is the MAP rule in Bayes classification?\\
+\textbf{Also asked in:} \pyq{BCS602 Model Q.7a --- 8M} \pyq{June/July 2025 Q.8a --- 10M} \pyq{Make-Up Q.7b --- 10M}
+\end{qbox}
+
+\textbf{1. What is Probability-Based Learning? [4M]}
+Probability-based learning is a predictive framework that combines \textit{prior domain beliefs} with \textit{observed training evidence} to quantify classification uncertainty instead of emitting brittle yes/no rules. It handles two fundamental forms of ML uncertainty:
+\begin{itemize}
+  \item \textbf{Prior / Hypothesis Uncertainty:} Multiple hypotheses may remain consistent with limited training samples; Bayesian models weight hypotheses by plausibility.
+  \item \textbf{Observable / Label Noise:} Real-world data is corrupted by sensor noise or stochastic randomness; outputting probabilities $P(C_k \mid \mathbf{x})$ preserves calibrated confidence.
+\end{itemize}
+Key features include incremental learning (updating beliefs as each new data batch arrives) and robustness to noisy/missing attributes.
+
+\textbf{2. How Bayes Theorem Drives Classification [4M]:}
+Given candidate hypothesis $h \in H$ (or class label) and observed evidence $E$, Bayes Theorem updates prior belief into posterior belief:
+\[
+  P(h \mid E) = \frac{P(E \mid h)\,P(h)}{P(E)},
+\]
+where:
+\begin{itemize}
+  \item $P(h)$ (\textbf{Prior}): Initial belief about $h$ before seeing $E$ (e.g.\ base prevalence of a disease).
+  \item $P(E \mid h)$ (\textbf{Likelihood}): Probability of observing evidence $E$ assuming $h$ holds true.
+  \item $P(E)$ (\textbf{Marginal Evidence}): Normalizing denominator $\sum_{h'} P(E \mid h')P(h')$ ensuring posteriors sum to $1$.
+  \item $P(h \mid E)$ (\textbf{Posterior}): Revised probability of $h$ after accounting for $E$.
+\end{itemize}
+
+\textbf{3. MAP Hypothesis ($h_{\text{MAP}}$) \& ML Hypothesis ($h_{\text{ML}}$) [4M]:}
+When comparing candidate hypotheses across identical evidence $E$, the denominator $P(E)$ is constant across all $h \in H$ and drops out:
+\begin{itemize}
+  \item \textbf{MAP Rule:} Picks the most probable hypothesis incorporating both prior knowledge and likelihood:
+  \[
+    h_{\text{MAP}} = \arg\max_{h \in H} P(h \mid E) = \arg\max_{h \in H} \frac{P(E \mid h)\,P(h)}{P(E)} = \arg\max_{h \in H} P(E \mid h)\,P(h).
+  \]
+  \item \textbf{ML Rule (Uniform Priors):} If no prior preference exists ($P(h_1) = P(h_2) = \dots$), $P(h)$ also cancels, simplifying to:
+  \[
+    h_{\text{ML}} = \arg\max_{h \in H} P(E \mid h).
+  \]
+\end{itemize}
+
+%======================================================================
+\section{Tier 2: Syllabus-Valid BCS602 Numericals \& Additional Questions}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Q8: Gaussian Na\"ive Bayes for Continuous Attributes [12M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 Model QP Q.7b --- 12M]} Assess student performance using Na\"ive Bayes for continuous attributes (\texttt{CGPA} and \texttt{Interactiveness}) across the 10-row dataset (TB Table 8.13) for query $(\text{CGPA}=8.5,\ \text{Interactiveness}=\text{Yes})$.
+\end{qbox}
+
+\textbf{Step 1 --- Training Dataset (TB Table 8.13) \& Class Priors:}
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{S.No.} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+\textbf{CGPA} & 9.5 & 8.2 & 9.3 & 7.6 & 8.4 & 9.1 & 7.5 & 9.6 & 8.6 & 8.3 \\
+\textbf{Interactiveness} & Yes & No & No & No & Yes & Yes & Yes & No & Yes & Yes \\
+\textbf{Job Offer} & Yes & Yes & No & No & Yes & Yes & No & Yes & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+From the 10 rows ($7$ \textbf{Yes}, $3$ \textbf{No}):
+\[
+  P(\text{Job Offer}=\text{Yes}) = \frac{7}{10} = 0.70, \qquad P(\text{Job Offer}=\text{No}) = \frac{3}{10} = 0.30.
+\]
+
+\textbf{Step 2 --- Class Mean ($\mu$) and Sample Standard Deviation ($\sigma$, $\text{ddof}=1$) for Continuous CGPA:}
+Using $\mu = \frac{1}{n}\sum x_i$ and $\sigma = \sqrt{\frac{1}{n-1}\sum (x_i - \mu)^2}$:
+\begin{itemize}
+  \item \textbf{Class Yes ($n=7$):} Values $= \{9.5, 8.2, 8.4, 9.1, 9.6, 8.6, 8.3\}$ ($\text{sum} = 61.7$):
+  \[
+    \mu_{\text{Yes}} = \frac{61.7}{7} = \mathbf{8.8143}, \qquad
+    \sum (x_i - 8.8143)^2 = 2.0286, \qquad
+    \sigma_{\text{Yes}} = \sqrt{\frac{2.0286}{7-1}} = \sqrt{0.3381} = \mathbf{0.5815}.
+  \]
+  \item \textbf{Class No ($n=3$):} Values $= \{9.3, 7.6, 7.5\}$ ($\text{sum} = 24.4$):
+  \[
+    \mu_{\text{No}} = \frac{24.4}{3} = \mathbf{8.1333}, \qquad
+    \sum (x_i - 8.1333)^2 = 2.0467, \qquad
+    \sigma_{\text{No}} = \sqrt{\frac{2.0467}{3-1}} = \sqrt{1.0233} = \mathbf{1.0116}.
+  \]
+\end{itemize}
+
+\textbf{Step 3 --- Gaussian Density Evaluation at Query $\text{CGPA} = 8.5$:}
+Applying $P(x \mid C_k) = \frac{1}{\sigma_k\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu_k)^2}{2\sigma_k^2}\right)$:
+\begin{align*}
+  P(\text{CGPA}=8.5 \mid \text{Yes}) &= \frac{1}{0.5815\sqrt{2\pi}} \exp\!\left(-\frac{(8.5 - 8.8143)^2}{2(0.5815)^2}\right) = \frac{1}{1.4576}\exp(-0.1461) = \mathbf{0.5929}, \\
+  P(\text{CGPA}=8.5 \mid \text{No}) &= \frac{1}{1.0116\sqrt{2\pi}} \exp\!\left(-\frac{(8.5 - 8.1333)^2}{2(1.0116)^2}\right) = \frac{1}{2.5357}\exp(-0.0657) = \mathbf{0.3693}.
+\end{align*}
+
+\textbf{Step 4 --- Discrete \texttt{Interactiveness = Yes} Likelihoods \& Final Posteriors:}
+Counting rows with \texttt{Interactiveness = Yes}: $5$ out of $7$ in Class \textbf{Yes} ($5/7$), and $1$ out of $3$ in Class \textbf{No} ($1/3$).
+\begin{align*}
+  P(\text{Yes} \mid E) &\propto P(\text{CGPA}=8.5 \mid \text{Yes})\,P(\text{Yes} \mid \text{Yes})\,P(\text{Yes}) = 0.5929 \times \frac{5}{7} \times \frac{7}{10} = \mathbf{0.2964}, \\
+  P(\text{No} \mid E) &\propto P(\text{CGPA}=8.5 \mid \text{No})\,P(\text{Yes} \mid \text{No})\,P(\text{No}) = 0.3693 \times \frac{1}{3} \times \frac{3}{10} = \mathbf{0.0369}.
+\end{align*}
+\begin{verdictbox}
+\textbf{Final Answer:} Since $0.2964 > 0.0369$ (normalized confidence $\approx 88.9\%$), predicted \textbf{Job Offer = Yes}.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q9: Na\"ive Bayes Numericals --- Stolen Car \& Fruit Classification [10M / 12M]}
+\begin{qbox}{Tier 2 PYQ Tags}
+\textbf{[BCS602 June/July 2025 Q.7a --- 10M]} Using Na\"ive Bayes classifier, classify new car $(\text{Red},\ \text{SUV},\ \text{Domestic})$ from the 10-row Stolen Car table.\\
+\textbf{[BCS602 Dec.2025/Jan.2026 Q.7b --- 12M]} Classify fruit sample $\{\text{Yellow},\ \text{Sweet},\ \text{Long}\}$ using the 1000-sample Fruit table.
+\end{qbox}
+
+\textbf{Part A --- Stolen Car Classification ($E = \{\text{Color}=\text{Red},\ \text{Type}=\text{SUV},\ \text{Origin}=\text{Domestic}\}$):}
+\begin{table}[H]
+\centering\scriptsize
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{No.} & \textbf{Color} & \textbf{Type} & \textbf{Origin} & \textbf{Stolen?} \\
+\midrule
+1 & Red & Sports & Domestic & YES \\
+2 & Red & Sports & Domestic & NO \\
+3 & Red & Sports & Domestic & YES \\
+4 & Yellow & Sports & Domestic & NO \\
+5 & Yellow & Sports & Imported & YES \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{No.} & \textbf{Color} & \textbf{Type} & \textbf{Origin} & \textbf{Stolen?} \\
+\midrule
+6 & Yellow & SUV & Imported & NO \\
+7 & Yellow & SUV & Imported & YES \\
+8 & Yellow & SUV & Domestic & NO \\
+9 & Red & SUV & Imported & NO \\
+10 & Red & Sports & Imported & YES \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+From $10$ records ($5$ \textbf{YES}, $5$ \textbf{NO}), class priors are $P(\text{YES}) = 5/10 = 0.5$ and $P(\text{NO}) = 5/10 = 0.5$. Conditional likelihoods:
+\begin{itemize}
+  \item $P(\text{Red} \mid \text{YES}) = 3/5$, \quad $P(\text{SUV} \mid \text{YES}) = 1/5$, \quad $P(\text{Domestic} \mid \text{YES}) = 2/5$.
+  \item $P(\text{Red} \mid \text{NO}) = 2/5$, \quad $P(\text{SUV} \mid \text{NO}) = 3/5$, \quad $P(\text{Domestic} \mid \text{NO}) = 3/5$.
+\end{itemize}
+Multiplying likelihoods and prior:
+\begin{align*}
+  P(\text{YES} \mid E) &\propto \frac{3}{5}\times\frac{1}{5}\times\frac{2}{5}\times 0.5 = 0.048 \times 0.5 = \mathbf{0.0240}, \\
+  P(\text{NO} \mid E)  &\propto \frac{2}{5}\times\frac{3}{5}\times\frac{3}{5}\times 0.5 = 0.144 \times 0.5 = \mathbf{0.0720}.
+\end{align*}
+Since $0.0720 > 0.0240$, the car $(\text{Red, SUV, Domestic})$ is classified as \textbf{Stolen = NO}.
+
+\textbf{Part B --- Fruit Classification ($E = \{\text{Yellow},\ \text{Sweet},\ \text{Long}\}$):}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Fruit Class} & \textbf{Yellow} & \textbf{Sweet} & \textbf{Long} & \textbf{Class Total ($N$)} \\
+\midrule
+\textbf{Orange} & $350$ & $450$ & $0$   & $500$ ($P = 0.5$) \\
+\textbf{Banana} & $400$ & $300$ & $350$ & $400$ ($P = 0.4$) \\
+\textbf{Others} & $50$  & $100$ & $50$  & $100$ ($P = 0.1$) \\
+\midrule
+\textbf{Total}  & $800$ & $850$ & $400$ & $1000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+Computing class-conditional likelihood products:
+\begin{itemize}
+  \item \textbf{Orange:} $P(\text{Orange} \mid E) \propto \frac{350}{500}\cdot\frac{450}{500}\cdot\frac{0}{500}\cdot 0.5 = (0.70)(0.90)(0)(0.5) = \mathbf{0.0000}$ \textit{(zero-probability penalty from $\text{Long}=0$; Laplace smoothing avoids exact zero if needed)}.
+  \item \textbf{Banana:} $P(\text{Banana} \mid E) \propto \frac{400}{400}\cdot\frac{300}{400}\cdot\frac{350}{400}\cdot 0.4 = (1.00)(0.75)(0.875)(0.4) = \mathbf{0.2625}$.
+  \item \textbf{Others:} $P(\text{Others} \mid E) \propto \frac{50}{100}\cdot\frac{100}{100}\cdot\frac{50}{100}\cdot 0.1 = (0.50)(1.00)(0.50)(0.1) = \mathbf{0.0250}$.
+\end{itemize}
+\begin{verdictbox}
+\textbf{Final Verdicts:} Part A $\implies$ \textbf{NO (Not Stolen)}; \quad Part B ($0.2625 > 0.0250 > 0$) $\implies$ \textbf{Banana}.
+\end{verdictbox}
+
+%----------------------------------------------------------------------
+\subsection{Q10: Biological vs.\ Artificial Neuron \& McCulloch-Pitts Model [10M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS/BIS602 Make-Up Q.7a / Dec.2025 Q.8a --- 10M]} Compare biological neuron and artificial neuron. Illustrate the McCulloch-Pitts mathematical model with neat diagram and logic-gate design.
+\end{qbox}
+
+\textbf{1. Biological Neuron Architecture:}
+The human nervous system processes information via roughly $10^{11}$ interconnected biological neurons. Each biological neuron comprises four main functional structures: (1) \textbf{Dendrites} (branching fibers receiving electrochemical signals from neighbors), (2) \textbf{Soma / Cell Body} (integrates incoming potentials), (3) \textbf{Axon} (long output fiber firing action potentials when excitation crosses threshold), and (4) \textbf{Synapse} (chemical gap whose transmission strength adapts during biological learning).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{m4_neurons_clean.png}
+  \caption{Left: Biological Neuron. Right: McCulloch-Pitts Artificial Neuron Model.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3.0cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Biological Neuron} & \textbf{Artificial Neuron} \\
+\midrule
+Core Structure & Dendrites, Soma, Axon, Synapse & Inputs $x_i$, Weights $w_i$, Summation $\Sigma$, Activation $f(\cdot)$ \\
+Processing Speed & Millisecond ($\sim$ms) chemical firing & Nanosecond ($\sim$ns) electronic matrix ops \\
+Fault Tolerance & Graceful degradation when cells fail & Sensitive unless trained with regularization \\
+Memory Storage & Distributed synaptic plasticity & Explicit numerical weight \& bias matrices \\
+Power \& Scale & $\sim 20\,\text{W}$ for $\sim 10^{11}$ neurons & Hundreds of watts on GPUs/TPUs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{2. McCulloch-Pitts Mathematical Model (1943):}
+Receives inputs $x_1, x_2, \dots, x_n$ scaled by fixed synaptic weights $w_1, w_2, \dots, w_n$, computes the weighted \texttt{Net-sum}, and fires a binary threshold step $Y \in \{0, 1\}$:
+\[
+  \text{Net-sum} = \sum_{i=1}^{n} x_i w_i, \qquad
+  Y = f(\text{Net-sum}) = \begin{cases} 1 & \text{if } \sum_{i=1}^n x_i w_i \ge \theta \\ 0 & \text{if } \sum_{i=1}^n x_i w_i < \theta \end{cases}.
+\]
+\textbf{Example Design (Hand-Crafted Thresholds):}
+\begin{itemize}
+  \item \textbf{AND Gate ($w_1=1,\ w_2=1,\ \theta=2$):} Fires $1$ only for $(1,1)$ since $1(1)+1(1)=2 \ge 2$; all other inputs yield $\le 1 < 2 \implies 0$.
+  \item \textbf{OR Gate ($w_1=1,\ w_2=1,\ \theta=1$):} Fires $0$ only for $(0,0)$ ($0 < 1$); $(0,1),(1,0),(1,1)$ yield $\ge 1 \implies 1$.
+\end{itemize}
+\textit{Limitation:} Weights and thresholds must be selected manually (cannot learn automatically from errors) and cannot solve non-linearly separable gates such as XOR.
+
+%----------------------------------------------------------------------
+\subsection{Q11: Bayes Theorem \& Bayes Optimal Classifier (COVID+/- Numerical) [8M]}
+\begin{qbox}{Tier 2 PYQ Tag}
+\textbf{[BCS602 Dec.2025/Jan.2026 Q.7a --- 8M]} Explain Bayes Theorem and the Bayes Optimal Classifier with a worked numerical example.
+\end{qbox}
+
+\textbf{1. Motivation Beyond Single-Winner $h_{\text{MAP}}$:}
+Even though $h_{\text{MAP}}$ selects the single hypothesis with maximum posterior probability $P(h_i \mid T)$, trusting only one hypothesis ignores cases where several slightly weaker hypotheses unanimously support the opposite class. The \textbf{Bayes Optimal Classifier} achieves the theoretically minimum possible misclassification rate by taking a posterior-weighted vote across \textit{every} hypothesis $h_i \in H$:
+\[
+  \hat{y}_{\text{BOC}} = \arg\max_{c_j \in C} \sum_{h_i \in H} P(c_j \mid h_i)\,P(h_i \mid T).
+\]
+
+\textbf{2. Worked Numerical (TB Example 8.3 --- Medical Diagnosis):}
+Suppose hypothesis space $H = \{h_1, h_2, h_3, h_4\}$ predicts classes $C = \{\text{COVID}+,\ \text{COVID}-\}$ on a new patient with posterior probabilities given below:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Hypothesis $h_i$} & \textbf{Posterior $P(h_i \mid T)$} & $P(\text{COVID}+ \mid h_i)$ & $P(\text{COVID}- \mid h_i)$ \\
+\midrule
+$h_1$ & $0.3$ & $0$ & $1$ \\
+$h_2$ & $0.1$ & $1$ & $0$ \\
+$h_3$ & $0.2$ & $1$ & $0$ \\
+$h_4$ & $0.1$ & $1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Comparison of $h_{\text{MAP}}$ vs.\ Bayes Optimal Classifier:}
+\begin{itemize}
+  \item \textbf{MAP Prediction:} Highest individual posterior is $h_1$ ($0.3$), which predicts \textbf{COVID$-$}.
+  \item \textbf{Bayes Optimal Weighted Sum:}
+  \begin{align*}
+    \sum_{h_i \in H} P(\text{COVID}+ \mid h_i)\,P(h_i \mid T) &= 0(0.3) + 1(0.1) + 1(0.2) + 1(0.1) = \mathbf{0.4}, \\
+    \sum_{h_i \in H} P(\text{COVID}- \mid h_i)\,P(h_i \mid T) &= 1(0.3) + 0(0.1) + 0(0.2) + 0(0.1) = \mathbf{0.3}.
+  \end{align*}
+\end{itemize}
+\begin{verdictbox}
+\textbf{Verdict:} Since $0.4 > 0.3$, the \textbf{Bayes Optimal Classifier} predicts \textbf{COVID+} (overruling single-winner $h_{\text{MAP}}$).
+\end{verdictbox}
+
+\end{document}

@@ -1,0 +1,176 @@
+\documentclass[8.5pt,a4paper]{article}
+\usepackage[margin=0.38in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black]{hyperref}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=1pt,topsep=1.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+\definecolor{accent}{RGB}{24,74,140}
+\definecolor{warncol}{RGB}{165,35,35}
+\newtcolorbox{cbox}[1]{
+  colback=gray!4, colframe=accent, fonttitle=\bfseries\scriptsize,
+  title={#1}, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, boxrule=0.6pt,
+  before skip=3pt, after skip=3pt
+}
+\newtcolorbox{trapbox}[1]{
+  colback=red!3, colframe=warncol, fonttitle=\bfseries\scriptsize,
+  title={#1}, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, boxrule=0.6pt,
+  before skip=3pt, after skip=3pt
+}
+
+\begin{document}
+\begin{center}
+  {\large\textbf{VTU Machine Learning (BIC703) --- Master Formula \& Comparison Cram Sheet}}\\[1pt]
+  {\scriptsize Modules 1--5 Complete Exam Reference \quad|\quad Sridhar \& Vijayalakshmi (OUP) \quad|\quad Python-Verified}
+\end{center}
+\hrule
+\vspace{2pt}
+
+\begin{multicols}{2}
+
+\begin{cbox}{M1: ML Basics, Big Data, Preprocessing \& Dispersion}
+\begin{itemize}
+  \item \textbf{Tom Mitchell:} A program learns from Experience $E$ w.r.t.\ Task $T$ \& Performance $P$ if performance improves with $E$. Types: Supervised, Unsupervised, Semi-supervised, Reinforcement Learning.
+  \item \textbf{Knowledge Pyramid:} Data $\to$ Information $\to$ Knowledge $\to$ Intelligence $\to$ Wisdom.
+  \item \textbf{6 Vs of Big Data:} Volume, Velocity, Variety, Veracity, Validity, Value.
+  \item \textbf{4 Analytics:} Descriptive (What), Diagnostic (Why), Predictive (Future), Prescriptive (Action).
+  \item \textbf{CRISP-DM (6 Phases):} Business $\to$ Data $\to$ Preprocessing $\to$ Modeling $\to$ Evaluation $\to$ Deployment.
+  \item \textbf{Binning:} Sort data; partition into equal-frequency bins; smooth by Bin Mean, Median, or Boundaries.
+  \item \textbf{Min-Max:} $V' = \frac{V-\min}{\max-\min}(\text{new\_max}-\text{new\_min})+\text{new\_min}$.
+  \item \textbf{Z-Score:} $V' = \frac{V-\mu}{\sigma}$ ($|V'|>3 \implies$ outlier).
+  \item \textbf{5-Point Summary \& IQR:} $\langle\min, Q_1, \text{Med}, Q_3, \max\rangle$; $\text{IQR}=Q_3-Q_1$; $\text{SIQR}=\frac{1}{2}\text{IQR}$; outlier fences $[Q_1-1.5\,\text{IQR},\ Q_3+1.5\,\text{IQR}]$.
+  \item \textbf{Skewness, Kurtosis, MAD, CV:}
+  $S_k = \frac{3(\mu-\text{Med})}{\sigma}$; $\gamma_1 = \frac{1}{N}\sum\left(\frac{x_i-\mu}{\sigma}\right)^3$ ($>0$: right tail); $\gamma_2 = \frac{\sum(x_i-\bar{x})^4/N}{\sigma^4}$; $\text{MAD}=\frac{1}{N}\sum|x_i-\mu|$; $\text{CV}=\frac{\sigma}{\mu}\times 100\%$.
+  \item \textbf{Univariate Plots:} Box Plot, Stem-and-Leaf Plot, Histogram, Bar/Pie, Dot Plot, Normal Q-Q Plot.
+\end{itemize}
+\end{cbox}
+
+\begin{cbox}{M2: Multivariate, PCA/LDA, Version Space, Metrics \& MDL}
+\begin{itemize}
+  \item \textbf{Covariance \& Pearson $r$:}
+  $\text{Cov}(X,Y)=\frac{1}{N}\sum(x_i-\bar{x})(y_i-\bar{y})$; $r = \frac{\text{Cov}(X,Y)}{\sigma_X\sigma_Y} \in [-1,1]$.
+  \item \textbf{Probability Distributions:}
+  Bernoulli $p^x(1-p)^{1-x}$; Binomial $\binom{n}{k}p^k(1-p)^{n-k}$; Poisson $\frac{\lambda^k e^{-\lambda}}{k!}$; Normal $\mathcal{N}(\mu,\sigma^2)$.
+  \item \textbf{Linear Algebra:} Gaussian Elimination ($A\mathbf{x}=\mathbf{b}$); $A=LU$; \textbf{SVD:} $A=USV^T$ ($U$ eigvecs of $AA^T$, $V$ of $A^TA$, $\sigma_i=\sqrt{\lambda_i}$).
+  \item \textbf{PCA (5 Steps):} Standardize/Center $X-\mathbf{m}$; covariance matrix $C=\frac{1}{M}\sum(x_i-\mathbf{m})(x_i-\mathbf{m})^T$; solve $C\mathbf{v}=\lambda\mathbf{v}$; keep top $k$ eigenvectors; project $\mathbf{y}=A(x-\mathbf{m})$.
+  \item \textbf{LDA:} Maximize Fisher ratio $J(V)=\frac{V^T S_B V}{V^T S_W V} \implies \mathbf{v}=S_W^{-1}(\boldsymbol{\mu}_1-\boldsymbol{\mu}_2)$.
+  \item \textbf{Density Estimation:} Parametric MLE ($\max\sum\log p(x_i;\theta)$) \& EM (E-step responsibilities, M-step MLE); Non-parametric Parzen window $p(x)=\frac{k/n}{V}$.
+  \item \textbf{Find-S \& Candidate Elimination:} Find-S generalizes $S$ on $+$ examples only. CE updates $S$ (generalize on $+$, drop inconsistent) and $G$ (specialize on $-$, prune inconsistent). Hypothesis space of 7 binary + 1 ternary attr: $4^7\times 5 = 81,920$ syntactic ($3^7\times 4 + 1 = 8,749$ semantic).
+  \item \textbf{Confusion Metrics:} $\text{Sens/Recall}=\frac{TP}{TP+FN}$, $\text{Spec}=\frac{TN}{TN+FP}$, $\text{Prec}=\frac{TP}{TP+FP}$, $\text{Acc}=\frac{TP+TN}{N}$, $F_1=\frac{2PR}{P+R}$.
+  \item \textbf{MDL:} $\text{MDL}=L(h)+L(D\mid h) = -\log_2 p(\Theta)-\log_2 p(y\mid x,\Theta)$.
+\end{itemize}
+\end{cbox}
+
+\begin{cbox}{M3: Similarity, Regression \& Decision Trees}
+\begin{itemize}
+  \item \textbf{Standard \& Weighted $k$-NN:} Majority class of $k$ smallest Euclidean distances; Weighted $w_i = 1/d_i$, normalized $w_i' = w_i / \sum_{j=1}^k w_j$; sum weights per class.
+  \item \textbf{Nearest Centroid:} Compute class mean vector $\boldsymbol{\mu}_c$; assign query to $\arg\min_c \|\mathbf{x}-\boldsymbol{\mu}_c\|_2$.
+  \item \textbf{LWR:} $J(\beta)=\frac{1}{2}\sum w_i(h_\beta(x_i)-y_i)^2$, Gaussian kernel $w_i = \exp\!\left(-\frac{(x_i-x)^2}{2\tau^2}\right)$.
+  \item \textbf{Simple OLS:} $a_1 = \frac{\overline{xy}-\bar{x}\bar{y}}{\overline{x^2}-(\bar{x})^2}$, $a_0=\bar{y}-a_1\bar{x}$. \textbf{Matrix (SLR/MLR):} $\hat{\mathbf{a}}=(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{Y}$.
+  \item \textbf{Polynomial ($d=2$):} Normal equations solve:
+  {\footnotesize\[
+    \begin{bmatrix}n&\sum x&\sum x^2\\\sum x&\sum x^2&\sum x^3\\\sum x^2&\sum x^3&\sum x^4\end{bmatrix}\!
+    \begin{bmatrix}a_0\\a_1\\a_2\end{bmatrix}
+    = \begin{bmatrix}\sum y\\\sum xy\\\sum x^2y\end{bmatrix}.
+  \]}
+  \item \textbf{Logistic Regression:} $\log\frac{p}{1-p}=a_0+a_1 x$; $p(x)=\frac{1}{1+e^{-(a_0+a_1 x)}}$ ($\ge 0.5 \implies 1$).
+  \item \textbf{ID3:} $E(T)=-\sum p_i\log_2 p_i$, $\text{Gain}(A)=E(T)-\sum\frac{|A_j|}{|T|}E(A_j)$.
+  \item \textbf{C4.5:} $\text{Split\_Info}(T,A)=-\sum\frac{|A_j|}{|T|}\log_2\frac{|A_j|}{|T|}$, $\text{Gain\_Ratio}=\frac{\text{Gain}}{\text{Split\_Info}}$.
+  \item \textbf{CART:} $\text{Gini}(T)=1-\sum p_i^2$, $\Delta\text{Gini}=\text{Gini}(T)-\text{Gini}(T,A)$.
+  \item \textbf{Regression Tree:} $\text{SDR}(A) = \sigma(T) - \sum\frac{|A_j|}{|T|}\sigma(A_j)$ ($\sigma=$ sample SD).
+\end{itemize}
+\end{cbox}
+
+\begin{cbox}{M4: Bayesian Learning \& Artificial Neural Networks}
+\begin{itemize}
+  \item \textbf{Bayes Theorem:} $P(h|E)=\frac{P(E|h)P(h)}{P(E)}$; $h_{\text{MAP}}=\arg\max_h P(E|h)P(h)$; $h_{\text{ML}}=\arg\max_h P(E|h)$ (uniform priors).
+  \item \textbf{Bayes Optimal \& Gibbs:} $\hat{y}_{\text{BOC}}=\arg\max_{c_j}\sum_{h_i\in H} P(c_j|h_i)P(h_i|T)$; Gibbs error $\le 2\times$ Bayes Optimal.
+  \item \textbf{Na\"ive Bayes + Laplace:} $P(C_j|\mathbf{x}) \propto P(C_j)\prod_k P(x_k|C_j)$. Laplace smoothing adds $+1$ per count (scaled denominator $+V$) to stop zero-probability collapse.
+  \item \textbf{Gaussian NB:} $P(x_k|C_j)=\frac{1}{\sigma_{ij}\sqrt{2\pi}}\exp\!\left(-\frac{(x_k-\mu_{ij})^2}{2\sigma_{ij}^2}\right)$.
+  \item \textbf{McCulloch-Pitts:} $\text{Net}=\sum x_i w_i$; fire $1$ if $\text{Net}\ge\theta$ else $0$ (hand-crafted weights).
+  \item \textbf{Perceptron Rule:} $Y=\text{Step}(\sum x_i w_i - \theta)$; error $e=Y_{\text{des}}-Y_{\text{est}}$; $w_i \leftarrow w_i + \alpha\,e\,x_i$.
+  \item \textbf{XOR \& Delta Rule:} Single Perceptron fails XOR (not linearly separable; needs 1 hidden MLP layer). Squared error $E=\frac{1}{2}\sum(O_{\text{des}}-O_{\text{est}})^2$, $\Delta w_i = \eta\sum(O_{\text{des}}-O_{\text{est}})x_i$.
+  \item \textbf{9 Activations:} Identity $cx$, Binary/Bipolar Step, Sigmoid $\frac{1}{1+e^{-x}}$, Bipolar Sigmoid $\frac{1-e^{-x}}{1+e^{-x}}$, Ramp, $\tanh$, ReLU $\max(0,x)$, Softmax $\frac{e^{x_i}}{\sum e^{x_j}}$.
+  \item \textbf{4 ANN Types:} FFNN (0 hidden, acyclic), FCNN (all-to-all), MLP (fwd + backprop), Feedback/RNN (cyclic loops).
+\end{itemize}
+\end{cbox}
+
+\begin{cbox}{M5: Clustering \& Reinforcement Learning}
+\begin{itemize}
+  \item \textbf{Distances:} Euclidean $\sqrt{\sum(x_i-y_i)^2}$; Manhattan $\sum|x_i-y_i|$; Chebyshev $\max|x_i-y_i|$; Minkowski $(\sum|x_i-y_i|^r)^{1/r}$; Cosine $\frac{\mathbf{X}\cdot\mathbf{Y}}{\|\mathbf{X}\|\|\mathbf{Y}\|}$.
+  \item \textbf{Binary Proximity ($a=0\text{-}0,\ d=1\text{-}1$):} $\text{SMC}=\frac{a+d}{a+b+c+d}$, $\text{Jaccard } J=\frac{d}{b+c+d}$.
+  \item \textbf{Hierarchical Linkage:} Single $\min d(a,b)$; Complete $\max d(a,b)$; Average $\frac{1}{|C_i||C_j|}\sum\sum d(a,b)$.
+  \item \textbf{Mean-Shift:} $\mathbf{m}(\mathbf{x}) = \frac{1}{|S_h|}\sum_{\mathbf{x}_i\in S_h}(\mathbf{x}_i-\mathbf{x})$, $\mathbf{x}\leftarrow\mathbf{x}+\mathbf{m}(\mathbf{x})$.
+  \item \textbf{$k$-Means SSE \& Silhouette:} $\text{SSE}=\sum_{j=1}^k \sum_{\mathbf{x}\in C_j}\|\mathbf{x}-\mathbf{c}_j\|^2$ (Elbow picks $k$); $s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}\in[-1,1]$.
+  \item \textbf{DBSCAN \& CLIQUE:} Core ($\ge\text{MinPts}$ in $\epsilon$), Border, Noise; CLIQUE grid-quantizes + uses Apriori monotonicity for dense subspaces.
+  \item \textbf{RL Return \& MDP:} $G_t=\sum_{k=0}^\infty \gamma^k r_{t+k+1}$; Markov $P[s_{t+1}|s_t]=P[s_{t+1}|s_1..s_t]$; Chain $\mathbf{u}_{t+1}=\mathbf{u}_t P$.
+  \item \textbf{Bandit \& Bellman:} $Q_{k+1}=Q_k+\frac{1}{k+1}(r_{k+1}-Q_k)$ ($\varepsilon$-greedy); $v^*(s)=\max_a\sum_{s'} P_{ss'}^a[R_{ss'}^a+\gamma v^*(s')]$.
+  \item \textbf{MC vs TD(0):} MC updates end-of-episode w.\ $G_t$; TD(0) bootstraps online $r_{t+1}+\gamma V(s_{t+1})$.
+  \item \textbf{Q-Learning vs SARSA:}
+  Q-L: $Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_{a'}Q(s',a')-Q(s,a)]$;
+  SARSA: $Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma Q(s',a')-Q(s,a)]$.
+\end{itemize}
+\end{cbox}
+
+\begin{trapbox}{Verified Textbook \& QP Typo Traps (Don't Lose Easy Marks!)}
+\begin{itemize}
+  \item \textbf{M1 Binning (TB Ex.\ 2.1 vs BIC703 Q.2b):} BIC703 Q.2b gives 8 items (bins of 3,3,2); TB prints 10 items then bins 9 replacing 34 with 32.
+  \item \textbf{M2 Gaussian Elim (BCS602 Dec25 Q.3a):} $2x+3y+4z=11$ is inconsistent ($0z=4 \implies$ no solution).
+  \item \textbf{M2 Covariance Ex.\ 2.6--2.7:} Exact $r = 0.9811$ (TB prints $0.984$ by truncating $\sqrt{2}$ to $1.41$).
+  \item \textbf{M3 Logistic Ex.\ 5.7:} $z=1+8(60)=481 \implies y=1.0$ (Selected), \textit{not} TB's printed $1/2.271=0.44$.
+  \item \textbf{M3 Reg.\ Tree Ex.\ 6.6:} Formulas print $N$ while values use sample SD ($N-1$); p.\ 189 \texttt{Project=No} mean $=62$, $\sigma=13.39$, WSD $=12.94$.
+  \item \textbf{M4 Volleyball (BIC703 Jun26 Q.7a):} Computes $P(\text{School A} \mid \text{Sick}) = 0.75$ ($P(\text{Sick})=0.08$); TB Ex.\ 8.1 asks $P(\text{Playing}|\text{Sick})=0.45$.
+  \item \textbf{M4 Gaussian NB \& Perceptron:} Eq.\ 8.6 omits minus sign $-\frac{(x-\mu)^2}{2\sigma^2}$ in print; Perceptron $w_2=-0.2$ (TB) takes 4 epochs while $w_2=+0.2$ (BIC703 Q.8b) converges in Epoch 1!
+  \item \textbf{M5 Binary Jaccard (TB Table 13.3):} Swaps $a$ ($0$-$0$) and $d$ ($1$-$1$); use $J = d/(b+c+d)$.
+\end{itemize}
+\end{trapbox}
+
+\end{multicols}
+
+\newpage
+\begin{center}
+\textbf{\small Seven High-Yield Exam Comparison Tables}
+\end{center}
+\vspace{2pt}
+
+\scriptsize
+\begin{tabular}{@{}p{0.18\linewidth}p{0.38\linewidth}p{0.38\linewidth}@{}}
+\toprule
+\textbf{Comparison} & \textbf{Left Method} & \textbf{Right Method} \\
+\midrule
+\textbf{1. Find-S vs.\ Candidate Elimination} & \textbf{Find-S:} Specific-to-general only; ignores negative examples; returns 1 hypothesis; fails on noise. & \textbf{CE:} Bidirectional ($S$ and $G$ boundaries); uses both $+$ and $-$ examples; captures full Version Space. \\
+\midrule
+\textbf{2. ID3 vs.\ C4.5 vs.\ CART} & \textbf{ID3 / C4.5:} Multi-way splits using Info Gain (ID3) or Gain Ratio (C4.5); C4.5 handles continuous \& \texttt{?} + post-pruning. & \textbf{CART:} Strictly binary splits using Gini Index ($\Delta\text{Gini}$) for classification or Variance/SDR for regression trees. \\
+\midrule
+\textbf{3. MAP vs.\ ML vs.\ Bayes Optimal} & \textbf{ML:} $\arg\max_h P(D|h)$ (uniform priors). \textbf{MAP:} $\arg\max_h P(D|h)P(h)$ (picks single best hypothesis). & \textbf{Bayes Optimal:} $\arg\max_C \sum_h P(C|h)P(h|T)$ (combines all hypotheses; lowest possible error). \\
+\midrule
+\textbf{4. Q-Learning vs.\ SARSA} & \textbf{Q-Learning:} Off-policy ($\max_{a'}Q(s',a')$); learns optimal greedy path; riskier near cliffs under $\varepsilon$-greedy. & \textbf{SARSA:} On-policy ($Q(s',a')$ for actual next action $a'$); learns safer path factoring exploration policy. \\
+\midrule
+\textbf{5. Clustering vs.\ Classification} & \textbf{Clustering:} Unsupervised on unlabeled data; discovers dynamic groups without prior class labels. & \textbf{Classification:} Supervised on labeled data; assigns unseen instances to fixed predefined categories. \\
+\midrule
+\textbf{6. Instance-Based vs.\ Model-Based} & \textbf{Instance-Based ($k$-NN, LWR):} Lazy; $O(1)$ training, $O(N)$ query; builds local boundary per test query. & \textbf{Model-Based (Trees, NB, OLS):} Eager; learns compact parameters once, discards raw points, $O(1)$ query. \\
+\midrule
+\textbf{7. Monte Carlo vs.\ TD(0)} & \textbf{Monte Carlo:} Waits for full episode termination ($G_t$); unbiased, high variance; no Markov assumption. & \textbf{TD(0):} Bootstraps online at every step ($r+\gamma V(s')$); low variance; exploits Markov property. \\
+\bottomrule
+\end{tabular}
+
+\normalsize
+\vspace{6pt}
+\begin{cbox}{Rapid Sanity-Check Answers for High-Frequency Exam Numericals (All Python-Verified)}
+\begin{itemize}
+  \item \textbf{M1:} IQR $\{12..34\}$ ($N=9$): $Q_1=16.5, Q_2=24, Q_3=29.5 \implies \text{IQR}=13$; 5-pt $\{13,11,2,3,4,8,9\} \to \langle 2,3,8,11,13\rangle$; Eq-Freq Binning $\{12..34\}$ ($N=8$, bins $3,3,2$): means $(15, 24, 32.5)$, bounds $(12/19, 22/26, 31/34)$.
+  \item \textbf{M2:} Cov/Corr $X=\{1..5\}, Y=\{1,4,9,16,25\} \to \text{Cov}=12,\ r=0.9811$; PCA $\{(2,6),(1,7)\}$ centered $\pm(0.5,-0.5)$, $\lambda_1=0.5, \mathbf{v}_1=(-\frac{1}{\sqrt{2}},\frac{1}{\sqrt{2}})^T$; CE 4-row Job Offer $\to S=\langle \ge 9, \text{Yes}, ?, ?\rangle$, $G=\{\langle ?, \text{Yes}, ?, ?\rangle, \langle \ge 9, ?, ?, ?\rangle\}$.
+  \item \textbf{M3:} $k$-NN $(6.1, 40, 5)$ ($k=3 \to \text{Pass}$); Weighted $k$-NN $(7.6,60,8) \to \text{Fail}=0.558 > \text{Pass}=0.442$; LWR Ex.\ 4.4 ($\tau=0.4$) $\hat{y}(4.1)=7.04$; ID3 Job Offer root $=\text{CGPA}$ ($\text{Gain}=0.5568$), C4.5 $\text{GainRatio}=0.3658$, CART $\Delta\text{Gini}=0.2450$.
+  \item \textbf{M4:} Volleyball Q.7a $P(\text{A}|\text{Sick})=0.75$ ($P(\text{Sick})=0.08$); NB Job Offer $0.0175 > 0.0074 \implies \text{Yes}$; Bayes Optimal Ex.\ 8.3 $P(\text{COVID}+)=0.4 > 0.3$; Gaussian NB CGPA $8.5 \to 0.2964 > 0.0369 \implies \text{Yes}$; Perceptron AND $w_2=-0.2$ (4 epochs) / $w_2=+0.2$ (1 epoch) $\to (0.3, 0.2)$.
+  \item \textbf{M5:} Single Linkage Ex.\ 13.4 merges $\{1,2\}$ ($3.606$) $\to \{0,1,2\}$ ($4.123$) $\to \{3,4\}$ ($10.198$) $\to$ root ($10.630$); $k$-Means 5-pt $\text{SSE}=18.0$, 7-pt $(A,D) \to C_1(1.25,1.5), C_2(3.9,5.1), \text{SSE}=8.5250$; Mean-Shift $(1,1,h=4) \to (1.6667, 1.3333)$; MDP Ex.\ 14.2 $\mathbf{u}_1=[0.28,0.72],\ \mathbf{u}_2=[0.344,0.656]$.
+\end{itemize}
+\end{cbox}
+
+\end{document}

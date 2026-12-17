@@ -1,0 +1,88 @@
+\subsection{Q04. Hive Query Language (HQL): DDL, DML, Partitioning \& Bucketing \hfill \pyq{10M | BCS714D Dec-25 Q7b (5M), Makeup Q7b; BAD601 Model Q7c (8M); BIS701 Dec-25 Q7b}}
+
+\begin{intuitionbox}{Plain-English Intuition: Renting vs.\ Owning Warehouses, and Sorting Shipments by State or Zip-Bucket}
+Think of \textbf{Managed Tables} as company-owned storage lockers: when you tear down the locker (\texttt{DROP TABLE}), both the label and everything inside are destroyed. \textbf{External Tables} are leased third-party docks: dropping the table removes only Hive's directory label while leaving the underlying HDFS files untouched for Spark or Pig to keep using. To keep analytics fast, \textbf{Partitioning} puts shipments into separate state folders (e.g., \texttt{gpa=4.0/}) so queries skip unrelated directories, whereas \textbf{Bucketing} hashes high-cardinality keys modulo $N$ into $N$ balanced files inside each folder.
+\end{intuitionbox}
+
+\subsubsection*{1. Concept \& HQL Statement Categories (TB1 Sec.\ 9.5.1--9.5.2)}
+\textbf{Hive Query Language (HQL)} provides SQL-like declarative statements to define schemas, load datasets from local disk or HDFS, and run analytical queries over Hive tables:
+\begin{enumerate}
+  \item \textbf{DDL (Data Definition Language, Sec.\ 9.5.1):} Builds and modifies schema objects: \texttt{CREATE / DROP / ALTER DATABASE}, \texttt{CREATE / DROP / TRUNCATE TABLE}, \texttt{ALTER TABLE / PARTITION / COLUMN}, \texttt{CREATE / DROP / ALTER VIEW}, \texttt{CREATE / DROP / ALTER INDEX}, \texttt{SHOW}, and \texttt{DESCRIBE}.
+  \item \textbf{DML (Data Manipulation Language, Sec.\ 9.5.2):} Loads and retrieves data: \texttt{LOAD DATA [LOCAL] INPATH} (moving/copying files into Hive) and \texttt{INSERT INTO / OVERWRITE TABLE ... SELECT} from queries (with Hive~0.14 adding ACID updates/deletes).
+\end{enumerate}
+
+\subsubsection*{2. Detailed Breakdown: Databases, Managed/External Tables, Partitions \& Bucketing}
+\begin{enumerate}
+  \item \textbf{Database Operations (Sec.\ 9.5.4):} Hive stores databases under \texttt{/user/hive/warehouse/\textit{db}.db} unless \texttt{LOCATION} is overridden. \texttt{DROP DATABASE} defaults to \texttt{RESTRICT} (refusing to drop non-empty databases); adding \texttt{CASCADE} deletes all inner tables simultaneously. \texttt{DESCRIBE DATABASE EXTENDED} displays custom \texttt{DBPROPERTIES}, and \texttt{set hive.cli.print.current.db=true;} shows the active database in the prompt.
+  \item \textbf{Managed vs.\ External Tables (Sec.\ 9.5.5.1--9.5.5.2):} Creating a default (Managed/Internal) table places its lifecycle under Hive's warehouse; \texttt{DROP TABLE} deletes \textit{both} metadata and HDFS data. Creating an \texttt{EXTERNAL} table points to a shared HDFS \texttt{LOCATION}; dropping it deletes only Metastore metadata and preserves HDFS data. \texttt{DESCRIBE FORMATTED} reveals \texttt{MANAGED\_TABLE} or \texttt{EXTERNAL\_TABLE}.
+  \item \textbf{Loading Data --- \texttt{LOCAL} vs.\ HDFS \& \texttt{INTO} vs.\ \texttt{OVERWRITE} (Sec.\ 9.5.5.3):} Including \texttt{LOCAL} copies the file from the local Linux path into HDFS; omitting \texttt{LOCAL} \textit{moves} an existing HDFS file into the table directory. \texttt{INTO TABLE} appends new files, whereas \texttt{OVERWRITE INTO TABLE} deletes existing rows before loading.
+  \item \textbf{Static vs.\ Dynamic Partitioning (Sec.\ 9.5.6):}
+  \begin{itemize}
+    \item \textit{Static Partitioning (Sec.\ 9.5.6.1):} Partition values (e.g., \texttt{PARTITION (gpa=4.0)}) are fixed manually by the user at load time; queries prune folders strictly by partition name.
+    \item \textit{Dynamic Partitioning (Sec.\ 9.5.6.2):} Hive infers partition folders at runtime from the last columns in the \texttt{SELECT} list after setting \texttt{hive.exec.dynamic.partition=true} and \texttt{mode=nonstrict}.
+  \end{itemize}
+  \item \textbf{Bucketing \& Sampling (Sec.\ 9.5.7):} Enabling \texttt{set hive.enforce.bucketing=true;} and defining \texttt{CLUSTERED BY (grade) INTO 3 BUCKETS} hashes rows into 3 bucket files (avoids creating thousands of tiny directories on high-cardinality columns) and supports fast \texttt{TABLESAMPLE(BUCKET 1 OUT OF 3 ON GRADE)} scans.
+\end{enumerate}
+
+\subsubsection*{3. Complete Worked HQL Lab Session (TB1 Sec.\ 9.5.4--9.5.7)}
+\begin{lstlisting}
+-- 1. Database DDL (TB1 Sec. 9.5.4)
+CREATE DATABASE IF NOT EXISTS STUDENTS COMMENT 'STUDENT Details' WITH DBPROPERTIES ('creator'='JOHN');
+SHOW DATABASES LIKE 'Stu*';
+DESCRIBE DATABASE EXTENDED STUDENTS;
+USE STUDENTS;
+DROP DATABASE IF EXISTS STUDENTS CASCADE;  -- Default is RESTRICT; CASCADE removes tables too
+
+-- 2. Managed vs External Tables & Loading Data (TB1 Sec. 9.5.5)
+CREATE TABLE IF NOT EXISTS STUDENT (rollno INT, name STRING, gpa FLOAT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY '\t';
+
+CREATE EXTERNAL TABLE IF NOT EXISTS EXT_STUDENT (rollno INT, name STRING, gpa FLOAT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY '\t'
+LOCATION '/STUDENT_INFO';
+
+LOAD DATA LOCAL INPATH '/root/hivedemos/student.tsv' OVERWRITE INTO TABLE EXT_STUDENT;
+DESCRIBE FORMATTED EXT_STUDENT;           -- Displays Table Type: EXTERNAL_TABLE
+
+-- 3. Static & Dynamic Partitioning (TB1 Sec. 9.5.6)
+CREATE TABLE IF NOT EXISTS STATIC_PART_STUDENT (rollno INT, name STRING)
+PARTITIONED BY (gpa FLOAT) ROW FORMAT DELIMITED FIELDS TERMINATED BY '\t';
+INSERT OVERWRITE TABLE STATIC_PART_STUDENT PARTITION (gpa=4.0)
+SELECT rollno, name FROM EXT_STUDENT WHERE gpa=4.0;
+ALTER TABLE STATIC_PART_STUDENT ADD PARTITION (gpa=3.5);
+
+SET hive.exec.dynamic.partition = true;
+SET hive.exec.dynamic.partition.mode = nonstrict;
+CREATE TABLE IF NOT EXISTS DYNAMIC_PART_STUDENT (rollno INT, name STRING) PARTITIONED BY (gpa FLOAT);
+INSERT OVERWRITE TABLE DYNAMIC_PART_STUDENT PARTITION (gpa)
+SELECT rollno, name, gpa FROM EXT_STUDENT;
+
+-- 4. Bucketing & Bucket Sampling (TB1 Sec. 9.5.7)
+SET hive.enforce.bucketing = true;
+CREATE TABLE IF NOT EXISTS STUDENT_BUCKET (rollno INT, name STRING, grade FLOAT)
+CLUSTERED BY (grade) INTO 3 BUCKETS;
+FROM STUDENT INSERT OVERWRITE TABLE STUDENT_BUCKET SELECT rollno, name, grade;
+SELECT DISTINCT grade FROM STUDENT_BUCKET TABLESAMPLE(BUCKET 1 OUT OF 3 ON grade);
+\end{lstlisting}
+
+\subsubsection*{4. Comparison Tables: Managed vs.\ External \& Static vs.\ Dynamic Partitioning}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{Managed (Internal) Table} & \textbf{External Table} \\
+\midrule
+HDFS Storage Path & Inside \texttt{/user/hive/warehouse/\textit{db}.db} & User-specified external \texttt{LOCATION} \\
+Effect of \texttt{DROP TABLE} & Deletes \textbf{both} metadata and HDFS files & Deletes \textbf{only} metadata; data stays intact \\
+Best Use Case & Temporary/intermediate Hive-only data & Datasets shared with Pig, Spark, or HDFS tools \\
+\midrule
+\textbf{Partitioning Mode} & \textbf{Static Partitioning} & \textbf{Dynamic Partitioning} \\
+\midrule
+When Value Known & Known explicitly at compile/load time & Determined dynamically from query rows \\
+Load Syntax & \texttt{PARTITION (gpa=4.0)} hardcoded & \texttt{PARTITION (gpa)} + \texttt{mode=nonstrict} \\
+Overhead & Fast load; requires manual per-value scripts & Higher load overhead; handles hundreds of values \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Exam Takeaway:} For the \texttt{5M + 5M} HQL rubric, contrast \textbf{Managed vs.\ External} tables (\texttt{DROP} behavior and \texttt{DESCRIBE FORMATTED}), contrast \texttt{LOCAL} copy vs.\ HDFS move in \texttt{LOAD DATA}, write both \textbf{Static} and \textbf{Dynamic} partition inserts (do not forget \texttt{mode=nonstrict}), and include \texttt{hive.enforce.bucketing=true} + \texttt{TABLESAMPLE}.
