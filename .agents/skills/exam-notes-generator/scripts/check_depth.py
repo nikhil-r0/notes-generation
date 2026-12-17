@@ -465,10 +465,24 @@ def load_rules(rule_paths: list[Path] | None) -> dict[str, Any]:
         except json.JSONDecodeError as exc:
             raise ConfigError(f"Invalid JSON in rules file {rp}: {exc}") from exc
 
-        for list_key in ("required_headings", "required_envs", "structure_checks", "syntax_rules", "verification_tags"):
+        for list_key in ("required_headings", "required_envs", "syntax_rules", "verification_tags"):
             if list_key in extra:
                 merged.setdefault(list_key, []).extend(extra[list_key])
-        for override_key in ("marks_buckets", "check_stray_pdf"):
+        if "structure_checks" in extra:
+            existing_by_name = {
+                chk["name"]: chk
+                for chk in merged.setdefault("structure_checks", [])
+                if "name" in chk
+            }
+            for chk in extra["structure_checks"]:
+                name = chk.get("name")
+                if name and name in existing_by_name:
+                    existing_by_name[name].update(chk)
+                else:
+                    merged["structure_checks"].append(chk)
+                    if name:
+                        existing_by_name[name] = chk
+        for override_key in ("marks_buckets", "check_stray_pdf", "strict_structure"):
             if override_key in extra:
                 merged[override_key] = extra[override_key]
     return merged
@@ -513,18 +527,21 @@ def audit_file(
             errors.append(f"MISSING HEADING: expected {heading}{{QNN. ...}}")
 
     # 3. Required environments by marks
+    strict_structure = bool(cfg.get("strict_structure", True))
     for req in cfg.get("required_envs", []):
         if marks >= req.get("min_marks", 1):
             env_tag = f"\\begin{{{req['env']}}}"
             if env_tag not in no_code_no_comments:
-                errors.append(req["message"])
+                sev = "error" if strict_structure else req.get("severity", "error")
+                (errors if sev == "error" else warnings).append(req["message"])
 
     # 4. Independent structure checks (run against comment-stripped text so lstlisting/tabular are visible)
     no_comments = metrics["no_comments"]
     for chk in cfg.get("structure_checks", []):
         if marks >= chk.get("min_marks", 8):
             if not any(re.search(pat, no_comments) for pat in chk["any_of_regex"]):
-                errors.append(chk["message"])
+                sev = "error" if strict_structure else chk.get("severity", "error")
+                (errors if sev == "error" else warnings).append(chk["message"])
 
     # 5. Balanced environments & nested-brace heading/caption & checks
     errors.extend(check_environments(no_code_no_comments))
@@ -553,7 +570,8 @@ def audit_file(
         target = no_code_no_comments if rule.get("scope") == "outside_code" else raw
         flags = re.MULTILINE if rule.get("multiline") else 0
         if re.search(rule["pattern"], target, flags):
-            errors.append(f"SYNTAX/CLEANUP: {rule['message']}")
+            sev = rule.get("severity", "error")
+            (errors if sev == "error" else warnings).append(f"SYNTAX/CLEANUP: {rule['message']}")
 
     return {
         "file": str(path),

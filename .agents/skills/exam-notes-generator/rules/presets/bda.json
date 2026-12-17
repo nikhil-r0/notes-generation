@@ -1,4 +1,11 @@
 {
+  "strict_structure": false,
+  "structure_checks": [
+    {
+      "name": "example_or_code",
+      "severity": "warn"
+    }
+  ],
   "syntax_rules": [
     {
       "id": "broken_sql_select_from",

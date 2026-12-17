@@ -6,6 +6,7 @@
     {"min_marks": 4, "min_words": 140},
     {"min_marks": 1, "min_words": 60}
   ],
+  "strict_structure": true,
   "required_headings": [
     "\\subsection"
   ],
@@ -13,6 +14,7 @@
     {
       "env": "intuitionbox",
       "min_marks": 1,
+      "severity": "error",
       "message": "MISSING INTUITION: expected \\begin{intuitionbox}{...}"
     }
   ],
@@ -20,6 +22,7 @@
     {
       "name": "steps_or_derivation",
       "min_marks": 8,
+      "severity": "error",
       "any_of_regex": [
         "\\\\begin\\{enumerate\\}",
         "\\\\begin\\{(?:align|equation|gather)\\*?\\}",
@@ -30,18 +33,18 @@
     {
       "name": "example_or_code",
       "min_marks": 8,
+      "severity": "error",
       "any_of_regex": [
         "\\\\begin\\{lstlisting\\}",
         "\\\\begin\\{verbatim\\}",
-        "\\\\begin\\{algobox\\}",
-        "\\\\begin\\{formulabox\\}",
-        "(?i)\\b(?:worked|example|trace|scenario|workflow|lab)\\b"
+        "(?m)^\\s*\\\\(?:subsubsection\\*?|textbf)\\b[^\\n]*\\b(?:Worked|Trace|Scenario)\\b"
       ],
       "message": "MISSING WORKED EXAMPLE/CODE: 8M+ answer requires a worked example, trace, scenario, or code block"
     },
     {
       "name": "summary_table",
       "min_marks": 8,
+      "severity": "error",
       "any_of_regex": [
         "\\\\begin\\{tabular\\*?\\}"
       ],

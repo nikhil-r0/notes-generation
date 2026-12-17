@@ -29,6 +29,7 @@ def _make_valid_section(
     extra_body: str = "",
     heading: str = r"\subsection{Q01. Sample Topic}",
     source_header: str = "% SOURCE: sample_tb book_p=1-3 pdf_p=2-4\n",
+    worked_block: str = "\\subsubsection*{Worked Example}\nTrace input to output cleanly.\n",
 ) -> str:
     return (
         f"{source_header}"
@@ -39,8 +40,7 @@ def _make_valid_section(
         "\\begin{enumerate}\n"
         f"  \\item \\textbf{{Step One:}} {_prose_words_text(words)}\n"
         "\\end{enumerate}\n"
-        "\\subsubsection*{Worked Example}\n"
-        "Trace input to output cleanly.\n"
+        f"{worked_block}"
         "\\begin{tabular}{ll}\n"
         "A & B \\\\\n"
         "1 & 2 \\\\\n"
@@ -155,25 +155,47 @@ def test_source_header_warn_vs_strict(tmp_path: Path):
 
 
 @pytest.mark.parametrize(
-    "marks,words,expected_pass",
+    "marks,target_words,expected_pass",
     [
-        (2, 65, True),
-        (2, 20, False),
-        (4, 145, True),
-        (4, 110, False),
-        (5, 225, True),
-        (5, 190, False),
-        (10, 390, True),
-        (10, 350, False),
-        (12, 455, True),
-        (12, 410, False),
+        (2, 59, False),
+        (2, 60, True),
+        (4, 139, False),
+        (4, 140, True),
+        (5, 219, False),
+        (5, 220, True),
+        (10, 379, False),
+        (10, 380, True),
+        (12, 449, False),
+        (12, 450, True),
     ],
 )
-def test_marks_buckets(tmp_path: Path, marks: int, words: int, expected_pass: bool):
-    f = tmp_path / f"q_{marks}m_{words}w.tex"
-    f.write_text(_make_valid_section(words=words), encoding="utf-8")
+def test_marks_buckets(tmp_path: Path, marks: int, target_words: int, expected_pass: bool):
+    base_words = cd.analyze_tex(_make_valid_section(words=0))["prose_words"]
+    pad_words = target_words - base_words
+    assert pad_words >= 0
+    f = tmp_path / f"q_{marks}m_{target_words}w.tex"
+    f.write_text(_make_valid_section(words=pad_words), encoding="utf-8")
     res = cd.audit_file(f, marks=marks, require_source_header=True)
+    assert res["prose_words"] == target_words
     assert res["passed"] is expected_pass
+
+
+@pytest.mark.parametrize(
+    "worked_block,expected_pass",
+    [
+        ("This holds for example when scaling nodes.\n", False),
+        ("Each node carries a label attribute in memory.\n", False),
+        ("\\begin{formulabox}{Core Identity}\n$a^2 + b^2 = c^2$\n\\end{formulabox}\n", False),
+        ("\\subsubsection*{Worked Example}\nTrace input to output.\n", True),
+    ],
+)
+def test_example_or_code_strict_matching(tmp_path: Path, worked_block: str, expected_pass: bool):
+    f = tmp_path / "worked_check.tex"
+    f.write_text(_make_valid_section(words=400, worked_block=worked_block), encoding="utf-8")
+    res = cd.audit_file(f, marks=10, require_source_header=True)
+    assert res["passed"] is expected_pass
+    if not expected_pass:
+        assert any("MISSING WORKED EXAMPLE/CODE" in e for e in res["errors"])
 
 
 def test_bda_preset_rules(tmp_path: Path):
@@ -247,6 +269,35 @@ def test_cli_json_schema_and_exit_codes(tmp_path: Path):
         text=True,
     )
     assert p_bad_marks.returncode == 2
+
+
+def test_worked_example_rule_error_by_default_warn_in_bda_preset(tmp_path: Path):
+    f = tmp_path / "no_example.tex"
+    f.write_text(
+        "% SOURCE: sample_tb book_p=1-2 pdf_p=2-3\n"
+        "\\subsection{Q01. Architecture Overview}\n"
+        "\\begin{intuitionbox}{Plain-English Intuition}\n"
+        "An intuitive explanation using everyday terms.\n"
+        "\\end{intuitionbox}\n"
+        "\\begin{enumerate}\n"
+        f"  \\item \\textbf{{Component One:}} {_prose_words_text(400)}\n"
+        "\\end{enumerate}\n"
+        "\\begin{tabular}{ll}\n"
+        "A & B \\\\\n"
+        "1 & 2 \\\\\n"
+        "\\end{tabular}\n",
+        encoding="utf-8",
+    )
+
+    default_res = cd.audit_file(f, marks=10, require_source_header=True)
+    assert not default_res["passed"]
+    assert any("MISSING WORKED EXAMPLE/CODE" in e for e in default_res["errors"])
+
+    bda_rules = cd.load_rules([BDA_PRESET_PATH])
+    bda_res = cd.audit_file(f, marks=10, rules=bda_rules, require_source_header=True)
+    assert bda_res["passed"]
+    assert bda_res["errors"] == []
+    assert any("MISSING WORKED EXAMPLE/CODE" in w for w in bda_res["warnings"])
 
 
 def test_regression_bda_real_sections():
