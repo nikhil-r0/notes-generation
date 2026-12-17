@@ -66,6 +66,8 @@ public class WordSearcher {
 }
 \end{lstlisting}
 
+\textbf{Code Walkthrough:} In \texttt{SortStudNames}, \texttt{SortMapper} splits each CSV line on commas, emits \texttt{token[1]} as the \texttt{Text} key so Shuffle-and-Sort alphabetizes records before \texttt{SortReducer} outputs \texttt{NullWritable} keys. In \texttt{WordSearcher}, \texttt{setup()} caches the target keyword and filename from \texttt{FileSplit}, and \texttt{map()} emits only matching lines with their line number and character offset.
+
 \subsubsection*{3. Worked Step-by-Step Traces (TB1 \texttt{student.csv} Input)}
 Given \texttt{student.csv}: \texttt{1001,John,45}; \texttt{1002,Jack,39}; \texttt{1003,Alex,44}; \texttt{1004,Smith,38}; \texttt{1005,Bob,33}:
 \begin{enumerate}
